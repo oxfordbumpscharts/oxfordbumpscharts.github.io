@@ -37,7 +37,7 @@ for (const [event, gender] of [["eights", "men"], ["eights", "women"], ["torpids
       {
         version: 1,
         chart: { event, gender, years: [2000, 2009], divisions: [1, 4] },
-        highlight: { clubs: [], crews: ["lina 1", "lady 1", "trin 1"] },
+        highlight: { lina: [1], lady: [1], trin: [1] },
         colours: {},
         page: { size: "A3", orientation: "landscape", title: null, font, dayLines: font === "noto-serif" },
       },
@@ -51,9 +51,9 @@ examples.push([
   {
     version: 1,
     chart: { event: "eights", gender: "men", years: [2000, 2009], divisions: [1, 4] },
-    highlight: { clubs: [], crews: ["ball 2"] },
+    highlight: { ball: [2] },
     colours: {},
-    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans" },
+    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", dayLines: false },
   },
 ]);
 

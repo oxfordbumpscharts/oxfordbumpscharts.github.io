@@ -1,8 +1,8 @@
 // What a chart shows and how it looks: the settings people choose, which
-// they can download and upload as JSON. Only differences from the defaults
-// are stored; colours resolve in layers (club colours from clubs.json, then
-// overrides per club, then per crew), so a later fix to clubs.json still
-// reaches old specs.
+// they can download and upload as JSON. Colours resolve in layers (the
+// club's colours from clubs.json, then any override for the club, then any
+// for the crew), and a spec stores only the overrides, so a later fix to a
+// club's colours still reaches old specs.
 
 import type { Clubs, Colours, Event, Gender } from "./data.ts";
 
@@ -18,12 +18,8 @@ export interface Spec {
     /** "all", or the first and last divisions to show, from 1 (the head). */
     divisions: "all" | [number, number];
   };
-  highlight: {
-    /** Club codes, such as "lady". */
-    clubs: string[];
-    /** Crews, as "<club> <number>", such as "lady 2". */
-    crews: string[];
-  };
+  /** The clubs highlighted (by code, such as "lady"), each with its crews (1 is the first crew). */
+  highlight: Record<string, number[]>;
   /** Colour overrides, by club ("lina") or crew ("lady 2"). */
   colours: Record<string, Partial<Colours>>;
   page: {
@@ -32,10 +28,13 @@ export interface Spec {
     /** null: generate it. */
     title: string | null;
     font: FontName;
-    /** A thin line at every x-position (each day's start and end). Default false. */
-    dayLines?: boolean;
+    /** A thin line at every x-position (each day's start and end). */
+    dayLines: boolean;
   };
 }
+
+export const PAPER_SIZES: PaperSize[] = ["A4", "A3", "A2", "A1", "A0"];
+export const FONT_NAMES: Record<FontName, string> = { "noto-sans": "Noto Sans", "noto-serif": "Noto Serif" };
 
 /** Paper sizes in mm, portrait. */
 export const PAPER: Record<PaperSize, [number, number]> = {
@@ -49,6 +48,17 @@ export const PAPER: Record<PaperSize, [number, number]> = {
 export function pageSize(spec: Spec): [number, number] {
   const [w, h] = PAPER[spec.page.size];
   return spec.page.orientation === "portrait" ? [w, h] : [h, w];
+}
+
+/** The chart the app starts with: the last ten years of women's Eights, nothing highlighted. */
+export function defaultSpec(lastYear: number): Spec {
+  return {
+    version: 1,
+    chart: { event: "eights", gender: "women", years: [lastYear - 9, lastYear], divisions: "all" },
+    highlight: {},
+    colours: {},
+    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", dayLines: false },
+  };
 }
 
 /** A neutral colour for clubs with none recorded. */
@@ -67,7 +77,7 @@ export function crewColours(spec: Spec, clubs: Clubs, club: string, number: numb
 }
 
 export function isHighlighted(spec: Spec, club: string, number: number): boolean {
-  return spec.highlight.clubs.includes(club) || spec.highlight.crews.includes(`${club} ${number}`);
+  return spec.highlight[club]?.includes(number) ?? false;
 }
 
 export function defaultTitle(spec: Spec): string {
@@ -75,4 +85,81 @@ export function defaultTitle(spec: Spec): string {
   const gender = spec.chart.gender === "men" ? "Men" : "Women";
   const [a, b] = spec.chart.years;
   return `${event}, ${gender}, ${a === b ? a : `${a} to ${b}`}`;
+}
+
+/** A spec file that can't be used, with a message saying why. */
+export class SpecError extends Error {}
+
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+/**
+ * A spec read from JSON (an uploaded settings file), checked field by field.
+ * Throws SpecError, with a message for the person who chose the file.
+ */
+export function parseSpec(text: string): Spec {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new SpecError("This file isn't a settings file: it isn't JSON.");
+  }
+  const fail = (what: string): never => {
+    throw new SpecError(`This settings file can't be used: ${what}.`);
+  };
+  const obj = (v: unknown, what: string): Record<string, unknown> =>
+    typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : fail(what);
+  const r = obj(raw, "it isn't a set of settings");
+  if (r.version !== 1) fail(`it is version ${JSON.stringify(r.version)}, and this site reads version 1`);
+
+  const chart = obj(r.chart, "it has no chart settings");
+  const event = chart.event === "eights" || chart.event === "torpids" ? chart.event : fail("the event isn't eights or torpids");
+  const gender = chart.gender === "men" || chart.gender === "women" ? chart.gender : fail("the gender isn't men or women");
+  const pair = (v: unknown, what: string): [number, number] =>
+    Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n)) && v[0] <= v[1]
+      ? [v[0], v[1]]
+      : fail(what);
+  const years = pair(chart.years, "the years aren't a first and last year");
+  const divisions = chart.divisions === "all" ? "all" : pair(chart.divisions, "the divisions aren't \"all\" or a first and last");
+
+  const highlight: Record<string, number[]> = {};
+  for (const [club, crews] of Object.entries(obj(r.highlight ?? {}, "the highlighted crews aren't a list by club"))) {
+    if (!Array.isArray(crews) || !crews.every((n) => Number.isInteger(n) && n >= 1)) fail(`the crews for ${club} aren't crew numbers`);
+    highlight[club] = [...new Set(crews as number[])].sort((a, b) => a - b);
+  }
+
+  const colours: Record<string, Partial<Colours>> = {};
+  for (const [key, c] of Object.entries(obj(r.colours ?? {}, "the colours aren't a list by club or crew"))) {
+    const entry = obj(c, `the colours for ${key} aren't a set of colours`);
+    const out: Partial<Colours> = {};
+    for (const part of ["main", "accent", "accent2"] as const) {
+      const v = entry[part];
+      if (v === undefined) continue;
+      if (typeof v !== "string" || !HEX.test(v)) fail(`the ${part} colour for ${key} isn't a colour like #002147`);
+      out[part] = (v as string).toUpperCase();
+    }
+    colours[key] = out;
+  }
+
+  const page = obj(r.page ?? {}, "the page settings aren't a set of settings");
+  const size = page.size ?? "A3";
+  if (!PAPER_SIZES.includes(size as PaperSize)) fail("the paper size isn't one of A4 to A0");
+  const orientation = page.orientation ?? "landscape";
+  if (orientation !== "portrait" && orientation !== "landscape") fail("the orientation isn't portrait or landscape");
+  const title = page.title ?? null;
+  if (title !== null && typeof title !== "string") fail("the title isn't text");
+  const font = page.font ?? "noto-sans";
+  if (!(font as string in FONT_NAMES)) fail("the font isn't one this site offers");
+  const dayLines = page.dayLines ?? false;
+  if (typeof dayLines !== "boolean") fail("day lines aren't on or off");
+
+  return {
+    version: 1,
+    chart: { event, gender, years, divisions },
+    highlight,
+    colours,
+    page: {
+      size: size as PaperSize, orientation: orientation as "portrait" | "landscape",
+      title: title as string | null, font: font as FontName, dayLines: dayLines as boolean,
+    },
+  };
 }
