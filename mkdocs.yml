@@ -56,9 +56,9 @@ extra:
   generator: false
   # Plausible Analytics on Oxford Research Software Engineering's server:
   # script is the site's own script, which overrides/main.html puts in every
-  # page. Empty until the site is added to that server.
+  # page.
   plausible:
-    script: ""
+    script: https://plausible-oxrse.fly.dev/js/pa-nf5tOW-y46efnB3IEPDbZ.js
 
 # The footer's links to the accessibility statement, privacy policy and
 # analytics page, which are not in the nav.

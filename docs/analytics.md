@@ -1,4 +1,4 @@
 # Analytics
 
-The site does not count visits yet.
-Once it does, the same statistics we see will be shown here.
+The site counts visits anonymously, as our [privacy policy](privacy.md) explains.
+The same statistics we see will be shown here soon.
