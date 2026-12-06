@@ -3,7 +3,7 @@
 Printable bumps charts for Oxford's Summer Eights and Torpids, at <https://oxfordbumpscharts.github.io/>.
 Choose an event, a range of years and some clubs or crews, and download a chart, ready to print, with those crews highlighted in their club colours.
 
-This is a work in progress: the site, the data pipeline and the chart tool are not built yet.
+This is a work in progress: the data and the chart renderer are in place, and the chart tool's page is not built yet.
 
 ## Running it locally
 
@@ -16,12 +16,23 @@ python3 -m venv .venv
 .venv/bin/mkdocs build --strict                   # as CI builds it
 ```
 
+The charts are drawn by a renderer in TypeScript, in `app/`: `layout.ts` works out where everything goes, in mm on the page, and `draw.ts` turns that into SVG with its text as outlines, using the fonts in `docs/assets/chart-fonts/`.
+It runs the same in Node and the browser.
+
+```bash
+npm ci --ignore-scripts
+npm run typecheck
+npm test                                          # Vitest, app/test/
+npm run examples                                  # example charts, as mockup-*.svg here (not committed)
+```
+
 ## Automated checks
 
 Every pull request and every push to `main` runs these, and `main` is only deployed if they pass:
 
 - **The data:** `pipeline/build.py` rebuilds `docs/data/` from `curated/`, and fails if the data can't be used (such as two crews in one place) or doesn't match what is committed, so run it and commit the result after changing `curated/`.
   `pipeline/ourcs_check.py` then compares the OURCs orders with the data, reporting differences without failing.
+- **The chart renderer:** TypeScript's type-check and the Vitest tests in `app/test/`.
 - **The build:** `mkdocs build --strict`, which fails on any warning, such as a broken link.
 - **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
   It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites apart from Plausible's script.
@@ -71,3 +82,4 @@ Third-party assets keep their own licences, beside them:
 | Asset | Location | Licence |
 | :- | :- | :- |
 | Noto Sans and Noto Sans Mono, from [Fontsource](https://fontsource.org/) 5.3.0 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL.txt`) |
+| Noto Sans and Noto Serif, regular and bold, from the [Noto project](https://github.com/notofonts), subset to Latin, for the charts | `docs/assets/chart-fonts/` | SIL Open Font License 1.1 (`OFL.txt`) |

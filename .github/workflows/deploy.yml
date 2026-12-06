@@ -60,7 +60,7 @@ jobs:
       - name: Build site
         run: mkdocs build --strict
 
-      # axe-core, for the site checks.
+      # The chart renderer (app/), and axe-core for the site checks.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -69,6 +69,11 @@ jobs:
 
       - name: Install Node dependencies
         run: npm ci --ignore-scripts
+
+      - name: Type-check and test the chart renderer
+        run: |
+          npm run typecheck
+          npm test
 
       - name: Install Chromium (for the site checks)
         run: playwright install --with-deps chromium
