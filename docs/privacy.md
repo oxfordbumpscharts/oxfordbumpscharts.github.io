@@ -1,7 +1,3 @@
----
-# Not in the nav: linked from the footer of every page.
----
-
 # Privacy policy
 
 This policy covers this website, oxfordbumpscharts.github.io.
