@@ -1,0 +1,44 @@
+# Summer Eights 2022
+# Transcribed from the OURCs orders on https://ourcs.co.uk/racing/historical-results/summer-eights-historical-results/
+# (retrieved 2026-12-06), then checked and corrected by hand.
+
+event: eights
+year: 2022
+note: Reduction to 13 bunglines per division
+corrections: []
+
+start:
+  men:
+    - {division: I, time: "6:15", crews: [Oriel, Keble, Pembroke, Christ Church, S.E.H., Wadham, Wolfson, Trinity, Balliol, St Catherine's, University, Magdalen]}
+    - {division: II, time: "5:15", crews: [L.M.H., Jesus, Queen's, New College, St Hugh's, Merton, Hertford, Mansfield, Worcester, Lincoln, Exeter, Corpus Christi]}
+    - {division: III, time: "4:15", crews: [Oriel II, Brasenose, St John's, Christ Church II, Somerville, St Anne's, Pembroke II, Keble II, St Peter's, Wadham II, St Antony's, S.E.H. II]}
+    - {division: IV, time: "3:15", crews: [Linacre, Green Templeton, University II, New College II, Balliol II, Trinity II, Jesus II, St Catherine's II, Lincoln II, St Hilda's, Wolfson II, Merton II]}
+    - {division: V, time: "2:15", crews: [Regent's Park, Magdalen II, Queen's II, Exeter II, St Benet's Hall, Brasenose II, Wolfson III, Hertford II, L.M.H. II, St Peter's II, Osler House, St Catherine's III]}
+    - {division: VI, time: "1:15", crews: [Worcester II, New College III, Keble III, University III, Christ Church III, Oriel III, Mansfield II, Balliol III, Somerville II, Wolfson IV, Oriel IV, Brasenose III]}
+    - {division: VII, time: "12:15", crews: [Green Templeton II, Linacre II, Christ Church IV, Christ Church V, St Hilda's II, Oriel V, Exeter III, St Hugh's II, Trinity III, St Peter's III, University IV, Jesus III, New College IV]}
+  women:
+    - {division: I, time: "6:45", crews: [Wolfson, Pembroke, Wadham, University, Christ Church, S.E.H., Keble, New College, Hertford, Oriel, Balliol, Magdalen]}
+    - {division: II, time: "5:45", crews: [Jesus, St John's, Linacre, St Anne's, Somerville, St Catherine's, Trinity, Mansfield, Green Templeton, Lincoln, Wolfson II, Merton]}
+    - {division: III, time: "4:45", crews: [L.M.H., Brasenose, Exeter, St Hugh's, Corpus Christi, Worcester, St Peter's, St Antony's, University II, Queen's, Christ Church II, St Hilda's]}
+    - {division: IV, time: "3:45", crews: [Wadham II, Osler House, Pembroke II, St John's II, Lincoln II, Magdalen II, Green Templeton II, Regent's Park, Linacre II, Wolfson III, Worcester II, New College II]}
+    - {division: V, time: "2:45", crews: [Oriel II, St Hugh's II, Hertford II, Balliol II, Somerville II, Brasenose II, Jesus II, Lincoln III, St Catherine's II, Mansfield II, Keble II, Corpus Christi II]}
+    - {division: VI, time: "1:45", crews: [S.E.H. II, Oriel III, St Antony's II, St Hilda's II, Exeter II, Christ Church III, St Benet's Hall, University III, Merton II, Queen's II, S.E.H. III, University IV]}
+    - {division: VII, time: "12:45) Women's Div IV (3:45", crews: [St Peter's II, Wolfson IV, Pembroke III, Osler House II, St Antony's III, L.M.H. II, St Peter's III, Linacre III, Wadham III, Magdalen III, Wolfson V]}
+
+finish:
+  men:
+    - {division: I, time: "5:15", crews: [Oriel, Christ Church, Keble, Pembroke, Wolfson, Wadham, Balliol, S.E.H., St Catherine's, Magdalen, University, Trinity]}
+    - {division: II, time: "4:15", crews: [Jesus, L.M.H., New College, Queen's, Merton, Hertford, Lincoln, St Hugh's, Exeter, Mansfield, Oriel II, Worcester]}
+    - {division: III, time: "3:15", crews: [Brasenose, Christ Church II, Somerville, Corpus Christi, St Peter's, St John's, Pembroke II, Keble II, Linacre, St Anne's, Green Templeton, St Antony's]}
+    - {division: IV, time: "2:15", crews: [University II, Wadham II, New College II, S.E.H. II, Balliol II, Trinity II, Wolfson II, Jesus II, St Hilda's, St Catherine's II, Magdalen II, Lincoln II]}
+    - {division: V, time: "1:15", crews: [Regent's Park, Merton II, St Benet's Hall, Queen's II, Brasenose II, St Peter's II, Exeter II, St Catherine's III, Hertford II, New College III, Wolfson III, Keble III]}
+    - {division: VI, time: "12:15", crews: [L.M.H. II, Oriel III, Osler House, Balliol III, Worcester II, University III, Christ Church III, Mansfield II, Linacre II, Oriel IV, Christ Church IV, Somerville II]}
+    - {division: VII, time: "11:15", crews: [Wolfson IV, Oriel V, Brasenose III, St Hugh's II, Green Templeton II, Trinity III, Christ Church V, Jesus III, St Hilda's II, Exeter III, St Peter's III, University IV, New College IV]}
+  women:
+    - {division: I, time: "5:45", crews: [University, Christ Church, Wolfson, Wadham, S.E.H., Pembroke, Oriel, Keble, Magdalen, New College, Jesus, Hertford]}
+    - {division: II, time: "4:45", crews: [St Anne's, St Catherine's, Balliol, St John's, Green Templeton, Linacre, Lincoln, Somerville, L.M.H., Trinity, Wolfson II, Mansfield]}
+    - {division: III, time: "3:45", crews: [Exeter, Merton, St Peter's, Brasenose, Corpus Christi, St Hugh's, Worcester, University II, St Antony's, Osler House, Queen's, St Hilda's]}
+    - {division: IV, time: "2:45", crews: [Christ Church II, Pembroke II, Lincoln II, Wadham II, Magdalen II, Linacre II, St John's II, Green Templeton II, Wolfson III, Oriel II, Regent's Park, Brasenose II]}
+    - {division: V, time: "1:45", crews: [New College II, St Hugh's II, Hertford II, Worcester II, Somerville II, Balliol II, Trinity II, Lincoln III, Jesus II, S.E.H. II, St Catherine's II, Keble II]}
+    - {division: VI, time: "12:45", crews: [St Benet's Hall, St Antony's II, Mansfield II, Christ Church III, Corpus Christi II, University III, Oriel III, St Peter's II, Exeter II, Merton II, St Hilda's II, Wolfson IV]}
+    - {division: VII, time: "11:45) Women's Div IV (2:45", crews: [Osler House II, University IV, S.E.H. III, St Antony's III, Queen's II, Linacre III, Magdalen III, Pembroke III, St Peter's III, L.M.H. II, Wolfson V, Wadham III]}

@@ -1,0 +1,41 @@
+# Summer Eights 2019
+# Transcribed from the OURCs orders on https://ourcs.co.uk/racing/historical-results/summer-eights-historical-results/
+# (retrieved 2026-12-06), then checked and corrected by hand.
+
+event: eights
+year: 2019
+corrections: []
+
+start:
+  men:
+    - {division: I, time: "6.45", crews: [Keble, Oriel, Christ Church, Pembroke, Wadham, Wolfson, Balliol, University, S.E.H., Trinity, St Catherine's, Jesus, Magdalen]}
+    - {division: II, time: "5.45", crews: [New College, L.M.H., Hertford, Worcester, Queen's, St Hugh's, Mansfield, Merton, Lincoln, Exeter, St John's, Corpus Christi, Brasenose]}
+    - {division: III, time: "4.45", crews: [Oriel II, Christ Church II, Pembroke II, St Anne's, Keble II, St Antony's, Somerville, St Peter's, Wadham II, University II, Jesus II, New College II, Linacre]}
+    - {division: IV, time: "3.35", crews: [S.E.H. II, Balliol II, Green Templeton, Trinity II, St Hilda's, St Catherine's II, Merton II, Wolfson II, Lincoln II, Magdalen II, Brasenose II, Regent's Park, St Peter's II]}
+    - {division: V, time: "2.15", crews: [Hertford II, Queen's II, St Benet's Hall, Exeter II, St John's II, Pembroke IV, Wolfson III, L.M.H. II, Keble III, Wadham III, Mansfield II, St Catherine's III, Balliol III]}
+    - {division: VI, time: "1.10", rowing_on: true, crews: [Oriel III, Somerville II, Christ Church III, New College III, Corpus Christi II, Merton III, Keble IV, Oriel IV, Corpus Christi III, Lincoln III, Queen's III, Brasenose III, S.E.H. III]}
+    - {division: VII, time: "11.55", rowing_on: true, crews: [L.M.H. III, Christ Church IV, S.E.H. IV, Wolfson IV, Wolfson V, Green Templeton II, St Benet's Hall II, Linacre II, Merton IV, Lincoln IV, Christ Church V, St Anne's II, Lincoln V, ~]}
+  women:
+    - {division: I, time: "6.15", crews: [Pembroke, Wadham, Wolfson, Christ Church, University, Keble, New College, S.E.H., Magdalen, St John's, Oriel, Hertford, Somerville]}
+    - {division: II, time: "5.15", crews: [Balliol, Jesus, St Anne's, Linacre, Lincoln, Mansfield, St Catherine's, Trinity, L.M.H., Wolfson II, Exeter, Green Templeton, Worcester]}
+    - {division: III, time: "4.10) Men's Div VI (1.10", rowing_on: true, crews: [St Hugh's, St Antony's, Merton, Brasenose, Corpus Christi, Pembroke II, University II, St Hilda's, St Peter's, Queen's, Magdalen II, Wadham II, Christ Church II]}
+    - {division: IV, time: "2.50", crews: [Lincoln II, Linacre II, New College II, St John's II, Green Templeton II, Oriel II, Hertford II, Regent's Park, Wolfson III, Brasenose II, St Hugh's II, Lincoln III, Jesus II]}
+    - {division: V, time: "1.40", rowing_on: true, crews: [Trinity II, Keble II, Somerville II, Mansfield II, Corpus Christi II, St Hilda's II, Oriel III, St Catherine's II, S.E.H. II, Exeter II, St Antony's II, Corpus Christi III, Jesus III]}
+    - {division: VI, time: "12.30", rowing_on: true, crews: [New College III, Merton II, Green Templeton III, Christ Church III, St Benet's Hall, Queen's II, University III, St Anne's II, University IV, S.E.H. III, St Peter's II, Oriel IV, ~, ~]}
+
+finish:
+  men:
+    - {division: I, time: "5.45", crews: [Oriel, Keble, Pembroke, Christ Church, S.E.H., Wadham, Wolfson, Trinity, Balliol, St Catherine's, University, Magdalen, L.M.H.]}
+    - {division: II, time: "4.45", crews: [Jesus, Queen's, New College, St Hugh's, Merton, Hertford, Mansfield, Worcester, Lincoln, Exeter, Corpus Christi, Oriel II, Brasenose]}
+    - {division: III, time: "3.45", crews: [St John's, Christ Church II, Somerville, St Anne's, Pembroke II, Keble II, St Peter's, Wadham II, St Antony's, S.E.H. II, Linacre, Green Templeton, University II]}
+    - {division: IV, time: "2.40", crews: [New College II, Balliol II, Trinity II, Jesus II, St Catherine's II, Lincoln II, St Hilda's, Wolfson II, Merton II, Regent's Park, Magdalen II, Queen's II, Exeter II]}
+    - {division: V, time: "1.15", crews: [St Benet's Hall, Brasenose II, Wolfson III, Hertford II, L.M.H. II, St Peter's II, Osler House, St John's II, St Catherine's III, Worcester II, Pembroke III, New College III, Keble III]}
+    - {division: VI, time: "12.10", rowing_on: true, crews: [University III, Wadham III, Christ Church III, Oriel III, Mansfield II, Corpus Christi II, Balliol III, Corpus Christi III, Somerville II, Lincoln III, Merton III, Keble IV, Queen's III]}
+    - {division: VII, time: "10.55)* 15 Oriel IV", crews: [Wolfson IV, Oriel IV, S.E.H. IV, Brasenose III, Green Templeton II, S.E.H. III, Linacre II, Christ Church IV, L.M.H. III, Merton IV, St Anne's II, Wolfson V, St Benet's Hall II, Christ Church V, Lincoln IV, Lincoln V]}
+  women:
+    - {division: I, time: "5.15", crews: [Wolfson, Pembroke, Wadham, University, Christ Church, S.E.H., Keble, New College, Hertford, Oriel, Balliol, Magdalen, Jesus]}
+    - {division: II, time: "4.15", crews: [St John's, Linacre, St Anne's, Somerville, St Catherine's, Trinity, Mansfield, Green Templeton, Lincoln, Wolfson II, Merton, L.M.H., Brasenose]}
+    - {division: III, time: "3.15) Men's Div VI (12.10", rowing_on: true, crews: [Exeter, St Hugh's, Corpus Christi, Worcester, St Peter's, St Antony's, University II, Queen's, Christ Church II, St Hilda's, Wadham II, Osler House, Pembroke II]}
+    - {division: IV, time: "1.55", crews: [St John's II, Lincoln II, Magdalen II, Green Templeton II, Regent's Park, Linacre II, Wolfson III, Worcester II, New College II, Oriel II, St Hugh's II, Trinity II, Hertford II]}
+    - {division: V, time: "12.40", rowing_on: true, crews: [Balliol II, Somerville II, Brasenose II, Jesus II, Lincoln III, St Catherine's II, Mansfield II, Keble II, Corpus Christi II, S.E.H. II, Oriel III, St Antony's II, St Hilda's II]}
+    - {division: VI, time: "11.30", rowing_on: true, crews: [Jesus III, Exeter II, New College III, Christ Church III, St Benet's Hall, Corpus Christi III, University III, Merton II, Queen's II, Green Templeton III, S.E.H. III, University IV, St Peter's II, St Anne's II]}
