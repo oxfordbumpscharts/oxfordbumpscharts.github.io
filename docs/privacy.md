@@ -24,6 +24,9 @@ The statistics are anonymous and only ever added up: no one is tracked, and no p
 - No personal data: your IP address is used only to tell visits apart within a day, and is never stored.
 - No tracking across sites, and no advertising.
 
+### Seeing the statistics
+
+The statistics we see are public, on our [analytics page](analytics.md).
 Plausible's [data policy](https://plausible.io/data-policy){ target="_blank" rel="noopener" } explains what it collects and why.
 
 ### Why we count visits
@@ -36,7 +39,8 @@ As your IP address is used only briefly and never stored, we hold no personal da
 The site keeps whether pages show in light or dark mode on your device, in your browser's local storage, so that each page matches the last.
 It is never sent anywhere.
 
-Nothing else is stored, and the site sets no cookies.
+The statistics on the analytics page keep two display settings of their own in your browser, if you open that page: which chart is shown, and its layout.
+Nothing else is stored, nothing that identifies you, and the site sets no cookies.
 
 ## Hosting
 
@@ -47,6 +51,7 @@ We do not see these logs.
 ## Other sites
 
 Apart from Plausible's script, our pages load nothing from other sites.
+The analytics page is the one exception: it shows the statistics from our Plausible server, in a frame.
 
 Links to other sites, such as Anu Dudhia's bumps charts and our GitHub repository, take you to sites with their own privacy policies.
 

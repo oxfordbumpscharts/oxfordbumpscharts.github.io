@@ -56,7 +56,9 @@ extra:
   generator: false
   # Plausible Analytics on Oxford Research Software Engineering's server:
   # script is the site's own script, which overrides/main.html puts in every
-  # page.
+  # page. Its settings (counting file downloads and links to other sites) are
+  # made on the server. The analytics page embeds the dashboard's shared link,
+  # written in docs/analytics.md.
   plausible:
     script: https://plausible-oxrse.fly.dev/js/pa-nf5tOW-y46efnB3IEPDbZ.js
 

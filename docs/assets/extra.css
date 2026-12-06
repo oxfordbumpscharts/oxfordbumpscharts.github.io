@@ -296,3 +296,21 @@
 [data-md-color-scheme="default"] ::selection {
   color: #16202e;
 }
+
+/* The analytics page's embedded Plausible dashboard (docs/analytics.md). */
+iframe.obc-analytics {
+  width: 1px;
+  min-width: 100%;
+  height: 1600px;
+  border: 0;
+  color-scheme: light;
+}
+
+/* Keyboard focus in the dashboard shows round the frame, as everywhere else:
+   focus inside a frame doesn't give it :focus, so assets/analytics.js marks
+   it obc-focused. */
+iframe.obc-analytics:focus-visible,
+iframe.obc-analytics.obc-focused {
+  outline: 0.15rem solid var(--obc-gold);
+  outline-offset: 0.15rem;
+}
