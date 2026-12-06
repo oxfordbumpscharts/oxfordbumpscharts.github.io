@@ -20,6 +20,8 @@ python3 -m venv .venv
 
 Every pull request and every push to `main` runs these, and `main` is only deployed if they pass:
 
+- **The data:** `pipeline/build.py` rebuilds `docs/data/` from `curated/`, and fails if the data can't be used (such as two crews in one place) or doesn't match what is committed, so run it and commit the result after changing `curated/`.
+  `pipeline/ourcs_check.py` then compares the OURCs orders with the data, reporting differences without failing.
 - **The build:** `mkdocs build --strict`, which fails on any warning, such as a broken link.
 - **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
   It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites apart from Plausible's script.
