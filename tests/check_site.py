@@ -17,6 +17,9 @@ Accessibility (WCAG 2.2 AA):
     same;
   - reduced motion: nothing animates when less motion is asked for;
   - the keyboard: everything that takes focus can be seen, and shows it.
+The chart maker, with the keyboard alone: choose an event, years, divisions
+and a club's crews (focus must stay on each control as it's used), download
+the chart and the settings and check them, and load the settings back.
 Privacy: no cookies, nothing in browser storage but the light or dark mode,
 and no requests to sites other than this one and the Plausible server.
 
@@ -24,10 +27,12 @@ Adapted from the Tamesis Regatta site's checks.
 Exits non-zero if anything fails, listing each problem with its page.
 """
 
+import json
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 SITE, AXE = Path(sys.argv[1]), Path(sys.argv[2])
@@ -204,11 +209,133 @@ def check_pages(browser, paths):
         fail("site", f"loads from another site: {host}")
 
 
+NAME = """() => {
+  const e = document.activeElement;
+  if (!e || e === document.body) return '';
+  const label = e.labels && e.labels.length ? e.labels[0].innerText : e.innerText || e.getAttribute('aria-label') || '';
+  return label.trim().replace(/\\s+/g, ' ');
+}"""
+
+
+class Stuck(Exception):
+    pass
+
+
+def tab_to(page, name, presses=200):
+    """Press Tab until the control called `name` has focus."""
+    for _ in range(presses):
+        page.keyboard.press("Tab")
+        if page.evaluate(NAME) == name:
+            return
+    raise Stuck(f"Tab never reaches '{name}'")
+
+
+def still_on(page, name, after):
+    """Focus should stay on a control after using it (WCAG 2.4.3)."""
+    if page.evaluate(NAME) != name:
+        raise Stuck(f"focus lost from '{name}' after {after}")
+
+
+def settled(page):
+    """Wait for the chart to be drawn and the change announced."""
+    page.wait_for_function("document.querySelector('.obc-status').textContent.startsWith('Chart updated')")
+
+
+def choose(page, key, name):
+    """Press `key` to change a choice, staying on `name`, and wait for the new results to load."""
+    page.evaluate("document.querySelector('.obc-status').textContent = ''")
+    page.keyboard.press(key)
+    still_on(page, name, "choosing it")
+    settled(page)
+
+
+def check_chart_maker(browser, hosts):
+    """Make a chart with the keyboard alone: choose the event, years,
+    divisions and a club's crews, download the chart and the settings, and
+    load the settings back into a fresh page."""
+    where = "/chart/ (keyboard)"
+    ctx = context(browser, hosts, viewport={"width": 1400, "height": 900}, accept_downloads=True)
+    page = ctx.new_page()
+    page.goto(ORIGIN + "/chart/", wait_until="networkidle")
+    settled(page)
+    expected = {"event": "torpids", "gender": "men", "years": [2010, 2019], "divisions": [1, 3]}
+    try:
+        tab_to(page, "Summer Eights")
+        choose(page, "ArrowRight", "Torpids")
+        tab_to(page, "Women")
+        choose(page, "ArrowRight", "Men")
+        tab_to(page, "From")
+        page.keyboard.type("2010")
+        still_on(page, "From", "choosing a year")
+        tab_to(page, "To")
+        page.keyboard.type("2019")
+        still_on(page, "To", "choosing a year")
+        tab_to(page, "All divisions")
+        page.keyboard.press("Space")
+        still_on(page, "All divisions", "unticking it")
+        tab_to(page, "To division")
+        page.keyboard.type("III")
+        still_on(page, "To division", "choosing a division")
+        tab_to(page, "Find a club")
+        page.keyboard.type("L.M.H")
+        tab_to(page, "L.M.H.")
+        page.keyboard.press("Space")
+        still_on(page, "L.M.H.", "ticking it")
+        tab_to(page, "2nd")
+        page.keyboard.press("Space")
+        still_on(page, "2nd", "ticking it")
+        page.evaluate("document.querySelector('.obc-status').textContent = ''")
+        settled(page)
+
+        tab_to(page, "Download the chart (SVG)")
+        with page.expect_download() as d:
+            page.keyboard.press("Enter")
+        chart = Path(d.value.path()).read_text()
+        if not chart.lstrip().startswith("<svg") or d.value.suggested_filename != "torpids-men-2010-to-2019.svg":
+            fail(where, f"the chart download is not a Torpids chart: {d.value.suggested_filename}")
+
+        tab_to(page, "Save the settings")
+        with page.expect_download() as d:
+            page.keyboard.press("Enter")
+        saved = Path(d.value.path())
+        spec = json.loads(saved.read_text())
+        got = {k: spec["chart"].get(k) for k in expected}
+        if got != expected or spec.get("highlight") != {"lady": [1, 2]}:
+            fail(where, f"the saved settings are not what was chosen: {spec['chart']}, {spec.get('highlight')}")
+
+        # The chart page with clubs and colours showing.
+        axe(page, where)
+
+        # Load the settings into a fresh page.
+        page.goto(ORIGIN + "/chart/", wait_until="networkidle")
+        settled(page)
+        tab_to(page, "Load settings")
+        with page.expect_file_chooser() as chooser:
+            page.keyboard.press("Space")
+        chooser.value.set_files(str(saved))
+        page.wait_for_function("document.querySelector('.obc-status').textContent.startsWith('Settings loaded')")
+        shown = page.evaluate("""() => ({
+          event: document.querySelector('input[name=obc-event]:checked').value,
+          gender: document.querySelector('input[name=obc-gender]:checked').value,
+          clubs: [...document.querySelectorAll('.obc-clubs > li > .obc-option input:checked')].map(i => i.labels[0].innerText),
+        })""")
+        if shown != {"event": "torpids", "gender": "men", "clubs": ["L.M.H."]}:
+            fail(where, f"loading the settings shows {shown}")
+    except (Stuck, PlaywrightError) as e:
+        fail(where, str(e).splitlines()[0])
+    privacy(page, ctx, where)
+    ctx.close()
+
+
 paths = pages()
 print(f"Checking {len(paths)} pages: {', '.join(paths)}")
 with sync_playwright() as p:
     browser = p.chromium.launch()
     check_pages(browser, paths)
+    hosts = set()
+    check_chart_maker(browser, hosts)
+    for host in sorted(hosts - ALLOWED_HOSTS):
+        fail("/chart/ (keyboard)", f"loads from another site: {host}")
     browser.close()
 
 if failures:
