@@ -1,1 +1,1 @@
-playwright~=1.61
+playwright~=1.65
