@@ -106,12 +106,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const filterId = uid("filter");
   const filter = h("input", { type: "search", id: filterId, autocomplete: "off", oninput: () => applyFilter() });
   const clubList = h("ul", { class: "obc-clubs" });
-  const clubsGroup = h("fieldset", { class: "obc-choice" },
+  const clubsGroup = h("fieldset", { class: "obc-group" },
     h("legend", {}, "Clubs to highlight"),
-    h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
-    clubList,
+    h("div", { class: "obc-box" },
+      h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
+      clubList,
+    ),
   );
-  what.append(eventChoice, genderChoice, yearsBox, divisionsBox, clubsGroup);
+  what.append(eventChoice, genderChoice, yearsBox, divisionsBox);
 
   function yearsControls() {
     const all = series.years.map((y) => y.year);
@@ -214,7 +216,8 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   } });
   const dayLinesId = uid("day-lines");
   const dayLines = h("input", { type: "checkbox", id: dayLinesId, onchange: () => { spec.page.dayLines = dayLines.checked; update(); } });
-  const coloursBox = h("div", { class: "obc-colours" });
+  const coloursBox = h("div", { class: "obc-box" });
+  const coloursGroup = h("fieldset", { class: "obc-group" }, h("legend", {}, "Colours"), coloursBox);
   look.append(
     h("fieldset", { class: "obc-choice" },
       h("legend", {}, "Page"),
@@ -224,7 +227,6 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown."), title),
       h("div", { class: "obc-option" }, dayLines, h("label", { for: dayLinesId }, "A line for every day")),
     ),
-    coloursBox,
   );
 
   function lookControls() {
@@ -242,10 +244,10 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   function coloursControls() {
     const codes = Object.keys(spec.highlight).sort((a, b) => clubName(a).localeCompare(clubName(b)));
     if (codes.length === 0) {
-      coloursBox.replaceChildren();
+      coloursBox.replaceChildren(h("p", { class: "obc-hint" }, "Choose clubs to highlight, and you can change their colours here."));
       return;
     }
-    const group = h("fieldset", { class: "obc-choice" }, h("legend", {}, "Colours"));
+    const group = h("div");
     for (const code of codes) {
       const c = crewColours(spec, res.clubs, code, 1);
       const set = h("fieldset", { class: "obc-club-colours" }, h("legend", {}, clubName(code)));
@@ -368,7 +370,9 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   root.replaceChildren(
-    h("div", { class: "obc-settings" }, what, look),
+    // In this order: two rows of two side by side where there's room (so a
+    // club's colours sit beside the clubs), otherwise one after another.
+    h("div", { class: "obc-settings" }, what, look, clubsGroup, coloursGroup),
     actions,
     status,
     h("figure", { class: "obc-preview" }, paper, h("figcaption", {}, summary)),

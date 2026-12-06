@@ -315,10 +315,12 @@ iframe.obc-analytics.obc-focused {
   outline-offset: 0.15rem;
 }
 
-/* The chart maker (docs/chart.md, built by app/src/web/app.ts): the
-   settings across the page, "What to chart" and "How it looks" side by side
-   where there's room, then the buttons, then the chart. The chart is always
-   shown as white paper, as it prints, in either scheme. */
+/* The chart maker (docs/chart.md, built by app/src/web/app.ts): four groups
+   of settings, "What to chart" and "How it looks", then "Clubs to highlight"
+   and "Colours", two by two where there's room (so the colours sit beside
+   the clubs, tops aligned) and one after another where there isn't (so the
+   colours come straight after the clubs); then the buttons, then the chart.
+   The chart is always shown as white paper, as it prints, in either scheme. */
 .obc-app {
   display: grid;
   gap: 1.2rem;
@@ -349,7 +351,8 @@ iframe.obc-analytics.obc-focused {
   color: var(--obc-title);
 }
 
-.md-typeset .obc-choice {
+.md-typeset .obc-choice,
+.md-typeset .obc-box {
   margin: 0 0 0.9rem;
   padding: 0.5rem 0.7rem 0.6rem;
   border: 0.05rem solid var(--md-default-fg-color--lighter);
@@ -382,7 +385,8 @@ iframe.obc-analytics.obc-focused {
   margin: 0.15rem 0;
 }
 
-.obc-choice .obc-option {
+.obc-choice .obc-option,
+.obc-crews .obc-option {
   display: inline-flex;
   margin-right: 1rem;
 }
