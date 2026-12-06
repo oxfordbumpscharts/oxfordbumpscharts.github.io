@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">Oxford Bumps Charts</title>
+  <!-- Five crews over six days. Positions 1 to 5 run down the page at y =
+       96, 176, 256, 336, 416; days run across at x = 96 to 416 in sixths.
+       The gold crew starts last and finishes head, rowing over on days 2 and
+       5; every bump swaps two adjacent crews. -->
+  <rect width="512" height="512" rx="96" fill="#002147"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#7d9cc4" stroke-width="14">
+      <polyline points="96,96 149.3,176 202.7,256 256,336 309.3,416 362.7,416 416,416"/>
+      <polyline points="96,176 149.3,96 202.7,96 256,96 309.3,96 362.7,96 416,176"/>
+      <polyline points="96,256 149.3,256 202.7,176 256,176 309.3,256 362.7,336 416,336"/>
+      <polyline points="96,336 149.3,416 202.7,416 256,416 309.3,336 362.7,256 416,256"/>
+    </g>
+    <polyline points="96,416 149.3,336 202.7,336 256,256 309.3,176 362.7,176 416,96" stroke="#002147" stroke-width="44"/>
+    <polyline points="96,416 149.3,336 202.7,336 256,256 309.3,176 362.7,176 416,96" stroke="#f2c14e" stroke-width="26"/>
+  </g>
+</svg>

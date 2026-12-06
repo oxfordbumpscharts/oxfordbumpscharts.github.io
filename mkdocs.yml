@@ -1,0 +1,61 @@
+site_name: Oxford Bumps Charts
+site_url: https://oxfordbumpscharts.github.io/
+site_description: Printable bumps charts for Oxford's Summer Eights and Torpids
+repo_url: https://github.com/oxfordbumpscharts/oxfordbumpscharts.github.io
+repo_name: oxfordbumpscharts
+edit_uri: edit/main/docs/
+
+nav:
+  - Home: index.md
+  - About the data: data.md
+
+theme:
+  name: material
+  custom_dir: overrides
+  logo: assets/img/logo.svg
+  favicon: assets/img/logo.svg
+  # No Google Fonts: Noto Sans is self-hosted, see the top of extra.css.
+  font: false
+  palette:
+    # "custom" opts out of Material's named colours: the real colours are the
+    # variables set per scheme in extra.css.
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.action.edit
+    - navigation.top
+    - navigation.footer
+
+markdown_extensions:
+  - attr_list
+  - admonition
+  - toc:
+      permalink: true
+
+extra_css:
+  - assets/extra.css
+
+extra:
+  # No "Made with Material for MkDocs" in the footer.
+  generator: false
+  # Plausible Analytics on Oxford Research Software Engineering's server:
+  # script is the site's own script, which overrides/main.html puts in every
+  # page. Empty until the site is added to that server.
+  plausible:
+    script: ""
+
+# The footer's links to the accessibility statement, privacy policy and
+# analytics page, which are not in the nav.
+copyright: '<a href="/accessibility/">Accessibility</a> &middot; <a href="/privacy/">Privacy policy</a> &middot; <a href="/analytics/">Analytics</a>'
