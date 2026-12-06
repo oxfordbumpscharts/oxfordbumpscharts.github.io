@@ -16,6 +16,7 @@ The statistics are anonymous and only ever added up: no one is tracked, and no p
 - the type of device, browser and operating system
 - the country, region and city the visit came from, worked out from its internet (IP) address
 - how long the page was open, and how far down it was scrolled
+- which files were downloaded, and which links to other sites were followed
 
 ### What is not
 
