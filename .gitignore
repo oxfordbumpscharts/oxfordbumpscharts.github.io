@@ -7,5 +7,8 @@ node_modules/
 # Downloaded source files (Anu Dudhia's data files, the OURCs PDFs): read by
 # the pipeline's import and draft scripts, never committed.
 sources/
+# The chart maker's bundle, built from app/ by "npm run build" (in CI before
+# the site is built).
+/docs/assets/app.js
 # Example charts from app/scripts/examples.ts, for looking at, never committed.
 /mockup-*.svg
