@@ -314,3 +314,248 @@ iframe.obc-analytics.obc-focused {
   outline: 0.15rem solid var(--obc-gold);
   outline-offset: 0.15rem;
 }
+
+/* The chart maker (docs/chart.md, built by app/src/web/app.ts): four groups
+   of settings, "What to chart" and "How it looks", then "Clubs to highlight"
+   and "Colours", two by two where there's room (so the colours sit beside
+   the clubs, tops aligned) and one after another where there isn't (so the
+   colours come straight after the clubs); then the buttons, then the chart.
+   The chart is always shown as white paper, as it prints, in either scheme. */
+.obc-app {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.obc-settings {
+  display: grid;
+  gap: 0 2rem;
+  align-items: start;
+}
+
+@media screen and (min-width: 50em) {
+  .obc-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.md-typeset .obc-group {
+  margin: 0 0 1.2rem;
+  padding: 0;
+  border: 0;
+}
+
+.md-typeset .obc-group > legend {
+  margin-bottom: 0.4rem;
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--obc-title);
+}
+
+.md-typeset .obc-choice,
+.md-typeset .obc-box {
+  margin: 0 0 0.9rem;
+  padding: 0.5rem 0.7rem 0.6rem;
+  border: 0.05rem solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2rem;
+}
+
+.md-typeset .obc-choice > legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.obc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.3rem 0;
+}
+
+.obc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: end;
+}
+
+.obc-option {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0.15rem 0;
+}
+
+.obc-choice .obc-option,
+.obc-crews .obc-option {
+  display: inline-flex;
+  margin-right: 1rem;
+}
+
+.md-typeset .obc-hint {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Form controls follow the scheme (native pickers and lists included). */
+.obc-app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.obc-app select {
+  min-height: 2rem;
+  padding: 0.2rem 0.4rem;
+  font: inherit;
+  color: var(--md-default-fg-color);
+  background-color: var(--md-default-bg-color);
+  border: 0.05rem solid var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+}
+
+[data-md-color-scheme="slate"] .obc-app {
+  color-scheme: dark;
+}
+
+.obc-app input[type="checkbox"],
+.obc-app input[type="radio"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--md-typeset-a-color);
+}
+
+.md-typeset .obc-clubs {
+  max-height: 22rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+[dir] .md-typeset .obc-clubs li {
+  margin: 0;
+}
+
+.obc-app select:disabled {
+  opacity: 0.55;
+}
+
+.md-typeset .obc-crews {
+  margin: 0.2rem 0 0.5rem 1.6rem;
+  padding: 0;
+  border: 0;
+}
+
+.md-typeset .obc-crews > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.md-typeset .obc-club-colours {
+  margin: 0.3rem 0 0.7rem;
+  padding: 0;
+  border: 0;
+}
+
+.md-typeset .obc-club-colours > legend {
+  font-weight: 700;
+}
+
+.obc-colour {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.obc-colour input[type="color"] {
+  width: 3rem;
+  height: 2rem;
+  padding: 0.1rem;
+  border: 0.05rem solid var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+  background: none;
+}
+
+.md-typeset .obc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.md-typeset .obc-actions .md-button {
+  margin: 0;
+}
+
+/* In dark mode the theme's outlined buttons would be deep blue on Oxford
+   Blue: gold instead, like the links. */
+[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:not(.md-button--primary) {
+  color: var(--obc-gold);
+  border-color: var(--obc-gold);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:not(.md-button--primary):hover {
+  color: var(--obc-oxford-blue);
+  background-color: var(--obc-gold);
+}
+
+/* The settings file input, shown as a button by its label; still reachable
+   by keyboard, with the label ringed when it has focus. */
+.obc-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.obc-file:focus-visible + .obc-error,
+.obc-file-label:has(+ .obc-file:focus-visible) {
+  outline: 0.15rem solid var(--obc-focus);
+  outline-offset: 0.15rem;
+}
+
+.md-typeset .obc-error:empty,
+.md-typeset .obc-status:empty {
+  display: none;
+}
+
+.md-typeset .obc-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 700;
+  color: #b00020;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .obc-error {
+  color: #ffb4ab;
+}
+
+.md-typeset .obc-preview {
+  margin: 0;
+}
+
+.obc-paper {
+  background: #ffffff;
+  box-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.25);
+  color-scheme: light;
+}
+
+.obc-paper svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.md-typeset .obc-paper .obc-empty {
+  margin: 0;
+  padding: 3rem 1.5rem;
+  color: #16202e;
+}
+
+.md-typeset .obc-preview figcaption {
+  max-width: none;
+  margin: 0.5rem 0 0;
+  font-style: normal;
+  text-align: left;
+}

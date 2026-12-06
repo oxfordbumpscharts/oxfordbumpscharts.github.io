@@ -57,10 +57,7 @@ jobs:
       - name: Compare the OURCs orders with the data
         run: python pipeline/ourcs_check.py
 
-      - name: Build site
-        run: mkdocs build --strict
-
-      # The chart renderer (app/), and axe-core for the site checks.
+      # The chart maker (app/), and axe-core for the site checks.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -70,10 +67,17 @@ jobs:
       - name: Install Node dependencies
         run: npm ci --ignore-scripts
 
-      - name: Type-check and test the chart renderer
+      - name: Type-check and test the chart maker
         run: |
           npm run typecheck
           npm test
+
+      # The "Make a chart" page loads the chart maker's bundle, docs/assets/app.js.
+      - name: Build the chart maker
+        run: npm run build
+
+      - name: Build site
+        run: mkdocs build --strict
 
       - name: Install Chromium (for the site checks)
         run: playwright install --with-deps chromium

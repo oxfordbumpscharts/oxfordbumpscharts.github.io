@@ -3,24 +3,27 @@
 Printable bumps charts for Oxford's Summer Eights and Torpids, at <https://oxfordbumpscharts.github.io/>.
 Choose an event, a range of years and some clubs or crews, and download a chart, ready to print, with those crews highlighted in their club colours.
 
-This is a work in progress: the data and the chart renderer are in place, and the chart tool's page is not built yet.
+This is a work in progress: the chart maker works, but its design and settings may still change.
 
 ## Running it locally
 
 The site is built with [MkDocs](https://www.mkdocs.org/) and the [Material](https://squidfunk.github.io/mkdocs-material/) theme.
+Its "Make a chart" page (`docs/chart.md`) is the chart maker, written in TypeScript in `app/` and bundled by esbuild into `docs/assets/app.js`, which isn't committed: build it before building or serving the site.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+npm ci --ignore-scripts
+npm run build                                     # docs/assets/app.js (or: npm run watch)
 .venv/bin/mkdocs serve                            # http://127.0.0.1:8000, rebuilds on save
 .venv/bin/mkdocs build --strict                   # as CI builds it
 ```
 
-The charts are drawn by a renderer in TypeScript, in `app/`: `layout.ts` works out where everything goes, in mm on the page, and `draw.ts` turns that into SVG with its text as outlines, using the fonts in `docs/assets/chart-fonts/`.
+The charts are drawn by a renderer in `app/src/`: `layout.ts` works out where everything goes, in mm on the page, and `draw.ts` turns that into SVG with its text as outlines, using the fonts in `docs/assets/chart-fonts/`.
 It runs the same in Node and the browser.
+The page around it is `app/src/web/`.
 
 ```bash
-npm ci --ignore-scripts
 npm run typecheck
 npm test                                          # Vitest, app/test/
 npm run examples                                  # example charts, as mockup-*.svg here (not committed)
@@ -32,7 +35,7 @@ Every pull request and every push to `main` runs these, and `main` is only deplo
 
 - **The data:** `pipeline/build.py` rebuilds `docs/data/` from `curated/`, and fails if the data can't be used (such as two crews in one place) or doesn't match what is committed, so run it and commit the result after changing `curated/`.
   `pipeline/ourcs_check.py` then compares the OURCs orders with the data, reporting differences without failing.
-- **The chart renderer:** TypeScript's type-check and the Vitest tests in `app/test/`.
+- **The chart maker:** TypeScript's type-check and the Vitest tests in `app/test/`, then esbuild bundles it for the site.
 - **The build:** `mkdocs build --strict`, which fails on any warning, such as a broken link.
 - **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
   It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites apart from Plausible's script.

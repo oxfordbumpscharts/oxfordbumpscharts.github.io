@@ -4,6 +4,8 @@
   "type": "module",
   "description": "The Oxford Bumps Charts chart maker (app/), and axe-core for tests/check_site.py",
   "scripts": {
+    "build": "esbuild app/src/web/main.ts --bundle --format=esm --minify --target=es2022 --outfile=docs/assets/app.js",
+    "watch": "esbuild app/src/web/main.ts --bundle --format=esm --target=es2022 --outfile=docs/assets/app.js --watch",
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "examples": "node app/scripts/examples.ts"
@@ -12,6 +14,7 @@
     "@types/node": "24.19.2",
     "@types/opentype.js": "1.3.10",
     "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
     "opentype.js": "2.0.0",
     "typescript": "7.0.2",
     "vitest": "5.1.1"

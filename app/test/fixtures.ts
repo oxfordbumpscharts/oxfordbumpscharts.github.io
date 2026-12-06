@@ -26,13 +26,23 @@ export function series(event: Event, gender: Gender): Series {
   return JSON.parse(readFileSync(join(root, "docs/data", `${event}-${gender}.json`), "utf8"));
 }
 
+/** The highlight setting for crews written as "lady 1". */
+export function crewsOf(crews: string[]): Spec["highlight"] {
+  const out: Spec["highlight"] = {};
+  for (const c of crews) {
+    const [club, n] = c.split(" ");
+    (out[club] ??= []).push(Number(n));
+  }
+  return out;
+}
+
 /** A spec for one decade of Divisions I to IV, as in the example charts. */
 export function decade(event: Event, gender: Gender, from: number, crews: string[], font: FontName = "noto-sans"): Spec {
   return {
     version: 1,
     chart: { event, gender, years: [from, from + 9], divisions: [1, 4] },
-    highlight: { clubs: [], crews },
+    highlight: crewsOf(crews),
     colours: {},
-    page: { size: "A3", orientation: "landscape", title: null, font },
+    page: { size: "A3", orientation: "landscape", title: null, font, dayLines: false },
   };
 }
