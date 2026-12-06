@@ -1,17 +1,15 @@
-// draw(geometry, font): the SVG for a chart laid out by layout(), with its
-// text converted to outlines, so it prints the same anywhere without fonts.
+// scene(geometry, font): the shapes of a chart laid out by layout(), with its
+// text converted to outlines, so it prints the same anywhere without fonts;
+// and draw(geometry, font), the same as SVG.
 
 import { isPale } from "./colour.ts";
 import type { Colours } from "./data.ts";
 import { type Geometry, type Label, type Point, type Run, GREY, RULE } from "./layout.ts";
+import { type Layer, type Path, type Scene, polygon, polyline, rect } from "./scene.ts";
+import { toSvg } from "./svg.ts";
 import { type FontPair, outline, sizeForCap } from "./text.ts";
 
-const f = (n: number) => Number(n.toFixed(3)).toString();
 const KEYLINE = "#333333";
-
-function pathOf(points: Point[]): string {
-  return points.map(([x, y], i) => `${i ? "L" : "M"}${f(x)} ${f(y)}`).join("");
-}
 
 /**
  * A polyline moved sideways by d (positive: to the right of its direction),
@@ -58,13 +56,8 @@ export function offset(points: Point[], d: number, flat: [boolean, boolean] = [f
   });
 }
 
-function text(font: FontPair, l: Label): string {
-  const d = outline(font, l.text, l.x, l.y, { size: sizeForCap(font, l.cap), bold: l.bold }, l.anchor);
-  return d ? `<path d="${d}" fill="${l.colour}"/>` : "";
-}
-
-function escape(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function text(font: FontPair, l: Label): Layer {
+  return { fill: l.colour, paths: [outline(font, l.text, l.x, l.y, { size: sizeForCap(font, l.cap), bold: l.bold }, l.anchor)] };
 }
 
 /**
@@ -93,7 +86,7 @@ function bands(c: Colours, width: number): [number, number, string][] {
 
 /** One day's piece of a highlighted line: its shapes, and whether it rises, falls or holds. */
 export interface Piece {
-  svg: string;
+  layers: Layer[];
   /** 0 falling, 1 level, 2 rising: drawn in that order, so rising crews are on top. */
   order: number;
 }
@@ -141,8 +134,9 @@ export function dashParts(days: number): [number, number][] {
 /**
  * A highlighted line, as one piece per day. Each band is a filled shape
  * between its two offset edges, worked out over the whole chain, so solid
- * days and dashes share mitred corners exactly; a hairline in the band's own
- * colour hides the seams some renderers leave between touching shapes.
+ * days and dashes share mitred corners exactly. Each shape is marked as
+ * touching others (Layer.seams), so the SVG hides the seams some renderers
+ * leave between touching shapes.
  */
 export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Piece[] {
   const { points } = chain;
@@ -171,86 +165,85 @@ export function pieces(chain: Chain, c: Colours, width: number, stepW: number, g
     };
     const days = Math.max(1, Math.round((B[0] - A[0]) / stepW));
     const parts = chain.dashed[s] ? dashParts(days) : [[0, 1] as [number, number]];
-    const shapes: string[] = [];
+    const layers: Layer[] = [];
     for (const [a, b, colour] of bs) {
       for (const [t0, t1] of parts) {
-        const [p0, p1, q1, q0] = [at(a, t0), at(a, t1), at(b, t1), at(b, t0)];
-        const d = `M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}L${f(q1[0])} ${f(q1[1])}L${f(q0[0])} ${f(q0[1])}Z`;
-        shapes.push(`<path d="${d}" fill="${colour}" stroke="${colour}" stroke-width="0.02"/>`);
+        const shape = polygon([at(a, t0), at(a, t1), at(b, t1), at(b, t0)]);
+        layers.push({ fill: colour, seams: true, paths: [shape] });
       }
     }
-    out.push({ svg: shapes.join(""), order: dy < -1e-9 ? 2 : dy > 1e-9 ? 0 : 1 });
+    out.push({ layers, order: dy < -1e-9 ? 2 : dy > 1e-9 ? 0 : 1 });
   }
   return out;
 }
 
-/** An ordinary crew's dashed run: the dashes as separate strokes. */
-function greyDashes(points: Point[], stepW: number): string {
-  const out: string[] = [];
+/** An ordinary crew's dashed run: the dashes, as one path of separate strokes. */
+function greyDashes(points: Point[], stepW: number): Path {
+  const out: Path = [];
   for (let s = 0; s < points.length - 1; s++) {
     const [a, b] = [points[s], points[s + 1]];
     const days = Math.max(1, Math.round((b[0] - a[0]) / stepW));
     for (const [t0, t1] of dashParts(days)) {
-      const p: Point = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0];
-      const q: Point = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1];
-      out.push(`M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}`);
+      out.push(["M", a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0]);
+      out.push(["L", a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1]);
     }
   }
-  return `<path d="${out.join("")}" stroke-linecap="butt"/>`;
+  return out;
 }
 
-export function draw(g: Geometry, font: FontPair): string {
-  const out: string[] = [];
-  out.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" role="img" width="${f(g.width)}mm" height="${f(g.height)}mm" ` +
-      `viewBox="0 0 ${f(g.width)} ${f(g.height)}">`,
-    `<title>${escape(g.title.text)}</title>`,
-    `<desc>${escape(g.description)}</desc>`,
-    `<rect width="${f(g.width)}" height="${f(g.height)}" fill="#FFFFFF"/>`,
-  );
+const vertical = (x: number, y0: number, y1: number): Path => polyline([[x, y0], [x, y1]]);
+
+export function scene(g: Geometry, font: FontPair): Scene {
+  const layers: Layer[] = [];
+  layers.push({ fill: "#FFFFFF", paths: [rect(0, 0, g.width, g.height)] });
 
   // Years without results, and days none of the crews shown raced, shaded.
-  for (const r of g.gaps) {
-    out.push(`<rect x="${f(r.x0)}" y="${f(r.y0)}" width="${f(r.x1 - r.x0)}" height="${f(r.y1 - r.y0)}" fill="#F0F0F0"/>`);
-  }
+  layers.push({ fill: "#F0F0F0", paths: g.gaps.map((r) => rect(r.x0, r.y0, r.x1, r.y1)) });
 
   // Division boundaries, and the change of year.
-  out.push(`<g stroke="${RULE}" stroke-width="${f(g.greyWidth * 0.8)}">`);
-  for (const r of g.divisionRules) out.push(`<path d="M${f(r.x0)} ${f(r.y)}H${f(r.x1)}"/>`);
-  for (const x of g.yearRules) out.push(`<path d="M${f(x)} ${f(g.plotTop)}V${f(g.plotBottom)}"/>`);
-  out.push("</g>");
+  layers.push({
+    stroke: RULE,
+    width: g.greyWidth * 0.8,
+    paths: [
+      ...g.divisionRules.map((r) => polyline([[r.x0, r.y], [r.x1, r.y]])),
+      ...g.yearRules.map((x) => vertical(x, g.plotTop, g.plotBottom)),
+    ],
+  });
 
   // Optionally (spec.page.dayLines), a thin line at every x-position.
   if (g.dayLines) {
-    out.push(`<g stroke="#B0B0B0" stroke-width="${f(g.greyWidth * 0.4)}">`);
-    for (const x of g.grid) out.push(`<path d="M${f(x)} ${f(g.plotTop)}V${f(g.plotBottom)}"/>`);
-    out.push("</g>");
+    layers.push({ stroke: "#B0B0B0", width: g.greyWidth * 0.4, paths: g.grid.map((x) => vertical(x, g.plotTop, g.plotBottom)) });
   }
 
   const stepW = g.grid[1] - g.grid[0];
 
   // Ordinary crews: solid where they raced, dashed where they didn't.
-  out.push(`<g fill="none" stroke="${GREY}" stroke-width="${f(g.greyWidth)}" stroke-linejoin="round" stroke-linecap="round">`);
-  for (const l of g.lines.filter((l) => !l.colours)) {
-    for (const r of l.runs) out.push(r.dotted ? greyDashes(r.points, stepW) : `<path d="${pathOf(r.points)}"/>`);
-  }
-  out.push("</g>");
+  const ordinary = g.lines.filter((l) => !l.colours).flatMap((l) => l.runs);
+  layers.push({
+    stroke: GREY, width: g.greyWidth, join: "round", cap: "round",
+    paths: ordinary.filter((r) => !r.dotted).map((r) => polyline(r.points)),
+  });
+  layers.push({
+    stroke: GREY, width: g.greyWidth, join: "round", cap: "butt",
+    paths: ordinary.filter((r) => r.dotted).map((r) => greyDashes(r.points, stepW)),
+  });
 
   // Highlighted crews, on top: each day's pieces with falling crews below
   // level ones and rising crews on top, so where two highlighted crews
   // cross, the one going up is drawn over. Stretches without racing are
   // dashed, among the level pieces.
-  out.push(`<g fill="none" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt">`);
   const all: Piece[] = [];
   for (const l of g.lines.filter((l) => l.colours)) {
     for (const chain of chains(l.runs)) all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid));
   }
   all.sort((a, b) => a.order - b.order);
-  for (const p of all) out.push(p.svg);
-  out.push("</g>");
+  for (const p of all) layers.push(...p.layers);
 
-  for (const l of [g.title, ...g.years, ...g.divisionLabels, ...g.crewLabels]) out.push(text(font, l));
+  for (const l of [g.title, ...g.years, ...g.divisionLabels, ...g.crewLabels]) layers.push(text(font, l));
 
-  out.push("</svg>");
-  return out.join("\n") + "\n";
+  return { width: g.width, height: g.height, title: g.title.text, description: g.description, layers };
+}
+
+export function draw(g: Geometry, font: FontPair): string {
+  return toSvg(scene(g, font));
 }
