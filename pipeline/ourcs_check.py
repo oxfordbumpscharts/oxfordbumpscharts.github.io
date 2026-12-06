@@ -81,7 +81,7 @@ def compare(divisions, year_data, kind, aliases):
 def main():
     aliases = yaml.safe_load((ROOT / "curated" / "clubs.yml").read_text())["aliases"]
     data = {}
-    for f in (ROOT / "docs" / "data").glob("*.json"):
+    for f in (ROOT / "docs" / "data").glob("*-*.json"):  # the series, not clubs.json
         d = json.loads(f.read_text())
         for y in d["years"]:
             data[(d["event"], d["gender"], y["year"])] = y
