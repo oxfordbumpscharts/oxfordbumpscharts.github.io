@@ -19,7 +19,8 @@ Accessibility (WCAG 2.2 AA):
   - the keyboard: everything that takes focus can be seen, and shows it.
 The chart maker, with the keyboard alone: choose an event, years, divisions
 and a club's crews (focus must stay on each control as it's used), download
-the chart and the settings and check them, and load the settings back.
+the chart (PDF and SVG) and the settings and check them, and load the
+settings back.
 Privacy: no cookies, nothing in browser storage but the light or dark mode,
 and no requests to sites other than this one and the Plausible server.
 
@@ -286,6 +287,14 @@ def check_chart_maker(browser, hosts):
         still_on(page, "2nd", "ticking it")
         page.evaluate("document.querySelector('.obc-status').textContent = ''")
         settled(page)
+
+        tab_to(page, "Download the chart (PDF)")
+        with page.expect_download() as d:
+            page.keyboard.press("Enter")
+        pdf = Path(d.value.path()).read_bytes()
+        if (not pdf.startswith(b"%PDF-1.6") or not pdf.endswith(b"%%EOF\n")
+                or d.value.suggested_filename != "torpids-men-2010-to-2019.pdf"):
+            fail(where, f"the PDF download is not a whole PDF of the chart: {d.value.suggested_filename}")
 
         tab_to(page, "Download the chart (SVG)")
         with page.expect_download() as d:

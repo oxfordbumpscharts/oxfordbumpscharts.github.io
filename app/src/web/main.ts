@@ -29,6 +29,17 @@ function series(event: Event, gender: Gender): Promise<Series> {
   return seriesCache.get(key)!;
 }
 
+let srgbLoad: Promise<Uint8Array> | null = null;
+function srgb(): Promise<Uint8Array> {
+  srgbLoad ??= fetch(asset("colour/sRGB2014.icc")).then(async (res) => {
+    if (!res.ok) throw new Error("couldn't load the colour profile");
+    return new Uint8Array(await res.arrayBuffer());
+  });
+  // Let a failed load be tried again.
+  srgbLoad.catch(() => { srgbLoad = null; });
+  return srgbLoad;
+}
+
 async function main() {
   const root = document.getElementById("obc-app");
   if (!root) return;
@@ -44,7 +55,7 @@ async function main() {
       "noto-serif": { regular: serifR, bold: serifB },
     };
     const last = Math.max(...women.years.filter((y) => "crews" in y).map((y) => y.year));
-    startApp(root, { clubs, fonts, series }, defaultSpec(last), women);
+    startApp(root, { clubs, fonts, series, srgb }, defaultSpec(last), women);
   } catch (e) {
     root.textContent = `The chart maker couldn't start (${e instanceof Error ? e.message : e}). Please reload the page.`;
   }
