@@ -1,0 +1,343 @@
+// layout(series, clubs, spec, font, allFonts): everything a chart draws, in
+// mm on the page.
+//
+// Across the page, each x-position is a moment when the order is known: the
+// start of the first year, then after each day. One year's finish and the
+// next year's start share an x-position, so a crew whose place changed
+// between years shows a break there. A year without results is as wide as a
+// usual year, and crews hold their places across it, dotted, as on any day
+// they didn't race; so decade charts of the same event line up.
+//
+// Space for text is measured in every font the app offers, taking the
+// widest, so a chart's lines fall in the same places whichever font it uses.
+
+import { type Clubs, type Colours, type RacedYear, type Series, type Year, places, raced } from "./data.ts";
+import { linkYears } from "./links.ts";
+import { type Spec, crewColours, defaultTitle, isHighlighted, pageSize } from "./spec.ts";
+import { type FontPair, measure, sizeForCap } from "./text.ts";
+
+export type Point = [number, number];
+
+export interface Label {
+  text: string;
+  x: number;
+  y: number; // baseline
+  /** Capital height in mm; the font size follows from the font. */
+  cap: number;
+  bold: boolean;
+  colour: string;
+  anchor: "start" | "middle" | "end";
+}
+
+export interface Run {
+  points: Point[];
+  dotted: boolean;
+}
+
+export interface Line {
+  /** null: an ordinary (grey) crew. */
+  colours: Colours | null;
+  runs: Run[];
+}
+
+export interface Rule {
+  x0: number;
+  x1: number;
+  y: number;
+}
+
+export interface Rect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export interface Geometry {
+  width: number;
+  height: number;
+  title: Label;
+  years: Label[];
+  /** Shaded: years without results, and days on which none of the crews shown raced. */
+  gaps: Rect[];
+  /** The change of year, at each shared x-position. */
+  yearRules: number[];
+  /** Every x-position: the start, then after each day (and each day of a year without results). */
+  grid: number[];
+  /** Whether to draw a thin line at every x-position. */
+  dayLines: boolean;
+  plotTop: number;
+  plotBottom: number;
+  divisionRules: Rule[];
+  divisionLabels: Label[];
+  crewLabels: Label[];
+  lines: Line[];
+  greyWidth: number;
+  /** A highlighted line's total width; each colour takes a third. */
+  lineWidth: number;
+  description: string;
+}
+
+const MARGIN = 0.04; // of the page's shorter side
+const TITLE_CAP = 0.016; // of the page's shorter side
+const LABEL_CAP = 0.5; // of the row height
+const MAX_LABEL_CAP = 3.2; // mm
+const LINE = 0.6; // a highlighted line's width, of the row height
+const MAX_LINE = 3.6; // mm
+const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+export const GREY = "#BDBDBD";
+export const GREY_TEXT = "#7A7A7A";
+export const RULE = "#9E9E9E";
+export const INK = "#1A1A1A";
+
+/** The places shown in a year, counted from the head. */
+interface Shown {
+  first: number;
+  last: number;
+  sizes: number[];
+  firstDivision: number;
+}
+
+function shown(y: RacedYear, divisions: Spec["chart"]["divisions"]): Shown {
+  const sizes = y.divisions ?? [places(y)];
+  if (divisions === "all" || !y.divisions) return { first: 1, last: places(y), sizes, firstDivision: 1 };
+  const from = Math.max(1, divisions[0]);
+  const to = Math.min(sizes.length, divisions[1]);
+  const before = sizes.slice(0, from - 1).reduce((s, n) => s + n, 0);
+  const inRange = sizes.slice(from - 1, to);
+  return { first: before + 1, last: before + inRange.reduce((s, n) => s + n, 0), sizes: inRange, firstDivision: from };
+}
+
+/** The most common value (the first, if tied). */
+function mode(values: number[]): number {
+  const counts = new Map<number, number>();
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/** The widest of a text in any of the fonts, with capitals `cap` mm tall. */
+function widest(all: FontPair[], text: string, cap: number, bold: boolean): number {
+  return Math.max(...all.map((f) => measure(f, text, { size: sizeForCap(f, cap), bold })));
+}
+
+/** The part of segment a-b between heights y0 and y1, or null. */
+export function clipSegment(a: Point, b: Point, y0: number, y1: number): [Point, Point] | null {
+  const at = (y: number): Point => [a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]), y];
+  let p = a;
+  let q = b;
+  for (const [lim, below] of [[y0, true], [y1, false]] as const) {
+    const out = (pt: Point) => (below ? pt[1] < lim : pt[1] > lim);
+    if (out(p) && out(q)) return null;
+    if (out(p)) p = at(lim);
+    else if (out(q)) q = at(lim);
+  }
+  return [p, q];
+}
+
+export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]): Geometry {
+  const [W, H] = pageSize(spec);
+  const [from, to] = spec.chart.years;
+  const years: Year[] = series.years.filter((y) => y.year >= from && y.year <= to);
+  const racedYears = years.filter(raced);
+  if (racedYears.length === 0) throw new Error(`no results between ${from} and ${to}`);
+  const view = racedYears.map((y) => shown(y, spec.chart.divisions));
+  const lastI = racedYears.length - 1;
+
+  const m = MARGIN * Math.min(W, H);
+  const titleCap = TITLE_CAP * Math.min(W, H);
+  const title: Label = {
+    text: spec.page.title ?? defaultTitle(spec), x: W / 2, y: m + titleCap,
+    cap: titleCap, bold: true, colour: INK, anchor: "middle",
+  };
+  const yearCap = titleCap * 0.55;
+  const plotTop = title.y + titleCap * 1.2 + yearCap * 2.2;
+  const plotBottom = H - m;
+
+  const rows = Math.max(...view.map((v) => v.last - v.first + 1));
+  const rowH = (plotBottom - plotTop) / rows;
+  const rowY = (i: number, p: number) => plotTop + (p - view[i].first + 0.5) * rowH;
+  const inView = (i: number, p: number | null): p is number => p !== null && p >= view[i].first && p <= view[i].last;
+  const bottomOf = (i: number) => plotTop + (view[i].last - view[i].first + 1) * rowH;
+
+  // Names, sized to the rows; their space is the widest in any font.
+  const labelCap = Math.min(LABEL_CAP * rowH, MAX_LABEL_CAP);
+  const hi = (c: { club: string; number: number }) => isHighlighted(spec, c.club, c.number);
+  const startCrews = racedYears[0].crews.filter((c) => inView(0, c.positions[0]));
+  const endCrews = racedYears[lastI].crews.filter((c) => inView(lastI, c.positions[c.positions.length - 1]));
+  const column = (cs: RacedYear["crews"]) => Math.max(0, ...cs.map((c) => widest(all, c.name, labelCap, hi(c))));
+  const numeralW = widest(all, "VIII", labelCap, true);
+  const pad = labelCap * 0.8;
+  const plotLeft = m + numeralW + pad + column(startCrews) + pad;
+  const plotRight = W - m - pad - column(endCrews) - pad - numeralW;
+
+  // Steps across the page: one per day, so every year with the usual number
+  // of days is the same width, and so is a year without results.
+  const usual = mode(racedYears.map((y) => y.days));
+  const steps = years.reduce((s, y) => s + (raced(y) ? y.days : usual), 0);
+  const stepW = (plotRight - plotLeft) / steps;
+  /** Every x-position on the chart, including those inside years without results. */
+  const grid = Array.from({ length: steps + 1 }, (_, s) => plotLeft + s * stepW);
+
+  const xs: number[][] = [];
+  const gaps: Rect[] = [];
+  const yearLabels: Label[] = [];
+  const yearRules: number[] = [];
+  let x = plotLeft;
+  let ri = 0;
+  years.forEach((y, k) => {
+    if (k > 0) yearRules.push(x);
+    const head = { y: plotTop - yearCap * 0.9, cap: yearCap, anchor: "middle" as const };
+    const w = (raced(y) ? y.days : usual) * stepW;
+    if (raced(y)) {
+      xs[ri++] = Array.from({ length: y.days + 1 }, (_, d) => x + d * stepW);
+      yearLabels.push({ ...head, text: String(y.year), x: x + w / 2, bold: true, colour: INK });
+    } else {
+      gaps.push({ x0: x, x1: x + w, y0: plotTop, y1: plotBottom });
+      yearLabels.push({ ...head, text: String(y.year), x: x + w / 2, bold: false, colour: GREY_TEXT });
+    }
+    x += w;
+  });
+
+  // A day on which none of the crews shown raced is shaded like a year
+  // without results.
+  racedYears.forEach((y, i) => {
+    for (let d = 1; d <= y.days; d++) {
+      const shownCrews = y.crews.filter((c) => inView(i, c.positions[d - 1]) || inView(i, c.positions[d]));
+      if (shownCrews.length && shownCrews.every((c) => c.flags?.[d - 1] === -1)) {
+        gaps.push({ x0: xs[i][d - 1], x1: xs[i][d], y0: plotTop, y1: plotBottom });
+      }
+    }
+  });
+
+  // Division boundaries; at the chart's ends they run out to the numerals.
+  const divisionRules: Rule[] = [];
+  const divisionLabels: Label[] = [];
+  racedYears.forEach((y, i) => {
+    const v = view[i];
+    let edge = 0;
+    v.sizes.forEach((size, k) => {
+      const top = edge;
+      edge += size;
+      const x0 = i === 0 ? m : xs[i][0];
+      const x1 = i === lastI ? W - m : xs[i][xs[i].length - 1];
+      if (k < v.sizes.length - 1) divisionRules.push({ x0, x1, y: plotTop + edge * rowH });
+      if (y.divisions) {
+        const label = {
+          text: NUMERALS[v.firstDivision - 1 + k] ?? String(v.firstDivision + k),
+          y: plotTop + ((top + edge) / 2) * rowH + labelCap / 2, cap: labelCap, bold: true, colour: GREY_TEXT,
+        };
+        if (i === 0) divisionLabels.push({ ...label, x: m, anchor: "start" });
+        if (i === lastI) divisionLabels.push({ ...label, x: W - m, anchor: "end" });
+      }
+    });
+  });
+
+  // Lines. Each crew is followed from year to year (see links.ts); its line
+  // carries straight on where it starts a year in the place it finished the
+  // last, and otherwise breaks. Within a year it's solid on days the crew
+  // raced and dotted on days it didn't, and is cut where it leaves the
+  // divisions shown.
+  const next = racedYears.slice(0, -1).map((y, i) => linkYears(y, racedYears[i + 1]));
+  const continued = new Set<string>();
+  next.forEach((l, i) => l.forEach((j) => j >= 0 && continued.add(`${i + 1}:${j}`)));
+
+  const lines: Line[] = [];
+  racedYears.forEach((_, i0) => {
+    racedYears[i0].crews.forEach((_, j0) => {
+      if (continued.has(`${i0}:${j0}`)) return;
+      let line: Line | null = null;
+      let run: Run | null = null;
+      const extend = (a: Point, b: Point, dotted: boolean) => {
+        const last = run?.points[run.points.length - 1];
+        if (!run || run.dotted !== dotted || !last || last[0] !== a[0] || last[1] !== a[1]) {
+          run = { points: [a], dotted };
+          line!.runs.push(run);
+        }
+        run.points.push(b);
+      };
+      let i = i0;
+      let j = j0;
+      while (true) {
+        const c = racedYears[i].crews[j];
+        const colours = hi(c) ? crewColours(spec, clubs, c.club, c.number) : null;
+        if (!line || JSON.stringify(line.colours) !== JSON.stringify(colours)) {
+          line = { colours, runs: [] };
+          lines.push(line);
+          run = null;
+        }
+        // Years without results before the first raced year: the crews hold
+        // their places from the names on the left.
+        const s = c.positions[0];
+        if (i === 0 && xs[0][0] > plotLeft && inView(0, s)) extend([plotLeft, rowY(0, s)], [xs[0][0], rowY(0, s)], true);
+        for (let d = 1; d <= racedYears[i].days; d++) {
+          const pa = c.positions[d - 1];
+          const pb = c.positions[d];
+          if (pa === null || pb === null) {
+            run = null;
+            continue;
+          }
+          const seg = clipSegment([xs[i][d - 1], rowY(i, pa)], [xs[i][d], rowY(i, pb)], plotTop, bottomOf(i));
+          if (!seg) {
+            run = null;
+            continue;
+          }
+          extend(seg[0], seg[1], c.flags?.[d - 1] === -1);
+        }
+        const k = i < lastI ? next[i][j] : -1;
+        if (k < 0) {
+          // Years without results after the last raced year: on to the names on the right.
+          const e = c.positions[c.positions.length - 1];
+          const xEnd = xs[i][xs[i].length - 1];
+          if (i === lastI && xEnd < plotRight && inView(i, e)) extend([xEnd, rowY(i, e)], [plotRight, rowY(i, e)], true);
+          break;
+        }
+        const n = racedYears[i + 1].crews[k];
+        const p0 = c.positions[c.positions.length - 1];
+        const p1 = n.positions[0];
+        const xEnd = xs[i][xs[i].length - 1];
+        const xNext = xs[i + 1][0];
+        // Across years without results, the crew holds its place: dotted, as
+        // on any day it didn't race.
+        if (xNext > xEnd && p0 !== null && inView(i, p0)) {
+          extend([xEnd, rowY(i, p0)], [xNext, rowY(i, p0)], true);
+        } else if (xNext > xEnd) {
+          run = null;
+        }
+        // Where its place changed between years, the line simply breaks.
+        const straight = p0 !== null && p1 !== null && rowY(i, p0) === rowY(i + 1, p1);
+        if (!straight) run = null;
+        i += 1;
+        j = k;
+      }
+    });
+  });
+
+  // Names at both ends: the first year's start order and the last year's finish.
+  const crewLabels: Label[] = [];
+  const name = (c: RacedYear["crews"][number], i: number, p: number, side: "left" | "right") => {
+    const h = hi(c);
+    crewLabels.push({
+      text: c.name, cap: labelCap, bold: h, colour: h ? INK : GREY_TEXT,
+      x: side === "left" ? plotLeft - pad : plotRight + pad, y: rowY(i, p) + labelCap / 2,
+      anchor: side === "left" ? "end" : "start",
+    });
+  };
+  for (const c of startCrews) name(c, 0, c.positions[0] as number, "left");
+  for (const c of endCrews) name(c, lastI, c.positions[c.positions.length - 1] as number, "right");
+
+  const highlighted = new Set<string>();
+  for (const y of racedYears) for (const c of y.crews) if (hi(c)) highlighted.add(c.name);
+  const event = spec.chart.event === "eights" ? "Summer Eights" : "Torpids";
+  const description =
+    `Bumps chart of ${event}, ${spec.chart.gender}, ${from} to ${to}: each crew's position after each day.` +
+    (highlighted.size ? ` Highlighted: ${[...highlighted].join(", ")}.` : "");
+
+  return {
+    width: W, height: H, title, years: yearLabels, gaps, yearRules, grid, dayLines: spec.page.dayLines ?? false,
+    plotTop, plotBottom,
+    divisionRules, divisionLabels, crewLabels, lines,
+    greyWidth: Math.max(Math.min(0.12 * rowH, 0.6), 0.15),
+    lineWidth: Math.min(LINE * rowH, MAX_LINE), description,
+  };
+}

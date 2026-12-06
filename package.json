@@ -1,8 +1,19 @@
 {
   "name": "oxfordbumpscharts",
   "private": true,
-  "description": "Tools for the Oxford Bumps Charts site: axe-core for tests/check_site.py, and later the chart maker",
+  "type": "module",
+  "description": "The Oxford Bumps Charts chart maker (app/), and axe-core for tests/check_site.py",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "examples": "node app/scripts/examples.ts"
+  },
   "devDependencies": {
-    "axe-core": "4.14.1"
+    "@types/node": "24.19.2",
+    "@types/opentype.js": "1.3.10",
+    "axe-core": "4.14.1",
+    "opentype.js": "2.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.1"
   }
 }
