@@ -1,0 +1,17 @@
+sRGB2014.icc
+
+The ICC's sRGB profile (IEC 61966-2-1 Default RGB Colour Space - sRGB),
+copyright International Color Consortium, 2015, unchanged, from
+https://registry.color.org/rgb-registry/srgbprofiles
+
+The chart maker embeds it in the PDFs it makes, to say that the club colours
+are sRGB.
+
+Its terms of use, from https://registry.color.org/profile-library/#license
+(the ICC's terms for profiles whose copyright it owns):
+
+"This profile is made available by the International Color Consortium, and
+may be copied, distributed, embedded, made, used, and sold without
+restriction. Altered versions of this profile shall have the original
+identification and copyright information removed and shall not be
+misrepresented as the original profile."

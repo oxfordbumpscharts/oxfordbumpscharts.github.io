@@ -1,15 +1,18 @@
-// Render example charts to SVG files, for judging the design on screen and
-// in print:
+// Render example charts to SVG and PDF files, for judging the design on
+// screen and in print:
 //
 //     node app/scripts/examples.ts [OUTDIR]
 //
-// writes mockup-*.svg into OUTDIR (default: the current directory).
+// writes mockup-*.svg and mockup-*.pdf into OUTDIR (default: the current
+// directory).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import opentype from "opentype.js";
 import type { Clubs, Series } from "../src/data.ts";
-import { render } from "../src/render.ts";
+import { toPdf } from "../src/pdf.ts";
+import { chart } from "../src/render.ts";
+import { toSvg } from "../src/svg.ts";
 import type { FontName, Spec } from "../src/spec.ts";
 import type { FontPair } from "../src/text.ts";
 
@@ -57,8 +60,12 @@ examples.push([
   },
 ]);
 
+const srgb = new Uint8Array(readFileSync(join(root, "docs/assets/colour/sRGB2014.icc")));
 for (const [name, s] of examples) {
-  const svg = render(series(`${s.chart.event}-${s.chart.gender}`), clubs, s, FONTS[s.page.font], Object.values(FONTS));
+  const drawing = chart(series(`${s.chart.event}-${s.chart.gender}`), clubs, s, FONTS[s.page.font], Object.values(FONTS));
+  const svg = toSvg(drawing);
   writeFileSync(join(out, `${name}.svg`), svg);
-  console.log(`${name}.svg ${(svg.length / 1024).toFixed(0)} kB`);
+  const pdf = await toPdf(drawing, { srgb });
+  writeFileSync(join(out, `${name}.pdf`), pdf);
+  console.log(`${name}: SVG ${(svg.length / 1024).toFixed(0)} kB, PDF ${(pdf.length / 1024).toFixed(0)} kB`);
 }
