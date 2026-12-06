@@ -1,0 +1,24 @@
+# Summer Eights 1977, women.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 4
+divisions: [13]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: wadh, number: 1, name: Wadham, positions: [1, 1, 1, 2, 2]}
+  - {club: lady, number: 1, name: L.M.H., positions: [2, 2, 2, 1, 1]}
+  - {club: shug, number: 1, name: St Hugh's, positions: [3, 3, 3, 4, 4]}
+  - {club: wolf, number: 1, name: Wolfson, positions: [4, 5, 6, 6, 5]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [5, 4, 4, 3, 3]}
+  - {club: some, number: 1, name: Somerville, positions: [6, 6, 5, 5, 6]}
+  - {club: jesu, number: 1, name: Jesus, positions: [7, 8, 8, 8, 9]}
+  - {club: shil, number: 1, name: St Hilda's, positions: [8, 7, 7, 7, 7]}
+  - {club: wadh, number: 2, name: Wadham II, positions: [9, 10, 9, 10, 11]}
+  - {club: hert, number: 1, name: Hertford, positions: [10, 9, 10, 9, 8]}
+  - {club: some, number: 2, name: Somerville II, positions: [11, 12, 13, 13, 13]}
+  - {club: sann, number: 1, name: St Anne's, positions: [12, 11, 11, 11, 10]}
+  - {club: scat, number: 2, name: St Catherine's II, positions: [13, 13, 12, 12, 12]}

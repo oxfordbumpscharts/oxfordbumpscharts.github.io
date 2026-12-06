@@ -1,0 +1,18 @@
+# Summer Eights 1834, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 5
+divisions: [7]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: quee, number: 1, name: Queen's, positions: [1, 2, 2, 2, 3, 3]}
+  - {club: chri, number: 1, name: Christ Church, positions: [2, 1, 1, 1, 1, 1]}
+  - {club: jesu, number: 1, name: Jesus, positions: [3, 3, 3, 4, 4, 4]}
+  - {club: exet, number: 1, name: Exeter, positions: [4, 5, 5, 5, 5, 5]}
+  - {club: worc, number: 1, name: Worcester, positions: [5, 4, 4, 3, 2, 2]}
+  - {club: trin, number: 1, name: Trinity, positions: [6, 6, 6, 6, 6, 7]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [7, 7, 7, 7, 7, 6], flags: [-1, -1, -1, -1, 0]}

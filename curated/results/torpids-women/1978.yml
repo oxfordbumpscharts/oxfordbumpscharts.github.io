@@ -1,0 +1,21 @@
+# Torpids 1978, women.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 4
+divisions: [10]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: lady, number: 1, name: L.M.H., positions: [1, 1, 1, 3, 4]}
+  - {club: some, number: 1, name: Somerville, positions: [2, 3, 5, 5, 7]}
+  - {club: jesu, number: 1, name: Jesus, positions: [3, 2, 2, 1, 2]}
+  - {club: bras, number: 1, name: Brasenose, positions: [4, 6, 7, 8, 5]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [5, 4, 6, 7, 8]}
+  - {club: hert, number: 1, name: Hertford, positions: [6, 5, 3, 2, 1]}
+  - {club: lady, number: 2, name: L.M.H. II, positions: [7, 10, 10, 9, 9]}
+  - {club: some, number: 2, name: Somerville II, positions: [8, 9, 9, 10, 10], flags: [1, 0, 0, 0]}
+  - {club: wadh, number: 1, name: Wadham, positions: [9, 7, 4, 4, 3]}
+  - {club: sann, number: 1, name: St Anne's, positions: [10, 8, 8, 6, 6], flags: [0, 0, 0, 1]}

@@ -1,0 +1,33 @@
+# Summer Eights 1895, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 6
+divisions: [10, 12]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: magd, number: 1, name: Magdalen, positions: [1, 1, 1, 1, 1, 1, 1]}
+  - {club: newc, number: 1, name: New College, positions: [2, 2, 2, 2, 2, 2, 2]}
+  - {club: bras, number: 1, name: Brasenose, positions: [3, 4, 5, 6, 6, 7, 7]}
+  - {club: trin, number: 1, name: Trinity, positions: [4, 3, 3, 3, 3, 3, 3]}
+  - {club: exet, number: 1, name: Exeter, positions: [5, 5, 4, 4, 4, 4, 4]}
+  - {club: ball, number: 1, name: Balliol, positions: [6, 7, 7, 8, 8, 8, 8]}
+  - {club: univ, number: 1, name: University, positions: [7, 6, 6, 5, 5, 5, 5]}
+  - {club: chri, number: 1, name: Christ Church, positions: [8, 9, 10, 11, 11, 11, 11]}
+  - {club: sjoh, number: 1, name: St John's, positions: [9, 8, 8, 7, 7, 6, 6]}
+  - {club: hert, number: 1, name: Hertford, positions: [10, 10, 9, 9, 9, 9, 9]}
+  - {club: quee, number: 1, name: Queen's, positions: [11, 11, 11, 10, 10, 10, 10]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [12, 13, 13, 14, 14, 13, 13]}
+  - {club: kebl, number: 1, name: Keble, positions: [13, 12, 12, 12, 12, 12, 12]}
+  - {club: wadh, number: 1, name: Wadham, positions: [14, 14, 14, 13, 13, 14, 14]}
+  - {club: worc, number: 1, name: Worcester, positions: [15, 15, 15, 15, 15, 15, 15]}
+  - {club: orie, number: 1, name: Oriel, positions: [16, 16, 17, 17, 18, 18, 19]}
+  - {club: linc, number: 1, name: Lincoln, positions: [17, 18, 19, 19, 19, 19, 18]}
+  - {club: mert, number: 1, name: Merton, positions: [18, 17, 16, 16, 16, 16, 16]}
+  - {club: jesu, number: 1, name: Jesus, positions: [19, 19, 18, 18, 17, 17, 17]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [20, 20, 20, 20, 20, 20, 20]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [21, 21, 21, 21, 21, 21, 21]}
+  - {club: sedm, number: 1, name: S.E.H., positions: [22, 22, 22, 22, 22, 22, 22]}

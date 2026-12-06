@@ -1,0 +1,14 @@
+# Summer Eights 1824, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 3
+divisions: [3]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: chri, number: 1, name: Christ Church, positions: [1, 1, 2, 3]}
+  - {club: bras, number: 1, name: Brasenose, positions: [2, 3, 3, 2]}
+  - {club: exet, number: 1, name: Exeter, positions: [3, 2, 1, 1]}

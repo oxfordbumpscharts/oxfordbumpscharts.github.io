@@ -1,0 +1,23 @@
+# Summer Eights 1976, women.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 4
+divisions: [12]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: lady, number: 1, name: L.M.H., positions: [1, 1, 2, 2, 2]}
+  - {club: shug, number: 1, name: St Hugh's, positions: [2, 3, 3, 3, 3]}
+  - {club: wadh, number: 1, name: Wadham, positions: [3, 2, 1, 1, 1]}
+  - {club: wolf, number: 1, name: Wolfson, positions: [4, 4, 4, 4, 4]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [5, 5, 5, 5, 5]}
+  - {club: jesu, number: 1, name: Jesus, positions: [6, 6, 6, 6, 7]}
+  - {club: shil, number: 1, name: St Hilda's, positions: [7, 7, 8, 8, 8]}
+  - {club: some, number: 1, name: Somerville, positions: [8, 8, 7, 7, 6]}
+  - {club: bras, number: 1, name: Brasenose, positions: [9, 9, 10, 10, 11]}
+  - {club: hert, number: 1, name: Hertford, positions: [10, 11, 12, 12, 12]}
+  - {club: lady, number: 2, name: L.M.H. II, positions: [11, 10, 9, 9, 9]}
+  - {club: shug, number: 2, name: St Hugh's II, positions: [12, 12, 11, 11, 10]}

@@ -1,0 +1,54 @@
+# Torpids 1937, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 6
+divisions: [13, 13, 13, 4]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: magd, number: 1, name: Magdalen, positions: [1, 1, 1, 1, 1, 1, 1]}
+  - {club: ball, number: 1, name: Balliol, positions: [2, 3, 4, 5, 5, 5, 6]}
+  - {club: newc, number: 1, name: New College, positions: [3, 2, 2, 2, 2, 2, 2]}
+  - {club: univ, number: 1, name: University, positions: [4, 5, 5, 4, 4, 4, 4]}
+  - {club: sedm, number: 1, name: S.E.H., positions: [5, 4, 3, 3, 3, 3, 3]}
+  - {club: kebl, number: 1, name: Keble, positions: [6, 7, 8, 9, 10, 11, 12]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [7, 6, 6, 7, 8, 9, 10]}
+  - {club: mert, number: 1, name: Merton, positions: [8, 9, 10, 11, 12, 13, 14]}
+  - {club: orie, number: 1, name: Oriel, positions: [9, 8, 7, 6, 6, 7, 8]}
+  - {club: sjoh, number: 1, name: St John's, positions: [10, 10, 9, 8, 7, 6, 5]}
+  - {club: exet, number: 1, name: Exeter, positions: [11, 11, 11, 10, 9, 8, 7]}
+  - {club: trin, number: 1, name: Trinity, positions: [12, 13, 14, 14, 14, 14, 13]}
+  - {club: chri, number: 1, name: Christ Church, positions: [13, 12, 12, 13, 13, 12, 11]}
+  - {club: linc, number: 1, name: Lincoln, positions: [14, 14, 15, 16, 17, 17, 18]}
+  - {club: bras, number: 1, name: Brasenose, positions: [15, 16, 16, 15, 15, 15, 15]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [16, 15, 13, 12, 11, 10, 9]}
+  - {club: ball, number: 2, name: Balliol II, positions: [17, 18, 19, 20, 21, 21, 22]}
+  - {club: jesu, number: 1, name: Jesus, positions: [18, 17, 17, 17, 16, 16, 16]}
+  - {club: worc, number: 1, name: Worcester, positions: [19, 19, 18, 18, 18, 19, 19]}
+  - {club: newc, number: 2, name: New College II, positions: [20, 20, 21, 21, 20, 20, 20]}
+  - {club: magd, number: 2, name: Magdalen II, positions: [21, 22, 22, 22, 22, 23, 24]}
+  - {club: quee, number: 1, name: Queen's, positions: [22, 21, 20, 19, 19, 18, 17]}
+  - {club: wadh, number: 1, name: Wadham, positions: [23, 23, 23, 23, 24, 25, 26]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [24, 24, 24, 25, 26, 27, 27]}
+  - {club: spet, number: 1, name: St Peter's, positions: [25, 25, 26, 27, 28, 28, 29]}
+  - {club: orie, number: 2, name: Oriel II, positions: [26, 27, 30, 30, 31, 32, 33]}
+  - {club: hert, number: 1, name: Hertford, positions: [27, 26, 25, 24, 23, 22, 21]}
+  - {club: bras, number: 2, name: Brasenose II, positions: [28, 28, 29, 29, 29, 30, 31]}
+  - {club: mert, number: 2, name: Merton II, positions: [29, 32, 33, 34, 35, 35, 36]}
+  - {club: kebl, number: 2, name: Keble II, positions: [30, 31, 31, 32, 33, 34, 34]}
+  - {club: chri, number: 2, name: Christ Church II, positions: [31, 30, 27, 28, 27, 26, 25]}
+  - {club: sjoh, number: 2, name: St John's II, positions: [32, 29, 28, 26, 25, 24, 23]}
+  - {club: sedm, number: 2, name: S.E.H. II, positions: [33, 34, 34, 33, 32, 31, 30]}
+  - {club: exet, number: 2, name: Exeter II, positions: [34, 33, 32, 31, 30, 29, 28]}
+  - {club: newc, number: 3, name: New College III, positions: [35, 35, 35, 36, 36, 37, 37]}
+  - {club: spet, number: 2, name: St Peter's II, positions: [36, 36, 37, 37, 38, 38, 38]}
+  - {club: quee, number: 2, name: Queen's II, positions: [37, 37, 36, 35, 34, 33, 32]}
+  - {club: worc, number: 2, name: Worcester II, positions: [38, 38, 38, 39, 39, 39, 40]}
+  - {club: univ, number: 2, name: University II, positions: [39, 39, 40, 41, 41, 41, 39]}
+  - {club: exet, number: 3, name: Exeter III, positions: [40, 40, 41, 40, 40, 40, 41]}
+  - {club: ball, number: 3, name: Balliol III, positions: [41, 42, 42, 43, 42, 43, 43]}
+  - {club: pemb, number: 2, name: Pembroke II, positions: [42, 41, 39, 38, 37, 36, 35]}
+  - {club: hert, number: 2, name: Hertford II, positions: [43, 43, 43, 42, 43, 42, 42]}

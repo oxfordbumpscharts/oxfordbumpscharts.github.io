@@ -1,0 +1,15 @@
+# Summer Eights 1825, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 3
+divisions: [4]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: exet, number: 1, name: Exeter, positions: [1, 2, 3, 2]}
+  - {club: chri, number: 1, name: Christ Church, positions: [2, 1, 1, 1]}
+  - {club: worc, number: 1, name: Worcester, positions: [3, 3, 2, 3]}
+  - {club: ball, number: 1, name: Balliol, positions: [4, 4, 4, 4]}

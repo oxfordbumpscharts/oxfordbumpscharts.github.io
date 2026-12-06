@@ -1,0 +1,19 @@
+# Summer Eights 1836, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 5
+divisions: [7]
+notes:
+  - "3 of 7 crews have positions that aren't known (shown as ~): Anu's 999, or a crew that withdrew."
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: chri, number: 1, name: Christ Church, positions: [1, 1, 1, 1, 1, 1]}
+  - {club: exet, number: 1, name: Exeter, positions: [2, 2, 3, 4, 4, 4]}
+  - {club: bras, number: 1, name: Brasenose, positions: [3, 4, 5, 6, 6, ~]}
+  - {club: jesu, number: 1, name: Jesus, positions: [4, 3, 2, 2, 3, 3]}
+  - {club: ball, number: 1, name: Balliol, positions: [5, 5, 4, 5, 5, ~]}
+  - {club: orie, number: 1, name: Oriel, positions: [6, 6, 6, 3, 2, 2]}
+  - {club: chri, number: 2, name: Christ Church II, positions: [7, 7, 7, ~, ~, ~]}

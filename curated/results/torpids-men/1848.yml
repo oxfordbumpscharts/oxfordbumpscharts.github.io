@@ -1,0 +1,17 @@
+# Torpids 1848, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 6
+divisions: [5]
+notes:
+  - "1 of 5 crews have positions that aren't known (shown as ~): Anu's 999, or a crew that withdrew."
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: bras, number: 1, name: Brasenose, positions: [1, 1, 1, 1, 1, 1, 1]}
+  - {club: wadh, number: 1, name: Wadham, positions: [2, 2, 2, 3, 3, 2, 3]}
+  - {club: chri, number: 1, name: Christ Church, positions: [3, 3, 4, 4, 5, 5, 4]}
+  - {club: worc, number: 1, name: Worcester, positions: [4, 5, 5, 5, 4, 4, 2]}
+  - {club: ball, number: 1, name: Balliol, positions: [5, 4, 3, 2, 2, 3, ~]}

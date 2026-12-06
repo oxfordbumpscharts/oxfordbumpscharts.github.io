@@ -1,0 +1,24 @@
+# Summer Eights 1837, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 7
+divisions: [12]
+notes:
+  - "6 of 12 crews have positions that aren't known (shown as ~): Anu's 999, or a crew that withdrew."
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: chri, number: 1, name: Christ Church, positions: [1, 1, 1, 1, 1, 2, 1, ~]}
+  - {club: jesu, number: 1, name: Jesus, positions: [2, 3, 4, 5, 10, 12, 9, 6], flags: [0, 0, 0, -1, 0, -1, 0]}
+  - {club: exet, number: 1, name: Exeter, positions: [3, 2, 2, 3, 4, 4, 4, 3]}
+  - {club: ball, number: 1, name: Balliol, positions: [4, 4, 3, 2, 2, 1, 2, 2]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [5, 6, 6, 6, 5, 5, 5, 4]}
+  - {club: quee, number: 1, name: Queen's, positions: [6, 5, 5, 4, 3, 3, 3, 1]}
+  - {club: sjoh, number: 1, name: St John's, positions: [7, 7, 7, 7, 6, 6, 6, 5]}
+  - {club: wadh, number: 1, name: Wadham, positions: [8, 8, 8, 8, 7, 7, 7, ~]}
+  - {club: chri, number: 2, name: Christ Church II, positions: [9, 9, 9, 10, 9, 9, ~, ~], flags: [0, -1, 0, 0, 0, 0, -1]}
+  - {club: worc, number: 1, name: Worcester, positions: [10, 10, 10, 9, 8, 8, 8, ~], flags: [-1, -1, 0, -1, 0, 0, 0]}
+  - {club: exet, number: 2, name: Exeter II, positions: [11, 11, 11, 11, 11, 10, ~, ~], flags: [-1, -1, -1, -1, 0, 0, -1]}
+  - {club: wadh, number: 2, name: Wadham II, positions: [12, 12, 12, 12, 12, 11, ~, ~], flags: [-1, -1, -1, -1, 0, 0, -1]}

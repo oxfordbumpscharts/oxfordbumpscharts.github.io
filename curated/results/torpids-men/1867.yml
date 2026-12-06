@@ -1,0 +1,27 @@
+# Torpids 1867, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 6
+divisions: [16]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: bras, number: 1, name: Brasenose, positions: [1, 1, 2, 2, 2, 2, 3]}
+  - {club: exet, number: 1, name: Exeter, positions: [2, 2, 1, 1, 1, 1, 1]}
+  - {club: chri, number: 1, name: Christ Church, positions: [3, 4, 4, 4, 5, 6, 6]}
+  - {club: univ, number: 1, name: University, positions: [4, 3, 3, 3, 3, 3, 2]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [5, 5, 5, 5, 4, 4, 5]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [6, 7, 7, 7, 8, 8, 7]}
+  - {club: ball, number: 1, name: Balliol, positions: [7, 6, 6, 6, 6, 5, 4]}
+  - {club: quee, number: 1, name: Queen's, positions: [8, 9, 9, 9, 9, 9, 9]}
+  - {club: worc, number: 1, name: Worcester, positions: [9, 8, 8, 8, 7, 7, 8]}
+  - {club: wadh, number: 1, name: Wadham, positions: [10, 10, 10, 10, 10, 10, 10]}
+  - {club: linc, number: 1, name: Lincoln, positions: [11, 11, 11, 11, 11, 11, 11]}
+  - {club: sjoh, number: 1, name: St John's, positions: [12, 12, 13, 14, 14, 14, 14]}
+  - {club: trin, number: 1, name: Trinity, positions: [13, 13, 12, 12, 12, 12, 12]}
+  - {club: exet, number: 2, name: Exeter II, positions: [14, 14, 14, 13, 13, 13, 13]}
+  - {club: newc, number: 1, name: New College, positions: [15, 15, 15, 15, 15, 15, 15]}
+  - {club: orie, number: 1, name: Oriel, positions: [16, 16, 16, 16, 16, 16, 16]}
