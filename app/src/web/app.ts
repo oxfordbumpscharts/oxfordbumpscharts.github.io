@@ -14,7 +14,7 @@ import {
   crewColours, defaultTitle, parseSpec,
 } from "../spec.ts";
 import type { FontPair } from "../text.ts";
-import { h, uid } from "./dom.ts";
+import { h, keepingFocus, uid } from "./dom.ts";
 
 export interface Resources {
   clubs: Clubs;
@@ -82,7 +82,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const radios = <T extends string>(legend: string, name: string, options: Record<T, string>, get: () => T, set: (v: T) => void) => {
     const group = h("fieldset", { class: "obc-choice" }, h("legend", {}, legend));
     for (const [value, label] of Object.entries(options) as [T, string][]) {
-      const id = uid(name);
+      const id = `obc-${name}-${value}`;
       const input = h("input", { type: "radio", id, name: `obc-${name}`, value, onchange: () => set(value) });
       group.append(h("div", { class: "obc-option" }, input, h("label", { for: id }, label)));
       input.checked = get() === value;
@@ -90,8 +90,8 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     return group;
   };
 
-  const select = <T extends string | number>(label: string, options: [T, string][], value: T, onChange: (v: T) => void, hint?: string) => {
-    const id = uid("select");
+  const select = <T extends string | number>(key: string, label: string, options: [T, string][], value: T, onChange: (v: T) => void, hint?: string) => {
+    const id = `obc-${key}`;
     const hintId = hint ? uid("hint") : null;
     const el = h("select", { id, "aria-describedby": hintId, onchange: () => onChange(options[el.selectedIndex][0]) });
     for (const [v, text] of options) el.append(h("option", { value: String(v) }, text));
@@ -115,41 +115,44 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   );
   what.append(eventChoice, genderChoice, yearsBox, divisionsBox);
 
+  // A range from two selects. Each select keeps its own value, and the range
+  // runs from the smaller to the larger: changing one never moves the other,
+  // so typing a year (which passes through others on the way) is safe.
+  const ordered = (a: number, b: number): [number, number] => [Math.min(a, b), Math.max(a, b)];
+
   function yearsControls() {
     const all = series.years.map((y) => y.year);
     const opts = all.map((y): [number, string] => [y, String(y)]);
-    const from = select("From", opts, spec.chart.years[0], (v) => {
-      spec.chart.years = [v, Math.max(v, spec.chart.years[1])];
+    const changed = () => {
+      spec.chart.years = ordered(opts[from.el.selectedIndex][0], opts[to.el.selectedIndex][0]);
       rangeChanged();
-    });
-    const to = select("To", opts, spec.chart.years[1], (v) => {
-      spec.chart.years = [Math.min(v, spec.chart.years[0]), v];
-      rangeChanged();
-    });
-    yearsBox.replaceChildren(h("fieldset", { class: "obc-choice" }, h("legend", {}, "Years"), h("div", { class: "obc-row" }, from.field, to.field)));
+    };
+    const from = select("from", "From", opts, spec.chart.years[0], changed);
+    const to = select("to", "To", opts, spec.chart.years[1], changed);
+    keepingFocus(() => yearsBox.replaceChildren(h("fieldset", { class: "obc-choice" }, h("legend", {}, "Years"), h("div", { class: "obc-row" }, from.field, to.field))));
   }
 
   function divisionsControls() {
+    keepingFocus(buildDivisions);
+  }
+
+  function buildDivisions() {
     const most = Math.max(1, ...racedIn(series, spec.chart.years).map((y) => y.divisions?.length ?? 1));
     const opts = Array.from({ length: most }, (_, i): [number, string] => [i + 1, NUMERALS[i] ?? String(i + 1)]);
     const range = spec.chart.divisions === "all" ? [1, most] : spec.chart.divisions;
-    const allId = uid("all-divisions");
+    const allId = "obc-all-divisions";
     const all = h("input", { type: "checkbox", id: allId, onchange: () => {
       spec.chart.divisions = all.checked ? "all" : [1, most];
       divisionsControls();
       update();
     } });
     all.checked = spec.chart.divisions === "all";
-    const first = select("From division", opts, range[0], (v) => {
-      spec.chart.divisions = [v, Math.max(v, (spec.chart.divisions as [number, number])[1])];
-      divisionsControls();
+    const changed = () => {
+      spec.chart.divisions = ordered(first.el.selectedIndex + 1, last.el.selectedIndex + 1);
       update();
-    });
-    const last = select("To division", opts, Math.min(range[1], most), (v) => {
-      spec.chart.divisions = [Math.min(v, (spec.chart.divisions as [number, number])[0]), v];
-      divisionsControls();
-      update();
-    });
+    };
+    const first = select("from-division", "From division", opts, range[0], changed);
+    const last = select("to-division", "To division", opts, Math.min(range[1], most), changed);
     first.el.disabled = last.el.disabled = all.checked;
     divisionsBox.replaceChildren(h("fieldset", { class: "obc-choice" },
       h("legend", {}, "Divisions"),
@@ -159,13 +162,17 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   function clubsControls() {
+    keepingFocus(buildClubs);
+  }
+
+  function buildClubs() {
     const available = clubsIn(series, spec.chart.years);
     const codes = [...available.keys()].sort((a, b) => clubName(a).localeCompare(clubName(b)));
     clubList.replaceChildren();
     for (const code of codes) {
       const numbers = available.get(code)!;
       const chosen = spec.highlight[code];
-      const id = uid("club");
+      const id = `obc-club-${code}`;
       const box = h("input", { type: "checkbox", id, onchange: () => {
         if (box.checked) spec.highlight[code] = [numbers.includes(1) ? 1 : numbers[0]];
         else delete spec.highlight[code];
@@ -178,7 +185,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       if (chosen) {
         const crews = h("fieldset", { class: "obc-crews" }, h("legend", {}, `${clubName(code)}'s crews`));
         for (const n of numbers) {
-          const cid = uid("crew");
+          const cid = `obc-crew-${code}-${n}`;
           const c = h("input", { type: "checkbox", id: cid, onchange: () => {
             const set = new Set(spec.highlight[code]);
             if (c.checked) set.add(n);
@@ -230,11 +237,15 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   );
 
   function lookControls() {
-    const size = select("Paper", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.page.size, (v) => { spec.page.size = v; update(); });
+    keepingFocus(buildLook);
+  }
+
+  function buildLook() {
+    const size = select("paper", "Paper", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.page.size, (v) => { spec.page.size = v; update(); });
     const orientation = radios("Orientation", "orientation", { landscape: "Landscape", portrait: "Portrait" },
       () => spec.page.orientation, (v) => { spec.page.orientation = v; update(); });
     paperBox.replaceChildren(size.field, orientation);
-    const font = select("Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.page.font, (v) => { spec.page.font = v; update(); });
+    const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.page.font, (v) => { spec.page.font = v; update(); });
     fontBox.replaceChildren(font.field);
     title.value = spec.page.title ?? "";
     title.placeholder = defaultTitle(spec);
@@ -242,6 +253,10 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   function coloursControls() {
+    keepingFocus(buildColours);
+  }
+
+  function buildColours() {
     const codes = Object.keys(spec.highlight).sort((a, b) => clubName(a).localeCompare(clubName(b)));
     if (codes.length === 0) {
       coloursBox.replaceChildren(h("p", { class: "obc-hint" }, "Choose clubs to highlight, and you can change their colours here."));
@@ -253,7 +268,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       const set = h("fieldset", { class: "obc-club-colours" }, h("legend", {}, clubName(code)));
       const row = h("div", { class: "obc-row" });
       for (const [part, label] of [["accent", "Edge"], ["main", "Middle"], ["accent2", "Other edge"]] as [keyof Colours, string][]) {
-        const id = uid("colour");
+        const id = `obc-colour-${code}-${part}`;
         const input = h("input", { type: "color", id, value: (c[part] ?? c.main).toLowerCase(), oninput: () => {
           spec.colours[code] = { ...spec.colours[code], [part]: input.value.toUpperCase() };
           paleNote();
@@ -273,6 +288,8 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         set.append(h("button", { type: "button", class: "md-button", onclick: () => {
           delete spec.colours[code];
           coloursControls();
+          // The button has gone: carry on from the club's first colour.
+          document.getElementById(`obc-colour-${code}-accent`)?.focus();
           update();
         } }, `Use ${clubName(code)}'s own colours`));
       }

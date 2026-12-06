@@ -39,6 +39,7 @@ Every pull request and every push to `main` runs these, and `main` is only deplo
 - **The build:** `mkdocs build --strict`, which fails on any warning, such as a broken link.
 - **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
   It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites apart from Plausible's script.
+  Then it makes a chart with the keyboard alone, checking that focus stays on each control as it's used, downloads the chart and the settings, and loads the settings back.
 - **The workflows:** zizmor audits `.github/` for security problems, on pull requests and weekly.
 
 To run the site checks locally:
