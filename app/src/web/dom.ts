@@ -22,6 +22,17 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = 
   return el;
 }
 
+/**
+ * Rebuild part of the page, keeping keyboard focus where it was: if the
+ * focused control is replaced, focus its replacement (the control with the
+ * same id). Controls that are rebuilt therefore need ids that don't change.
+ */
+export function keepingFocus(build: () => void): void {
+  const id = document.activeElement?.id;
+  build();
+  if (id && document.activeElement?.id !== id) document.getElementById(id)?.focus();
+}
+
 let counter = 0;
 
 /** A unique id for linking a label or hint to its control. */
