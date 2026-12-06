@@ -1,0 +1,13 @@
+# Summer Eights 1815, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 1
+divisions: [2]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: bras, number: 1, name: Brasenose, positions: [1, 1]}
+  - {club: jesu, number: 1, name: Jesus, positions: [2, 2]}

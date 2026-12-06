@@ -1,0 +1,15 @@
+# Summer Eights 1827, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 6
+divisions: [4]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: chri, number: 1, name: Christ Church, positions: [1, 1, 2, 1, 2, 3, 4]}
+  - {club: bras, number: 1, name: Brasenose, positions: [2, 2, 1, 2, 1, 1, 1]}
+  - {club: ball, number: 1, name: Balliol, positions: [3, 3, 3, 3, 3, 2, 2]}
+  - {club: univ, number: 1, name: University, positions: [4, 4, 4, 4, 4, 4, 3]}

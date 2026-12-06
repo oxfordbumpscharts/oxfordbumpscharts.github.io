@@ -20,6 +20,8 @@ python3 -m venv .venv
 
 Every pull request and every push to `main` runs these, and `main` is only deployed if they pass:
 
+- **The data:** `pipeline/build.py` rebuilds `docs/data/` from `curated/`, and fails if the data can't be used (such as two crews in one place) or doesn't match what is committed, so run it and commit the result after changing `curated/`.
+  `pipeline/ourcs_check.py` then compares the OURCs orders with the data, reporting differences without failing.
 - **The build:** `mkdocs build --strict`, which fails on any warning, such as a broken link.
 - **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
   It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites apart from Plausible's script.
@@ -39,23 +41,29 @@ Dependabot proposes updates to the actions and to the Python and npm dependencie
 
 ## The data
 
-All results come from [Anu Dudhia's Oxford bumps charts](https://eodg.atm.ox.ac.uk/user/dudhia/rowing/bumps/), and are used with Anu's permission.
+The results come from [Anu Dudhia's Oxford bumps charts](https://eodg.atm.ox.ac.uk/user/dudhia/rowing/bumps/), and are used with Anu's permission.
 Anu reconstructed them from the OURCs data files (from about 1995), the bumps charts printed in The Times (1900 to 1995), and W.E. Sherwood's *Oxford Rowing* (before 1900).
+OURCs's published start and finishing orders (2004 onwards) add division sizes from 2019, and every crew's position each day of Summer Eights 2026.
+[Oxford Live Bumps](https://bumps.live/) by Christian Vaas, whose data is in [AuspeXeu/oxford-rowing](https://github.com/AuspeXeu/oxford-rowing), adds the crews missing from Anu's files from 2019 to 2025.
 
-The repository will hold the data in three places:
-
-| Folder | Contents |
+| Path | Contents |
 | :- | :- |
-| `raw/` | Anu's per-crew data files, exactly as downloaded |
-| `curated/` | What the raw files don't record: clubs' names and colours, cancelled years, division sizes, and corrections |
-| `docs/data/` | The data the chart tool loads, generated from the two folders above |
+| `curated/results/` | Every year's results, one file per event, gender and year: division sizes and each crew's position each day, with notes on what was corrected |
+| `curated/ourcs/` | OURCs's start and finishing orders, transcribed from their PDFs and corrected, one file per event and year |
+| `curated/clubs.yml` | Clubs' codes, names and colours, and the names the sources use for them |
+| `curated/calendar.yml` | Years with no results, cancelled or missing, and why |
+| `docs/data/` | The data the chart tool loads, built from `curated/` by `pipeline/build.py` |
+
+The source files themselves (Anu's data files, OURCs's PDFs and bumps.live's JSON files) aren't kept; the scripts that read them expect them in `sources/`, which git ignores.
+`curated/results/` was made once by `pipeline/import_anu.py` and is edited by hand from then on.
+Each year, OURCs's new orders are drafted with `pipeline/ourcs_draft.py`, checked by hand, and compared with the results by `pipeline/ourcs_check.py`.
 
 ## Licences
 
 The code and the rest of this repository are released under the MIT licence (`LICENSE`), with two exceptions:
 
-- **The data** in `raw/`, `curated/` and `docs/data/` is not covered by the MIT licence.
-  It is derived from Anu Dudhia's compilation and is not yet licensed for reuse; a licence for it will be decided later.
+- **The data** in `curated/` and `docs/data/` is not covered by the MIT licence.
+  It is derived from Anu Dudhia's compilation, OURCs's published orders and Oxford Live Bumps, and is not yet licensed for reuse; a licence for it will be decided later.
 - **The logo** (`docs/assets/img/logo.svg`) is not covered by the MIT licence.
 
 Third-party assets keep their own licences, beside them:

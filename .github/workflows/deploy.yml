@@ -38,6 +38,25 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt -r requirements-test.txt
 
+      # The data the charts load (docs/data/) must be exactly what curated/
+      # builds to, so a change to curated/ committed without rebuilding
+      # fails here. pipeline/build.py also fails on data that can't be used,
+      # such as two crews in one place.
+      - name: Check the data is built from curated/
+        run: |
+          python pipeline/build.py
+          if [ -n "$(git status --porcelain -- docs/data)" ]; then
+            git status --short -- docs/data
+            git diff --stat -- docs/data
+            echo "::error::docs/data/ doesn't match curated/: run python pipeline/build.py and commit the result."
+            exit 1
+          fi
+
+      # Every OURCs transcription must still read, and match the data's crews
+      # (its differences are reported, not failures).
+      - name: Compare the OURCs orders with the data
+        run: python pipeline/ourcs_check.py
+
       - name: Build site
         run: mkdocs build --strict
 

@@ -1,0 +1,60 @@
+# Summer Eights 1984, women.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 4
+divisions: [12, 12, 12, 13]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: shug, number: 1, name: St Hugh's, positions: [1, 1, 1, 1, 1]}
+  - {club: lady, number: 1, name: L.M.H., positions: [2, 3, 3, 3, 3]}
+  - {club: osle, number: 1, name: Osler House, positions: [3, 2, 2, 2, 2]}
+  - {club: jesu, number: 1, name: Jesus, positions: [4, 5, 5, 6, 7]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [5, 4, 4, 4, 5]}
+  - {club: some, number: 1, name: Somerville, positions: [6, 6, 7, 8, 8]}
+  - {club: worc, number: 1, name: Worcester, positions: [7, 8, 9, 9, 9]}
+  - {club: shug, number: 2, name: St Hugh's II, positions: [8, 7, 6, 5, 4]}
+  - {club: shil, number: 1, name: St Hilda's, positions: [9, 9, 8, 7, 6]}
+  - {club: wadh, number: 1, name: Wadham, positions: [10, 11, 12, 13, 13]}
+  - {club: sann, number: 1, name: St Anne's, positions: [11, 10, 10, 11, 10]}
+  - {club: kebl, number: 1, name: Keble, positions: [12, 13, 13, 14, 14]}
+  - {club: wolf, number: 1, name: Wolfson, positions: [13, 14, 15, 16, 17]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [14, 12, 11, 10, 11]}
+  - {club: lina, number: 1, name: Linacre, positions: [15, 16, 17, 18, 19]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [16, 15, 14, 12, 12]}
+  - {club: hert, number: 1, name: Hertford, positions: [17, 18, 19, 20, 21]}
+  - {club: newc, number: 1, name: New College, positions: [18, 17, 16, 15, 15]}
+  - {club: bras, number: 1, name: Brasenose, positions: [19, 19, 18, 17, 16]}
+  - {club: linc, number: 1, name: Lincoln, positions: [20, 20, 21, 21, 20]}
+  - {club: ball, number: 1, name: Balliol, positions: [21, 22, 22, 22, 22]}
+  - {club: lady, number: 2, name: L.M.H. II, positions: [22, 21, 20, 19, 18]}
+  - {club: trin, number: 1, name: Trinity, positions: [23, 23, 24, 24, 24]}
+  - {club: some, number: 2, name: Somerville II, positions: [24, 25, 25, 25, 26]}
+  - {club: univ, number: 1, name: University, positions: [25, 24, 23, 23, 23]}
+  - {club: shug, number: 3, name: St Hugh's III, positions: [26, 27, 28, 29, 30]}
+  - {club: shil, number: 2, name: St Hilda's II, positions: [27, 26, 26, 27, 27]}
+  - {club: chri, number: 1, name: Christ Church, positions: [28, 28, 27, 26, 25]}
+  - {club: quee, number: 1, name: Queen's, positions: [29, 30, 30, 30, 29]}
+  - {club: sedm, number: 1, name: S.E.H., positions: [30, 29, 29, 28, 28]}
+  - {club: trin, number: 2, name: Trinity II, positions: [31, 31, 32, 33, 34]}
+  - {club: jesu, number: 2, name: Jesus II, positions: [32, 33, 34, 34, 33]}
+  - {club: scat, number: 2, name: St Catherine's II, positions: [33, 32, 31, 31, 32]}
+  - {club: mans, number: 1, name: Mansfield, positions: [34, 35, 35, 35, 35]}
+  - {club: bras, number: 2, name: Brasenose II, positions: [35, 34, 33, 32, 31]}
+  - {club: shug, number: 4, name: St Hugh's IV, positions: [36, 36, 36, 37, 37]}
+  - {club: magd, number: 1, name: Magdalen, positions: [37, 37, 37, 36, 36]}
+  - {club: kebl, number: 2, name: Keble II, positions: [38, 38, 39, 40, 41]}
+  - {club: mert, number: 1, name: Merton, positions: [39, 39, 38, 38, 38]}
+  - {club: wolf, number: 2, name: Wolfson II, positions: [40, 41, 42, 43, 43]}
+  - {club: shil, number: 3, name: St Hilda's III, positions: [41, 40, 40, 39, 39]}
+  - {club: jesu, number: 3, name: Jesus III, positions: [42, 42, 41, 41, 40]}
+  - {club: newc, number: 3, name: New College III, positions: [43, 43, 43, 42, 42]}
+  - {club: shil, number: 4, name: St Hilda's IV, positions: [44, 45, 45, 46, 47]}
+  - {club: sjoh, number: 1, name: St John's, positions: [45, 44, 44, 44, 44]}
+  - {club: spet, number: 1, name: St Peter's, positions: [46, 46, 46, 45, 45]}
+  - {club: sann, number: 2, name: St Anne's II, positions: [47, 47, 48, 47, 46]}
+  - {club: hert, number: 2, name: Hertford II, positions: [48, 49, 49, 49, 49]}
+  - {club: linc, number: 2, name: Lincoln II, positions: [49, 48, 47, 48, 48]}

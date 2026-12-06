@@ -1,0 +1,84 @@
+# Torpids 2003, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 4
+divisions: [12, 12, 12, 12, 12, 13]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: orie, number: 1, name: Oriel, positions: [1, 1, 1, 1, 1], flags: [0, 0, 0, -1]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [2, 13, 12, 11, 11], flags: [0, 0, 0, -1]}
+  - {club: exet, number: 1, name: Exeter, positions: [3, 2, 2, 2, 2], flags: [0, 0, 0, -1]}
+  - {club: chri, number: 1, name: Christ Church, positions: [4, 3, 5, 6, 6], flags: [0, 0, 0, -1]}
+  - {club: newc, number: 1, name: New College, positions: [5, 4, 3, 3, 3], flags: [0, 0, 0, -1]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [6, 6, 8, 9, 9], flags: [1, 0, 0, -1]}
+  - {club: magd, number: 1, name: Magdalen, positions: [7, 5, 4, 4, 4], flags: [0, 0, 0, -1]}
+  - {club: worc, number: 1, name: Worcester, positions: [8, 7, 6, 5, 5], flags: [0, 0, 0, -1]}
+  - {club: linc, number: 1, name: Lincoln, positions: [9, 8, 7, 7, 7], flags: [0, 0, 0, -1]}
+  - {club: wadh, number: 1, name: Wadham, positions: [10, 9, 10, 12, 12], flags: [0, 0, 0, -1]}
+  - {club: bras, number: 1, name: Brasenose, positions: [11, 10, 9, 8, 8], flags: [0, 0, 0, -1]}
+  - {club: lady, number: 1, name: L.M.H., positions: [12, 12, 13, 15, 15], flags: [1, 0, 0, -1]}
+  - {club: quee, number: 1, name: Queen's, positions: [13, 11, 11, 10, 10], flags: [0, 0, 0, -1]}
+  - {club: sjoh, number: 1, name: St John's, positions: [14, 14, 14, 13, 13], flags: [0, 0, 0, -1]}
+  - {club: spet, number: 1, name: St Peter's, positions: [15, 15, 18, 18, 18], flags: [0, 0, 0, -1]}
+  - {club: orie, number: 2, name: Oriel II, positions: [16, 20, 22, 25, 25], flags: [0, 0, 0, -1]}
+  - {club: trin, number: 1, name: Trinity, positions: [17, 16, 16, 17, 17], flags: [0, 1, 0, -1]}
+  - {club: univ, number: 1, name: University, positions: [18, 17, 15, 14, 14], flags: [0, 0, 0, -1]}
+  - {club: jesu, number: 1, name: Jesus, positions: [19, 19, 19, 19, 19], flags: [1, 0, 0, -1]}
+  - {club: sedm, number: 1, name: S.E.H., positions: [20, 18, 17, 16, 16], flags: [0, 0, 0, -1]}
+  - {club: mert, number: 1, name: Merton, positions: [21, 23, 23, 22, 22], flags: [0, 0, 0, -1]}
+  - {club: hert, number: 1, name: Hertford, positions: [22, 21, 20, 21, 21], flags: [0, 0, 0, -1]}
+  - {club: kebl, number: 1, name: Keble, positions: [23, 22, 21, 20, 20], flags: [0, 0, 0, -1]}
+  - {club: sann, number: 1, name: St Anne's, positions: [24, 24, 25, 27, 27], flags: [0, 0, 0, -1]}
+  - {club: mans, number: 1, name: Mansfield, positions: [25, 25, 28, 28, 28], flags: [0, 0, 0, -1]}
+  - {club: pemb, number: 2, name: Pembroke II, positions: [26, 27, 27, 26, 26], flags: [0, 1, 0, -1]}
+  - {club: ball, number: 1, name: Balliol, positions: [27, 26, 24, 24, 24], flags: [0, 0, 1, -1]}
+  - {club: some, number: 1, name: Somerville, positions: [28, 29, 29, 29, 29], flags: [0, 0, 0, -1]}
+  - {club: wolf, number: 1, name: Wolfson, positions: [29, 28, 26, 23, 23], flags: [0, 0, 0, -1]}
+  - {club: chri, number: 2, name: Christ Church II, positions: [30, 30, 30, 33, 33], flags: [0, 0, 0, -1]}
+  - {club: bras, number: 2, name: Brasenose II, positions: [31, 32, 34, 37, 37], flags: [0, 0, 0, -1]}
+  - {club: linc, number: 2, name: Lincoln II, positions: [32, 31, 31, 30, 30], flags: [0, 0, 0, -1]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [33, 37, 36, 35, 35], flags: [0, 0, 0, -1]}
+  - {club: exet, number: 2, name: Exeter II, positions: [34, 33, 32, 31, 31], flags: [0, 0, 0, -1]}
+  - {club: ball, number: 2, name: Balliol II, positions: [35, 35, 37, 36, 36], flags: [1, 0, 0, -1]}
+  - {club: lina, number: 1, name: Linacre, positions: [36, 34, 33, 32, 32], flags: [0, 0, 0, -1]}
+  - {club: osle, number: 1, name: Osler-Green, positions: [37, 38, 44, 49, 49]}
+  - {club: magd, number: 2, name: Magdalen II, positions: [38, 36, 35, 34, 34], flags: [0, 0, 0, -1]}
+  - {club: newc, number: 2, name: New College II, positions: [39, 39, 38, 41, 41], flags: [0, 0, 0, -1]}
+  - {club: wadh, number: 2, name: Wadham II, positions: [40, 40, 39, 39, 39], flags: [0, 0, 1, -1]}
+  - {club: shug, number: 1, name: St Hugh's, positions: [41, 41, 40, 38, 38], flags: [0, 0, 0, -1]}
+  - {club: sjoh, number: 2, name: St John's II, positions: [42, 43, 42, 43, 43], flags: [0, 1, 0, -1]}
+  - {club: sedm, number: 2, name: S.E.H. II, positions: [43, 42, 43, 42, 42], flags: [0, 1, 0, -1]}
+  - {club: sann, number: 2, name: St Anne's II, positions: [44, 46, 45, 44, 44], flags: [0, 0, 0, -1]}
+  - {club: univ, number: 2, name: University II, positions: [45, 44, 41, 40, 40], flags: [0, 0, 0, -1]}
+  - {club: scat, number: 2, name: St Catherine's II, positions: [46, 45, 49, 51, 51], flags: [0, 0, 0, -1]}
+  - {club: hert, number: 2, name: Hertford II, positions: [47, 47, 46, 48, 48], flags: [0, 0, 1, -1]}
+  - {club: jesu, number: 2, name: Jesus II, positions: [48, 48, 47, 45, 45], flags: [0, 0, 0, -1]}
+  - {club: kebl, number: 2, name: Keble II, positions: [49, 49, 48, 46, 46], flags: [0, 0, 0, -1]}
+  - {club: trin, number: 2, name: Trinity II, positions: [50, 50, 50, 47, 47], flags: [0, 0, 0, -1]}
+  - {club: pemb, number: 3, name: Pembroke III, positions: [51, 51, 52, 56, 56], flags: [0, 0, 0, -1]}
+  - {club: worc, number: 2, name: Worcester II, positions: [52, 53, 53, 52, 52], flags: [0, 0, 0, -1]}
+  - {club: quee, number: 2, name: Queen's II, positions: [53, 52, 51, 50, 50], flags: [0, 0, 0, -1]}
+  - {club: mert, number: 2, name: Merton II, positions: [54, 54, 55, 55, 55], flags: [0, 0, 1, -1]}
+  - {club: lina, number: 2, name: Linacre II, positions: [55, 56, 57, 61, 61], flags: [0, 0, 0, -1]}
+  - {club: spet, number: 2, name: St Peter's II, positions: [56, 55, 54, 53, 53], flags: [0, 0, 0, -1]}
+  - {club: sben, number: 1, name: St Benet's Hall, positions: [57, 61, 60, 59, 59], flags: [0, 0, 0, -1]}
+  - {club: wolf, number: 2, name: Wolfson II, positions: [58, 57, 56, 54, 54], flags: [0, 0, 0, -1]}
+  - {club: univ, number: 3, name: University III, positions: [59, 59, 61, 67, 67], flags: [1, 0, 0, -1]}
+  - {club: magd, number: 3, name: Magdalen III, positions: [60, 58, 58, 57, 57]}
+  - {club: some, number: 2, name: Somerville II, positions: [61, 62, 62, 60, 60]}
+  - {club: linc, number: 3, name: Lincoln III, positions: [62, 60, 59, 58, 58], flags: [0, 0, 0, -1]}
+  - {club: lina, number: 3, name: Linacre III, positions: [63, 71, 70, 70, 70]}
+  - {club: linc, number: 4, name: Lincoln IV, positions: [64, 63, 64, 63, 63]}
+  - {club: mans, number: 2, name: Mansfield II, positions: [65, 64, 63, 62, 62], flags: [0, 0, 0, -1]}
+  - {club: mans, number: 3, name: Mansfield III, positions: [66, 65, 65, 64, 64]}
+  - {club: trin, number: 3, name: Trinity III, positions: [67, 66, 68, 68, 68], flags: [0, 0, 0, -1]}
+  - {club: worc, number: 3, name: Worcester III, positions: [68, 67, 66, 65, 65]}
+  - {club: wadh, number: 3, name: Wadham III, positions: [69, 68, 67, 66, 66], flags: [0, 0, 0, -1]}
+  - {club: sedm, number: 3, name: S.E.H. III, positions: [70, 70, 71, 71, 71], flags: [1, 0, 0, -1]}
+  - {club: shug, number: 2, name: St Hugh's II, positions: [71, 69, 69, 69, 69], flags: [0, 0, 0, -1]}
+  - {club: spet, number: 3, name: St Peter's III, positions: [72, 73, 73, 73, 73]}
+  - {club: shug, number: 3, name: St Hugh's III, positions: [73, 72, 72, 72, 72], flags: [0, 0, 0, -1]}

@@ -1,0 +1,25 @@
+# Torpids 1940, men.
+# Imported from Anu Dudhia's year file, then corrected by hand.
+
+days: 4
+divisions: [7, 7]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: sedm+quee, number: 1, name: S.E.H. & Queen's, positions: [1, 1, 1, 2, 3]}
+  - {club: pemb+corp+spet, number: 1, name: "Pemb, C.C.C & S.P.C.", positions: [2, 2, 3, 4, 5]}
+  - {club: newc+magd, number: 1, name: New & Magdalen, positions: [3, 4, 5, 6, 7]}
+  - {club: trin+ball, number: 1, name: Trinity & Balliol, positions: [4, 3, 2, 1, 1]}
+  - {club: exet+linc, number: 1, name: Exeter & Lincoln, positions: [5, 5, 4, 3, 2]}
+  - {club: univ+mert, number: 1, name: University & Merton, positions: [6, 7, 7, 8, 8]}
+  - {club: bras+chri, number: 1, name: BNC & Christ Church, positions: [7, 6, 6, 5, 4]}
+  - {club: hert, number: 1, name: Hertford, positions: [8, 8, 8, 9, 9]}
+  - {club: jesu, number: 1, name: Jesus, positions: [9, 9, 10, 10, 11]}
+  - {club: orie, number: 1, name: Oriel, positions: [10, 11, 11, 11, 10]}
+  - {club: wadh+kebl, number: 1, name: Wadham & Keble, positions: [11, 10, 9, 7, 6]}
+  - {club: sedm+quee, number: 2, name: S.E.H. & Queen's II, positions: [12, 12, 13, 14, 14]}
+  - {club: exet+linc, number: 2, name: Exeter & Lincoln II, positions: [13, 14, 14, 13, 13]}
+  - {club: wadh+kebl, number: 2, name: Wadham & Keble II, positions: [14, 13, 12, 12, 12]}

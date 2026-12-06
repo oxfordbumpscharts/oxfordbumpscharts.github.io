@@ -1,0 +1,33 @@
+# Torpids 1876, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 6
+divisions: [11, 11]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: bras, number: 1, name: Brasenose, positions: [1, 2, 2, 2, 3, 3, 4]}
+  - {club: ball, number: 1, name: Balliol, positions: [2, 1, 1, 1, 1, 1, 2]}
+  - {club: quee, number: 1, name: Queen's, positions: [3, 3, 3, 4, 4, 5, 6]}
+  - {club: chri, number: 1, name: Christ Church, positions: [4, 5, 6, 7, 8, 8, 8]}
+  - {club: trin, number: 1, name: Trinity, positions: [5, 4, 4, 3, 2, 2, 1]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [6, 6, 5, 5, 5, 4, 3]}
+  - {club: exet, number: 1, name: Exeter, positions: [7, 7, 7, 6, 6, 6, 5]}
+  - {club: univ, number: 1, name: University, positions: [8, 8, 8, 8, 7, 7, 7]}
+  - {club: wadh, number: 1, name: Wadham, positions: [9, 9, 10, 11, 12, 13, 14]}
+  - {club: orie, number: 1, name: Oriel, positions: [10, 11, 12, 13, 14, 15, 16]}
+  - {club: linc, number: 1, name: Lincoln, positions: [11, 10, 9, 9, 10, 11, 12]}
+  - {club: magd, number: 1, name: Magdalen, positions: [12, 13, 14, 15, 15, 14, 13]}
+  - {club: kebl, number: 1, name: Keble, positions: [13, 12, 11, 10, 9, 9, 9]}
+  - {club: kebl, number: 2, name: Keble II, positions: [14, 14, 13, 12, 11, 10, 10]}
+  - {club: sjoh, number: 1, name: St John's, positions: [15, 15, 15, 14, 13, 12, 11]}
+  - {club: worc, number: 1, name: Worcester, positions: [16, 16, 16, 16, 16, 16, 15]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [17, 18, 18, 19, 18, 18, 19]}
+  - {club: newc, number: 1, name: New College, positions: [18, 17, 17, 17, 17, 17, 17]}
+  - {club: chri, number: 2, name: Christ Church II, positions: [19, 19, 20, 21, 22, 22, 22]}
+  - {club: hert, number: 1, name: Hertford, positions: [20, 20, 19, 18, 19, 20, 20]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [21, 21, 21, 20, 20, 19, 18]}
+  - {club: quee, number: 2, name: Queen's II, positions: [22, 22, 22, 22, 21, 21, 21]}

@@ -1,0 +1,148 @@
+# The clubs, by the four-letter codes Anu Dudhia's data uses.
+# Drafted once by a script (from Anu's files and year landing pages, and the
+# Tamesis Regatta site's blade colours), and edited by hand since.
+#
+# clubs: each club has
+#   name: its current (or last) name, as charts label it;
+#   colours: main and accent, and accent2 where a club needs a third colour,
+#     for highlighting its crews, from the Tamesis Regatta site's blade
+#     colours where it has them; null where not yet known. Where accent2 isn't
+#     given, the build sets it to accent. (Magdalen's blades have a fourth
+#     colour, green, which isn't used.)
+# Crews combined from several clubs during the Second World War have codes
+# of their own, joining the clubs' codes with "+". The names each club's
+# crews have had, and when, are worked out from the results by the build.
+#
+# aliases: every name Anu's year files and the OURCs orders use for a club
+# (without a crew number), and its code. The import uses these to give crews
+# their codes.
+clubs:
+  ball: {name: Balliol, colours: {main: '#002147', accent: '#EB1C24'}}
+  bras: {name: Brasenose, colours: {main: '#000000', accent: null}}
+  bras+chri: {name: BNC & Christ Church, colours: null}
+  chri: {name: Christ Church, colours: {main: '#002147', accent: null}}
+  chri+bras: {name: Christ Ch. & BNC, colours: null}
+  chri+bras+pemb: {name: "Ch.Ch., BNC & Pemb", colours: null}
+  corp: {name: Corpus Christi, colours: {main: '#002147', accent: '#CD173A'}}
+  corp+pemb+spet: {name: "C.C.C., Pemb.& S.P.C.", colours: null}
+  exet: {name: Exeter, colours: {main: '#EB1C24', accent: null}}
+  exet+linc: {name: Exeter & Lincoln, colours: null}
+  exet+linc+corp+spet: {name: "Ex,Linc,CCC & SPC", colours: null}
+  exet+linc+spet: {name: "Exeter, Linc & SPC", colours: null}
+  grte: {name: Green Templeton, colours: {main: '#36B95B', accent: '#002147', accent2: '#E6D43A'}}
+  hert: {name: Hertford, colours: {main: '#A7001A', accent: '#FFFFFF'}}
+  jesu: {name: Jesus, colours: {main: '#15983A', accent: null}}
+  jesu+scat: {name: Jesus & St Cath's, colours: null}
+  kebl: {name: Keble, colours: {main: '#FFFFFF', accent: '#EB1C24'}}
+  kebl+wadh: {name: Keble & Wadham, colours: null}
+  lady: {name: L.M.H., colours: {main: '#002147', accent: '#FEF200'}}
+  lina: {name: Linacre, colours: {main: '#F2BF05', accent: '#000000'}}
+  linc: {name: Lincoln, colours: {main: '#002147', accent: '#03A7F1'}}
+  magd: {name: Magdalen, colours: {main: '#000000', accent: '#FFFFFF', accent2: '#F3EC26'}}
+  manc: {name: Manchester, colours: null}
+  mans: {name: Mansfield, colours: {main: '#EB1C24', accent: '#FEF200'}}
+  mert: {name: Merton, colours: {main: '#FFFFFF', accent: '#A0156E'}}
+  mhal: {name: Magdalen Hall, colours: null}
+  newc: {name: New College, colours: {main: '#6C056C', accent: '#EBCA1B'}}
+  newc+magd: {name: New & Magdalen, colours: null}
+  nhal: {name: New Inn Hall, colours: null}
+  orie: {name: Oriel, colours: {main: '#002147', accent: '#FFFFFF'}}
+  orie+hert: {name: Oriel & Hertford, colours: null}
+  osle: {name: Osler House, colours: null}
+  ouwb: {name: O.U.W.B.C., colours: null}
+  pemb: {name: Pembroke, colours: {main: '#FFFFFF', accent: '#FBAEC7'}}
+  pemb+corp+spet: {name: "Pemb, C.C.C & S.P.C.", colours: null}
+  quee: {name: Queen's, colours: {main: '#002147', accent: '#FFFFFF'}}
+  rege: {name: Regent's Park, colours: {main: '#EB1C24', accent: '#FFFFFF'}}
+  reub: {name: Reuben, colours: {main: '#FFFFFF', accent: '#002147', accent2: '#06952E'}}
+  sann: {name: St Anne's, colours: {main: '#EB1C24', accent: '#C3C3C3'}}
+  sant: {name: St Antony's, colours: {main: '#FEF200', accent: '#000000', accent2: '#EB1C24'}}
+  sben: {name: St Benet's Hall, colours: null}
+  scat: {name: St Catherine's, colours: {main: '#5BC9FC', accent: '#9F041B'}}
+  sedm: {name: S.E.H., colours: {main: '#FEDC6E', accent: '#CB131C'}}
+  sedm+quee: {name: S.E.H. & Queen's, colours: null}
+  shil: {name: St Hilda's, colours: {main: '#002147', accent: '#FFFFFF'}}
+  shug: {name: St Hugh's, colours: {main: '#002147', accent: '#FFFFFF', accent2: '#FECA1A'}}
+  sjoh: {name: St John's, colours: {main: '#002147', accent: '#FFFFFF'}}
+  sjoh+worc: {name: St John's & Worc., colours: null}
+  smar: {name: St Mary Hall, colours: null}
+  some: {name: Somerville, colours: {main: '#EB1C24', accent: '#000000'}}
+  spet: {name: St Peter's, colours: {main: '#FFFFFF', accent: '#0AA233', accent2: '#FCE804'}}
+  temp: {name: Templeton, colours: null}
+  trin: {name: Trinity, colours: {main: '#002147', accent: '#FFFFFF'}}
+  trin+ball: {name: Trinity & Balliol, colours: null}
+  trin+hert: {name: Trinity & Hertford, colours: null}
+  univ: {name: University, colours: {main: '#002147', accent: '#FBD854'}}
+  univ+mert: {name: University & Merton, colours: null}
+  wadh: {name: Wadham, colours: {main: '#FFFFFF', accent: '#88DAFF'}}
+  wadh+kebl: {name: Wadham & Keble, colours: null}
+  west: {name: Westminster, colours: null}
+  wolf: {name: Wolfson, colours: {main: '#FEE600', accent: '#EB1C24'}}
+  worc: {name: Worcester, colours: {main: '#000000', accent: '#FE7BA5'}}
+aliases:
+  BNC & Christ Church: bras+chri
+  Balliol: ball
+  Brasenose: bras
+  C.C.C., Pemb.& S.P.C.: corp+pemb+spet
+  Ch.Ch., BNC & Pemb: chri+bras+pemb
+  Christ Ch. & BNC: chri+bras
+  Christ Church: chri
+  Corpus & Magdalen: corp
+  Corpus Christi: corp
+  Ex,Linc,CCC & SPC: exet+linc+corp+spet
+  Exeter: exet
+  Exeter & Lincoln: exet+linc
+  Exeter, Linc & SPC: exet+linc+spet
+  Green Templeton: grte
+  Hertford: hert
+  Jesus: jesu
+  Jesus & St Cath's: jesu+scat
+  Keble: kebl
+  Keble & Wadham: kebl+wadh
+  L.M.H.: lady
+  Linacre: lina
+  Lincoln: linc
+  Magdalen: magd
+  Magdalen Hall: mhal
+  Manchester: manc
+  Mansfield: mans
+  Merton: mert
+  Merton & Corpus: mert
+  New & Magdalen: newc+magd
+  New College: newc
+  New Inn Hall: nhal
+  O.U.W.B.C.: ouwb
+  Oriel: orie
+  Oriel & Hertford: orie+hert
+  Osler House: osle
+  Osler-Green: osle
+  Pemb, C.C.C & S.P.C.: pemb+corp+spet
+  Pembroke: pemb
+  Queen's: quee
+  Regent's Park: rege
+  Reuben: reub
+  S.E.H.: sedm
+  S.E.H. & Queen's: sedm+quee
+  Somerville: some
+  St Anne's: sann
+  St Antony's: sant
+  St Benet's: sben
+  St Benet's Hall: sben
+  St Catherine's: scat
+  St Hilda's: shil
+  St Hugh's: shug
+  St John's: sjoh
+  St John's & Worc.: sjoh+worc
+  St Mary Hall: smar
+  St Peter's: spet
+  Templeton: temp
+  Trinity: trin
+  Trinity & Balliol: trin+ball
+  Trinity & Hertford: trin+hert
+  University: univ
+  University & Merton: univ+mert
+  Wadham: wadh
+  Wadham & Keble: wadh+kebl
+  Westminster: west
+  Wolfson: wolf
+  Worcester: worc

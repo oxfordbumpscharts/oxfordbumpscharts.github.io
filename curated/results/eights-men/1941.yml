@@ -1,0 +1,24 @@
+# Summer Eights 1941, men.
+# Imported from Anu Dudhia's year file, then corrected by hand.
+
+days: 0
+divisions: [6, 7]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: trin+ball, number: 1, name: Trinity & Balliol, positions: [1]}
+  - {club: newc+magd, number: 1, name: New & Magdalen, positions: [2]}
+  - {club: chri+bras+pemb, number: 1, name: "Ch.Ch., BNC & Pemb", positions: [3]}
+  - {club: sedm+quee, number: 1, name: S.E.H. & Queen's, positions: [4]}
+  - {club: orie+hert, number: 1, name: Oriel & Hertford, positions: [5]}
+  - {club: exet+linc, number: 1, name: Exeter & Lincoln, positions: [6]}
+  - {club: newc+magd, number: 2, name: New & Magdalen II, positions: [7]}
+  - {club: univ+mert, number: 1, name: University & Merton, positions: [8]}
+  - {club: kebl+wadh, number: 1, name: Keble & Wadham, positions: [9]}
+  - {club: jesu+scat, number: 1, name: Jesus & St Cath's, positions: [10]}
+  - {club: sedm+quee, number: 2, name: S.E.H. & Queen's II, positions: [11]}
+  - {club: jesu+scat, number: 2, name: Jesus & St Cath's II, positions: [12]}
+  - {club: kebl+wadh, number: 2, name: Keble & Wadham II, positions: [13]}

@@ -1,0 +1,25 @@
+# Torpids 1843, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 7
+divisions: [13]
+notes:
+  - "11 of 13 crews have positions that aren't known (shown as ~): Anu's 999, or a crew that withdrew."
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: bras, number: 1, name: Brasenose, positions: [1, 1, 2, 3, 4, ~, ~, ~]}
+  - {club: exet, number: 1, name: Exeter, positions: [2, 3, 3, 2, 2, ~, ~, ~]}
+  - {club: univ, number: 1, name: University, positions: [3, 2, 1, 1, 1, 1, 1, 1]}
+  - {club: chri, number: 1, name: Christ Church, positions: [4, 5, 5, 4, 3, 2, 3, ~]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [5, 4, 4, 5, 6, 4, 4, ~]}
+  - {club: trin, number: 1, name: Trinity, positions: [6, 6, 7, ~, ~, ~, ~, ~]}
+  - {club: wadh, number: 1, name: Wadham, positions: [7, 8, 8, 7, 7, 5, 5, ~]}
+  - {club: orie, number: 1, name: Oriel, positions: [8, 7, 6, 6, 5, 3, 2, 2]}
+  - {club: sjoh, number: 1, name: St John's, positions: [9, 9, 9, 11, 9, 6, 6, ~], flags: [0, 0, -1, -1, -1, 0, 0]}
+  - {club: worc, number: 1, name: Worcester, positions: [10, 10, 10, 8, ~, ~, ~, ~]}
+  - {club: ball, number: 1, name: Balliol, positions: [11, 11, 11, 9, 8, ~, ~, ~], flags: [-1, -1, 0, 0, 0, 0, 0]}
+  - {club: worc, number: 2, name: Worcester II, positions: [12, 12, 12, 10, ~, ~, ~, ~], flags: [-1, -1, 0, 0, 0, 0, 0]}
+  - {club: orie, number: 2, name: Oriel II, positions: [13, 13, 13, ~, ~, ~, ~, ~], flags: [-1, 0, 0, 0, 0, 0, 0]}

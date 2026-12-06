@@ -1,0 +1,25 @@
+# Summer Eights 1839, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 7
+divisions: [13]
+notes:
+  - "2 of 13 crews have positions that aren't known (shown as ~): Anu's 999, or a crew that withdrew."
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: exet, number: 1, name: Exeter, positions: [1, 2, 3, 3, 4, 4, 5, 6]}
+  - {club: ball, number: 1, name: Balliol, positions: [2, 1, 1, 2, 2, 3, 3, 2]}
+  - {club: mert, number: 1, name: Merton, positions: [3, 3, 2, 1, 1, 1, 2, 3]}
+  - {club: sjoh, number: 1, name: St John's, positions: [4, 4, 4, 5, 5, 6, 7, 7]}
+  - {club: trin, number: 1, name: Trinity, positions: [5, 6, 7, ~, ~, ~, ~, ~], flags: [0, 0, 0, -1, -1, -1, -1]}
+  - {club: bras, number: 1, name: Brasenose, positions: [6, 5, 5, 4, 3, 2, 1, 1]}
+  - {club: jesu, number: 1, name: Jesus, positions: [7, 8, 8, ~, ~, ~, ~, ~], flags: [0, 0, 0, -1, -1, -1, -1]}
+  - {club: chri, number: 1, name: Christ Church, positions: [8, 7, 6, 6, 6, 5, 4, 4]}
+  - {club: wadh, number: 1, name: Wadham, positions: [9, 9, 9, 7, 7, 7, 6, 5]}
+  - {club: orie, number: 1, name: Oriel, positions: [10, 10, 10, 8, 8, 8, 8, 8]}
+  - {club: univ, number: 1, name: University, positions: [11, 11, 11, 9, 9, 9, 9, 9]}
+  - {club: nhal, number: 1, name: New Inn Hall, positions: [12, 12, 12, 10, 10, 10, 10, 10]}
+  - {club: mhal, number: 1, name: Magdalen Hall, positions: [13, 13, 13, 11, 11, 11, 11, 11]}

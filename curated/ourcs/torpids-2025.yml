@@ -1,0 +1,40 @@
+# Torpids 2025
+# Transcribed from the OURCs orders on https://ourcs.co.uk/racing/historical-results/torpids-historical-results/
+# (retrieved 2026-12-06), then checked and corrected by hand.
+
+event: torpids
+year: 2025
+note: Half divisions due to high stream
+corrections: []
+
+start:
+  men:
+    - {division: Ia, time: "4.45", crews: [Christ Church, Wolfson, Oriel, Pembroke, University, Keble]}
+    - {division: Ib, time: "3.45", crews: [Balliol, Merton, St Catherine's, New College, Wadham, Hertford]}
+    - {division: IIa, time: "2.45", crews: [S.E.H., Magdalen, L.M.H., Jesus, Exeter, St Hugh's]}
+    - {division: IIb, time: "1.45", crews: [Lincoln, Queen's, Brasenose, Linacre, Trinity, St Peter's]}
+    - {division: IIIa, time: "12.45", crews: [St John's, Worcester, Somerville, Green Templeton, Mansfield, Wadham II]}
+    - {division: IIIb, time: "11.45", crews: [Wolfson II, Corpus Christi, Pembroke II, St Antony's, St Hilda's, Oriel II, University II]}
+  women:
+    - {division: Ia, time: "5.15", crews: [University, Pembroke, Oriel, Christ Church, Keble, Wolfson]}
+    - {division: Ib, time: "4.15", crews: [Magdalen, Wadham, Trinity, Green Templeton, Lincoln, L.M.H.]}
+    - {division: IIa, time: "3.15", crews: [Jesus, New College, S.E.H., Hertford, Balliol, Brasenose]}
+    - {division: IIb, time: "2.15", crews: [Mansfield, St Anne's, Exeter, Somerville, St Antony's, St Peter's]}
+    - {division: IIIa, time: "1.15", crews: [Wolfson II, Corpus Christi, St Hugh's, Worcester, St Catherine's, St John's]}
+    - {division: IIIb, time: "12.15", crews: [St Hilda's, Linacre, Merton, Queen's, University II, Worcester II, Wolfson III]}
+
+finish:
+  men:
+    - {division: Ia, time: "4.45", crews: [Wolfson, Oriel, Pembroke, University, Christ Church, Keble]}
+    - {division: Ib, time: "3.45", crews: [Merton, Hertford, New College, Balliol, Jesus, Wadham]}
+    - {division: IIa, time: "2.45", crews: [L.M.H., Magdalen, Exeter, St Hugh's, Brasenose, Lincoln]}
+    - {division: IIb, time: "1.45", crews: [St Catherine's, Worcester, S.E.H., Queen's, Trinity, St Peter's]}
+    - {division: IIIa, time: "12.45", crews: [Somerville, St John's, Wolfson II, Mansfield, Green Templeton, St Hilda's]}
+    - {division: IIIb, time: "11.45", crews: [Pembroke II, Oriel II, Linacre, Wadham II, Corpus Christi, St Antony's, University II]}
+  women:
+    - {division: Ia, time: "5.15", crews: [Pembroke, Christ Church, University, Oriel, Wadham, Wolfson]}
+    - {division: Ib, time: "4.15", crews: [Keble, Green Templeton, Lincoln, New College, Jesus, Hertford]}
+    - {division: IIa, time: "3.15", crews: [Magdalen, Balliol, Trinity, Exeter, Somerville, L.M.H.]}
+    - {division: IIb, time: "2.15", crews: [S.E.H., Brasenose, St Antony's, Mansfield, St Hugh's, Worcester]}
+    - {division: IIIa, time: "1.15", crews: [St Peter's, Merton, St Hilda's, St Catherine's, St John's, Linacre]}
+    - {division: IIIb, time: "12.15", crews: [Wolfson II, Queen's, St Anne's, University II, Worcester II, Corpus Christi, Wolfson III]}

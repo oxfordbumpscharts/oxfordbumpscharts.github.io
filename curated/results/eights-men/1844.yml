@@ -1,0 +1,30 @@
+# Summer Eights 1844, men.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 10
+divisions: [18]
+notes:
+  - "7 of 18 crews have positions that aren't known (shown as ~): Anu's 999, or a crew that withdrew."
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: univ, number: 1, name: University, positions: [1, 2, 3, 3, 4, 4, 4, 5, 6, 8, 8], flags: [0, 0, 0, 0, 0, 0, 0, 0, -1, 0]}
+  - {club: orie, number: 1, name: Oriel, positions: [2, 1, 1, 2, 2, 2, 2, 2, 2, 3, 4]}
+  - {club: chri, number: 1, name: Christ Church, positions: [3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1]}
+  - {club: trin, number: 1, name: Trinity, positions: [4, 4, 5, 6, 6, 7, 8, 8, 8, 6, 6], flags: [0, 0, -1, 0, 0, 0, 0, 0, 0, 0]}
+  - {club: pemb, number: 1, name: Pembroke, positions: [5, 6, 7, 7, 8, 8, 9, 9, 9, 9, 9], flags: [0, 0, 0, 0, 0, -1, 0, 0, 0, 0]}
+  - {club: ball, number: 1, name: Balliol, positions: [6, 5, 4, 5, 5, 5, 6, 7, 7, 7, 7]}
+  - {club: sjoh, number: 1, name: St John's, positions: [7, 8, 8, 8, 9, 10, ~, ~, ~, ~, ~], flags: [0, 0, 0, -1, 0, 0, -1, -1, -1, -1]}
+  - {club: bras, number: 1, name: Brasenose, positions: [8, 7, 6, 4, 3, 3, 3, 3, 4, 4, 3], flags: [0, 0, 0, 0, 0, 0, 0, 0, 0, -1]}
+  - {club: exet, number: 1, name: Exeter, positions: [9, 9, 9, 10, 11, 11, 10, 10, 10, 10, 10]}
+  - {club: worc, number: 1, name: Worcester, positions: [10, 10, 11, 12, ~, ~, ~, ~, ~, ~, ~], flags: [0, 0, 0, 0, -1, -1, -1, -1, -1, -1]}
+  - {club: wadh, number: 1, name: Wadham, positions: [11, 12, 12, 11, 10, 9, 7, 6, 5, 5, 5]}
+  - {club: linc, number: 1, name: Lincoln, positions: [12, 13, 13, 13, 12, 12, 11, 11, 11, 11, 11], flags: [-1, -1, -1, -1, 0, 0, 0, 0, 0, 0]}
+  - {club: mert, number: 1, name: Merton, positions: [13, 11, 10, 9, 7, 6, 5, 4, 3, 2, 2], flags: [-1, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+  - {club: chri, number: 2, name: Christ Church II, positions: [14, 14, ~, ~, ~, ~, ~, ~, ~, ~, ~], flags: [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}
+  - {club: bras, number: 2, name: Brasenose II, positions: [15, 15, 14, 15, ~, ~, ~, ~, ~, ~, ~], flags: [-1, -1, -1, 0, -1, -1, -1, -1, -1, -1]}
+  - {club: worc, number: 2, name: Worcester II, positions: [16, 16, 15, 14, 13, ~, ~, ~, ~, ~, ~], flags: [0, 0, 0, -1, 0, -1, -1, -1, -1, -1]}
+  - {club: mhal, number: 1, name: Magdalen Hall, positions: [17, 17, 16, 16, 14, 13, 12, 12, 12, ~, ~]}
+  - {club: jesu, number: 1, name: Jesus, positions: [18, 18, 17, 17, 15, 14, 13, 13, 13, 12, ~]}

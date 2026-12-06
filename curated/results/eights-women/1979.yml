@@ -1,0 +1,36 @@
+# Summer Eights 1979, women.
+# Imported from Anu Dudhia's year file and crew files, then corrected by hand.
+
+days: 4
+divisions: [12, 13]
+notes: []
+# Each crew: its club's code and crew number, its name that year, and
+# its position at the start and after each day (~ where not known).
+# flags, one for each day, where any isn't 0: -1 didn't race that day;
+# 1 bumped and was bumped back the same day.
+crews:
+  - {club: wadh, number: 1, name: Wadham, positions: [1, 2, 2, 2, 2]}
+  - {club: shug, number: 1, name: St Hugh's, positions: [2, 1, 1, 1, 1]}
+  - {club: lady, number: 1, name: L.M.H., positions: [3, 3, 3, 4, 4]}
+  - {club: scat, number: 1, name: St Catherine's, positions: [4, 4, 5, 6, 7]}
+  - {club: hert, number: 1, name: Hertford, positions: [5, 6, 7, 8, 9]}
+  - {club: some, number: 1, name: Somerville, positions: [6, 5, 4, 3, 3]}
+  - {club: jesu, number: 1, name: Jesus, positions: [7, 7, 6, 5, 5]}
+  - {club: wolf, number: 1, name: Wolfson, positions: [8, 9, 9, 9, 8]}
+  - {club: corp, number: 1, name: Corpus Christi, positions: [9, 8, 8, 7, 6]}
+  - {club: shil, number: 1, name: St Hilda's, positions: [10, 10, 10, 10, 10]}
+  - {club: lina, number: 1, name: Linacre, positions: [11, 11, 11, 11, 11]}
+  - {club: sann, number: 1, name: St Anne's, positions: [12, 12, 12, 13, 14]}
+  - {club: wadh, number: 2, name: Wadham II, positions: [13, 13, 13, 14, 13]}
+  - {club: bras, number: 1, name: Brasenose, positions: [14, 14, 14, 12, 12]}
+  - {club: lady, number: 2, name: L.M.H. II, positions: [15, 15, 16, 15, 16]}
+  - {club: some, number: 2, name: Somerville II, positions: [16, 17, 18, 19, 20]}
+  - {club: scat, number: 2, name: St Catherine's II, positions: [17, 16, 15, 16, 15]}
+  - {club: lina, number: 2, name: Linacre II, positions: [18, 19, 20, 21, 21]}
+  - {club: scat, number: 3, name: St Catherine's III, positions: [19, 18, 17, 17, 17]}
+  - {club: osle, number: 1, name: Osler House, positions: [20, 20, 19, 18, 18]}
+  - {club: shug, number: 2, name: St Hugh's II, positions: [21, 21, 21, 20, 19]}
+  - {club: lady, number: 3, name: L.M.H. III, positions: [22, 22, 22, 22, 22]}
+  - {club: hert, number: 2, name: Hertford II, positions: [23, 23, 24, 24, 24]}
+  - {club: shil, number: 2, name: St Hilda's II, positions: [24, 24, 23, 23, 23]}
+  - {club: some, number: 3, name: Somerville III, positions: [25, 25, 25, 25, 25]}

@@ -1,0 +1,24 @@
+# Torpids 2006
+# Transcribed from the OURCs orders on https://ourcs.co.uk/racing/historical-results/torpids-historical-results/
+# (retrieved 2026-12-06), then checked and corrected by hand.
+
+event: torpids
+year: 2006
+corrections: []
+notes:
+  - "start: no text could be read from the PDF"
+
+finish:
+  men:
+    - {division: I, time: "5.00", crews: [Oriel, Magdalen, New College, Pembroke, Worcester, St Catherine's, Exeter, Trinity, Queen's, Christ Church, Wadham, L.M.H.]}
+    - {division: II, time: "4.00", crews: [St John's, University, Balliol, Brasenose, Jesus, Lincoln, Hertford, Keble, St Anne's, Magdalen II, Merton, S.E.H.]}
+    - {division: III, time: "3.00", crews: [Wolfson, St Peter's, Corpus Christi, Linacre, Pembroke II, St Hugh's, Mansfield, Exeter II, Wadham II, Christ Church II, University II, New College II]}
+    - {division: IV, time: "2.00", crews: [Oriel II, St John's II, Jesus II, Hertford II, Somerville, Balliol II, Brasenose II, Osler-Green, St Benet's Hall, S.E.H. II, Trinity II, L.M.H. II]}
+    - {division: V, time: "1.00", crews: [Lincoln II, Worcester II, Pembroke III, Linacre II, St Antony's, Merton II, Keble II, Wadham III, St Catherine's II, St Anne's II, Hertford III, Keble III]}
+    - {division: VI, time: "12.00", rowing_on: true, crews: [Queen's II, St Peter's II, Balliol III, Trinity III, Hertford IV, St Hugh's II, St John's III, Regent's Park, Corpus Christi II, St Antony's II, Mansfield II, Wolfson II, University III]}
+  women:
+    - {division: I, time: "4.30", crews: [Oriel, Queen's, St Catherine's, Osler-Green, St Hilda's, Christ Church, S.E.H., Merton, Worcester, Magdalen, Hertford, Pembroke]}
+    - {division: II, time: "3.30", crews: [New College, Wadham, Somerville, Exeter, St Hugh's, Wolfson, Balliol, Keble, University, St John's, Linacre, L.M.H.]}
+    - {division: III, time: "2.30", crews: [Trinity, St Anne's, Mansfield, Brasenose, Jesus, St Peter's, St Antony's, Lincoln, St Hilda's II, Corpus Christi, New College II, Hertford II]}
+    - {division: IV, time: "1.30", rowing_on: true, crews: [Wadham II, Wolfson II, Keble II, Worcester II, Queen's II, Merton II, Pembroke II, S.E.H. II, St John's II, Jesus II, Worcester III, Linacre II]}
+    - {division: V, time: "12.30", rowing_on: true, crews: [Lincoln II, St Anne's II, Queen's III, Oriel II, Balliol II, Osler-Green II, Mansfield II, Exeter III, Pembroke III, Exeter II, St Hugh's II, Regent's Park, Balliol III]}
