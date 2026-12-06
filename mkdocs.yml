@@ -16,6 +16,10 @@ theme:
   favicon: assets/img/logo.svg
   # No Google Fonts: Noto Sans is self-hosted, see the top of extra.css.
   font: false
+  icon:
+    # The GitHub mark for the repository link in the phone menu, to match
+    # the header's GitHub link (overrides/partials/header.html).
+    repo: fontawesome/brands/github
   palette:
     # "custom" opts out of Material's named colours: the real colours are the
     # variables set per scheme in extra.css.
