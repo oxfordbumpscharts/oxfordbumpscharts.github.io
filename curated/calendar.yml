@@ -1,0 +1,72 @@
+# Years with no results, for each event and gender, from the first year with
+# results to "last". The build fails if a year in that range has neither
+# results nor an entry here, or has both.
+#
+#   cancelled: no racing took place;
+#   missing: racing took place, or may have, but the data has no results.
+#
+# Reasons are summarised from the notes on Anu Dudhia's year pages
+# (https://eodg.atm.ox.ac.uk/user/dudhia/rowing/bumps/), which quote the
+# sources.
+
+eights:
+  men:
+    last: 2026
+    cancelled:
+      1823: No Eights, after a drowning the previous year
+      1829: No Eights, the year of the first Boat Race
+      1915: Suspended during the First World War
+      1916: Suspended during the First World War
+      1917: Suspended during the First World War
+      1918: Suspended during the First World War
+      2020: No racing because of Covid
+      2021: No Eights; Torpids was raced in its place, in Trinity term
+    missing:
+      1820: No information in Sherwood's Oxford Rowing
+      1821: No information in Sherwood's Oxford Rowing
+      1943: Raced during the Second World War, but no full results survive
+      1944: Raced during the Second World War, but no results survive
+  women:
+    last: 2026
+    cancelled:
+      2020: No racing because of Covid
+      2021: No Eights; Torpids was raced in its place, in Trinity term
+
+torpids:
+  men:
+    last: 2026
+    cancelled:
+      1895: River frozen
+      1915: Suspended during the First World War
+      1916: Suspended during the First World War
+      1917: Suspended during the First World War
+      1918: Suspended during the First World War
+      1941: No Torpids during the Second World War
+      1944: No evidence that Torpids was held during the Second World War
+      1963: River frozen
+      1977: High stream
+      2000: High stream
+      2002: High stream
+      2007: High stream
+      2014: High stream
+      2020: High stream
+      2024: High stream
+      2026: High stream (a head race, TorpHeads, was held instead and doesn't count towards the bumps order)
+    missing:
+      1841: Only the finishing order of the top five crews is known
+      1919: Some racing, reported in The Times, but not in the data
+      1942: Raced on a restricted scale during the Second World War, but no results survive
+      1943: Raced during the Second World War, but no results survive
+      1945: Raced during the Second World War, but no results survive
+  women:
+    last: 2026
+    cancelled:
+      1990: Fast stream; a women's division raced on two days, but it was agreed beforehand not to count
+      2000: High stream
+      2002: High stream
+      2007: High stream
+      2014: High stream
+      2020: High stream
+      2024: High stream
+      2026: High stream (a head race, TorpHeads, was held instead and doesn't count towards the bumps order)
+    missing: {}
