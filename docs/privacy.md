@@ -16,13 +16,17 @@ The statistics are anonymous and only ever added up: no one is tracked, and no p
 - the type of device, browser and operating system
 - the country, region and city the visit came from, worked out from its internet (IP) address
 - how long the page was open, and how far down it was scrolled
-- which files were downloaded, and which links to other sites were followed
+- which links to files on the site, such as PDFs, were followed to download them, and which links to other sites were followed
 
 ### What is not
 
 - No cookies, and nothing else is stored on your device to count visits.
 - No personal data: your IP address is used only to tell visits apart within a day, and is never stored.
 - No tracking across sites, and no advertising.
+- Nothing about the charts you make: not the settings you choose (such as the event, years, crews, colours, paper size or title), not the contents of any settings file you upload, and nothing in the charts or settings files you download.
+
+Charts are made entirely in your browser.
+Your settings, the files you upload and the charts you make are never sent to us, to Plausible or to anyone else.
 
 ### Seeing the statistics
 
