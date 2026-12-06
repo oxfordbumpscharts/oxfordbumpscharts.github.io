@@ -1,0 +1,196 @@
+"""Build the chart data, docs/data/<event>-<gender>.json, from curated/.
+
+    python pipeline/build.py [REPORT]
+
+writes the four JSON files and prints a report (also written to REPORT, if
+given). It exits non-zero if the data has problems that must be fixed
+before it can be used.
+
+Sources, all in curated/:
+  results/<event>-<gender>/<year>.yml  each year's results: days, division
+      sizes, and every crew's position at the start and after each day;
+  calendar.yml  the years with no results (cancelled, or missing), and the
+      last year each series covers;
+  clubs.yml     the clubs' codes, names and colours.
+
+The results were imported once from Anu Dudhia's data files (see
+import_anu.py), and are corrected by hand; each file's notes say what was
+decided for that year.
+"""
+
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+CURATED, OUT = ROOT / "curated", ROOT / "docs" / "data"
+SERIES = [(e, g) for e in ("eights", "torpids") for g in ("men", "women")]
+
+
+class Report:
+    def __init__(self):
+        self.items = defaultdict(list)
+        self.fatal = set()
+
+    def add(self, category, text, fatal=False):
+        self.items[category].append(text)
+        if fatal:
+            self.fatal.add(category)
+
+    def text(self):
+        lines = []
+        for category, items in self.items.items():
+            mark = " (must be fixed)" if category in self.fatal else ""
+            lines.append(f"\n## {category}{mark}: {len(items)}\n")
+            lines.extend(f"- {i}" for i in items)
+        return "\n".join(lines)
+
+
+def check_year(label, entry, clubs, report):
+    days, crews, divisions = entry["days"], entry["crews"], entry.get("divisions")
+    places = sum(divisions) if divisions else max(p for c in crews for p in c["positions"] if p is not None)
+    if divisions is None:
+        report.add("Years with no division sizes", label)
+    seen = Counter((c["club"], c["number"]) for c in crews)
+    for crew, k in seen.items():
+        if k > 1:
+            report.add("The same crew twice in a year", f"{label}: {crew[0]} {crew[1]}", fatal=True)
+    for c in crews:
+        if c["club"] not in clubs:
+            report.add("Club codes not in clubs.yml", f"{label}: {c['club']}", fatal=True)
+        if len(c["positions"]) != days + 1:
+            report.add("Crews with the wrong number of positions", f"{label}: {c['name']}", fatal=True)
+        if "flags" in c and len(c["flags"]) != days:
+            report.add("Crews with the wrong number of flags", f"{label}: {c['name']}", fatal=True)
+        bad = [p for p in c["positions"] if p is not None and not 1 <= p <= places]
+        if bad:
+            report.add("Positions outside the divisions", f"{label}: {c['name']} {c['positions']}", fatal=True)
+    for d in range(days + 1):
+        ps = [c["positions"][d] for c in crews if c["positions"][d] is not None]
+        dup = sorted(p for p, k in Counter(ps).items() if k > 1)
+        if dup:
+            report.add("Two crews in the same place", f"{label}, day {d}: positions {dup}", fatal=True)
+    starts = {c["positions"][0] for c in crews}
+    gaps = sorted(set(range(1, places + 1)) - starts)
+    if gaps:
+        report.add("Places with no crew at the start", f"{label}: {gaps}")
+    unknown = sum(1 for c in crews if None in c["positions"])
+    if unknown:
+        report.add("Years with unknown positions", f"{label}: {unknown} of {len(crews)} crews")
+
+
+def check_continuity(event, gender, entries, report):
+    """Crews in two consecutive years with results usually keep their order
+    from the end of one to the start of the next; rowing on, re-ordering
+    after the wars, penalties and renumbered crews are the exceptions."""
+    prev = None
+    for e in entries:
+        if "crews" not in e:
+            continue
+        if prev is not None:
+            def order(entry, end):
+                ranked = [(c["positions"][-1 if end else 0], (c["club"], c["number"])) for c in entry["crews"]]
+                return [k for p, k in sorted((p, k) for p, k in ranked if p is not None)]
+            before, after = order(prev, True), order(e, False)
+            common = set(before) & set(after)
+            a = [k for k in before if k in common]
+            b = [k for k in after if k in common]
+            if a != b:
+                moved = sum(1 for x, y in zip(a, b) if x != y)
+                first = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y)
+                report.add("Start order doesn't follow the previous finish",
+                           f"{event} {gender} {prev['year']} -> {e['year']}: {moved} of {len(a)} crews out of order, "
+                           f"from {' '.join(map(str, a[first]))} / {' '.join(map(str, b[first]))}")
+        prev = e
+
+
+def build():
+    report = Report()
+    clubs = yaml.safe_load((CURATED / "clubs.yml").read_text())["clubs"]
+    calendar = yaml.safe_load((CURATED / "calendar.yml").read_text())
+    OUT.mkdir(parents=True, exist_ok=True)
+    names_used = defaultdict(lambda: defaultdict(set))
+    for event, gender in SERIES:
+        results = {}
+        for path in sorted((CURATED / "results" / f"{event}-{gender}").glob("*.yml")):
+            entry = yaml.safe_load(path.read_text())
+            year = int(path.stem)
+            check_year(f"{event} {gender} {year}", entry, clubs, report)
+            results[year] = entry
+            for c in entry["crews"]:
+                names_used[c["club"]][NUMERAL.sub("", c["name"])].add(year)
+        cal = (calendar.get(event) or {}).get(gender) or {}
+        noted = {}
+        for status in ("cancelled", "missing"):
+            for y, reason in (cal.get(status) or {}).items():
+                noted[int(y)] = (status, reason)
+        entries = []
+        for year in range(min(results), max(max(results), int(cal.get("last") or 0)) + 1):
+            label = f"{event} {gender} {year}"
+            if year in results:
+                if year in noted:
+                    report.add("Years in calendar.yml that have results", label, fatal=True)
+                r = results[year]
+                entries.append({"year": year, "days": r["days"], "divisions": r.get("divisions"), "crews": r["crews"]})
+            elif year in noted:
+                status, reason = noted[year]
+                entries.append({"year": year, status: reason})
+            else:
+                report.add("Years with no results and no calendar.yml entry", label, fatal=True)
+        check_continuity(event, gender, entries, report)
+        write_json(OUT / f"{event}-{gender}.json", event, gender, entries)
+    write_clubs(OUT / "clubs.json", clubs, names_used)
+    return report
+
+
+NUMERAL = re.compile(r"\s+(?:I|II|III|IV|V|VI|VII|VIII|IX|X)$")
+
+
+def write_clubs(path, clubs, names_used):
+    """Each club's name, the names its crews have in the results (with the
+    first and last years of each), and its colours, one line per club."""
+    lines = ["{"]
+    items = sorted(clubs.items())
+    for i, (code, c) in enumerate(items):
+        used = names_used.get(code, {})
+        names = {n: f"{min(ys)}-{max(ys)}" for n, ys in sorted(used.items(), key=lambda kv: min(kv[1]))}
+        colours = c.get("colours")
+        if colours:
+            # A second accent only where a club needs one; otherwise the first.
+            colours = {"main": colours["main"], "accent": colours.get("accent"),
+                       "accent2": colours.get("accent2", colours.get("accent"))}
+        entry = {"name": c.get("name"), "names": names, "colours": colours}
+        lines.append(f"{json.dumps(code)}: {json.dumps(entry)}" + ("," if i < len(items) - 1 else ""))
+    lines.append("}")
+    path.write_text("\n".join(lines) + "\n")
+
+
+def write_json(path, event, gender, entries):
+    """One line per crew, so a change to the data shows as a small diff."""
+    lines = ["{", f'"event": "{event}", "gender": "{gender}", "years": [']
+    for i, e in enumerate(entries):
+        tail = "," if i < len(entries) - 1 else ""
+        if "crews" not in e:
+            lines.append(json.dumps(e) + tail)
+            continue
+        head = {k: v for k, v in e.items() if k != "crews"}
+        lines.append(json.dumps(head)[:-1] + ', "crews": [')
+        for j, c in enumerate(e["crews"]):
+            c = {k: c[k] for k in ("club", "number", "name", "positions", "flags") if k in c}
+            lines.append(json.dumps(c) + ("," if j < len(e["crews"]) - 1 else ""))
+        lines.append("]}" + tail)
+    lines.append("]}")
+    path.write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    report = build()
+    text = report.text()
+    print(text)
+    if len(sys.argv) > 1:
+        Path(sys.argv[1]).write_text(text + "\n")
+    sys.exit(1 if report.fatal else 0)
