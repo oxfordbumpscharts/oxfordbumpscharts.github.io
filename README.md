@@ -8,7 +8,7 @@ This is a work in progress: the chart maker works, but its design and settings m
 ## Running it locally
 
 The site is built with [MkDocs](https://www.mkdocs.org/) and the [Material](https://squidfunk.github.io/mkdocs-material/) theme.
-Its home page is the chart maker, written in TypeScript in `app/` and bundled by esbuild into `docs/assets/app.js`, which isn't committed: build it before building or serving the site.
+Its "Make a chart" page (`docs/chart.md`) is the chart maker, written in TypeScript in `app/` and bundled by esbuild into `docs/assets/app.js`, which isn't committed: build it before building or serving the site.
 
 ```bash
 python3 -m venv .venv

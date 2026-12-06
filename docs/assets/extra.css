@@ -315,28 +315,24 @@ iframe.obc-analytics.obc-focused {
   outline-offset: 0.15rem;
 }
 
-/* The chart maker (docs/index.md, built by app/src/web/app.ts): settings
-   beside the chart on wide screens, above it on narrow ones. The page uses
-   the full width the theme allows. The chart is always shown as white
-   paper, as it prints, in either scheme. */
-body:has(#obc-app) .md-grid {
-  max-width: 100rem;
-}
-
+/* The chart maker (docs/chart.md, built by app/src/web/app.ts): the
+   settings across the page, "What to chart" and "How it looks" side by side
+   where there's room, then the buttons, then the chart. The chart is always
+   shown as white paper, as it prints, in either scheme. */
 .obc-app {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.2rem;
+}
+
+.obc-settings {
+  display: grid;
+  gap: 0 2rem;
   align-items: start;
 }
 
-@media screen and (min-width: 60em) {
-  .obc-app {
-    grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
-  }
-
-  .obc-output {
-    position: sticky;
-    top: 3.6rem;
+@media screen and (min-width: 50em) {
+  .obc-settings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -558,8 +554,4 @@ body:has(#obc-app) .md-grid {
   margin: 0.5rem 0 0;
   font-style: normal;
   text-align: left;
-}
-
-.md-typeset .obc-details {
-  margin-top: 1rem;
 }

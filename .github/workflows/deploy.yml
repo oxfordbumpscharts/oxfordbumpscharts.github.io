@@ -72,7 +72,7 @@ jobs:
           npm run typecheck
           npm test
 
-      # The site's home page loads the chart maker's bundle, docs/assets/app.js.
+      # The "Make a chart" page loads the chart maker's bundle, docs/assets/app.js.
       - name: Build the chart maker
         run: npm run build
 

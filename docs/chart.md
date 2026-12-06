@@ -1,0 +1,19 @@
+---
+hide:
+  - toc
+---
+
+# Make a chart
+
+!!! construction "Under construction"
+
+    This chart maker is still being built: charts and their settings may change.
+
+Choose what to chart and how it looks, then download the chart as an SVG file, ready to print.
+Save the settings to make the same chart again later, or another decade in the same style.
+
+<div id="obc-app" class="obc-app">
+  <p>The chart maker is loading. It needs JavaScript.</p>
+</div>
+
+<script type="module" src="../assets/app.js"></script>

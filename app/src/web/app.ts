@@ -1,4 +1,4 @@
-// The chart maker's page: settings on one side, the chart on the other.
+// The chart maker's page: the settings, then the buttons, then the chart.
 //
 // "What to chart" (event, crews, years, divisions, clubs and their crews to
 // highlight) is kept apart from "How it looks" (paper, font, title, day
@@ -69,14 +69,13 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   const clubName = (code: string) => res.clubs[code]?.name ?? code;
 
-  // The two groups of settings, the actions, the preview and the table.
+  // The two groups of settings, the buttons, and the preview.
   const what = h("fieldset", { class: "obc-group" }, h("legend", {}, "What to chart"));
   const look = h("fieldset", { class: "obc-group" }, h("legend", {}, "How it looks"));
   const status = h("p", { class: "obc-status", role: "status" });
   const uploadError = h("p", { class: "obc-error", role: "alert" });
   const paper = h("div", { class: "obc-paper" });
   const summary = h("p", { class: "obc-preview-note" });
-  const table = h("div", { class: "obc-table" });
 
   // --- What to chart ---------------------------------------------------
 
@@ -310,31 +309,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     uploadError,
   );
 
-  // --- Preview and table -----------------------------------------------
-
-  function tableOf(): HTMLElement {
-    const rows: HTMLTableRowElement[] = [];
-    for (const y of racedIn(series, spec.chart.years)) {
-      for (const c of y.crews) {
-        if (!spec.highlight[c.club]?.includes(c.number)) continue;
-        const start = c.positions[0];
-        const end = c.positions[c.positions.length - 1];
-        const change = start !== null && end !== null ? start - end : null;
-        rows.push(h("tr", {},
-          h("td", {}, String(y.year)), h("th", { scope: "row" }, c.name),
-          h("td", {}, start === null ? "unknown" : String(start)),
-          h("td", {}, end === null ? "unknown" : String(end)),
-          h("td", {}, change === null ? "" : change > 0 ? `up ${change}` : change < 0 ? `down ${-change}` : "level"),
-        ));
-      }
-    }
-    if (rows.length === 0) return h("p", {}, "Choose clubs to highlight, and their crews' places each year are listed here.");
-    return h("table", {},
-      h("caption", {}, "Places of the highlighted crews at the start and end of each year"),
-      h("thead", {}, h("tr", {}, ...["Year", "Crew", "Start", "Finish", "Change"].map((t) => h("th", { scope: "col" }, t)))),
-      h("tbody", {}, ...rows),
-    );
-  }
+  // --- Preview ---------------------------------------------------------
 
   let pending = 0;
   function update() {
@@ -360,7 +335,6 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       downloadChart.disabled = true;
       summary.textContent = "";
     }
-    table.replaceChildren(tableOf());
     // Announce the result once the changes stop, not on every keystroke.
     clearTimeout(announce);
     announce = window.setTimeout(() => { status.textContent = svg ? `Chart updated: ${name}.` : "No chart: no results in those years."; }, 800);
@@ -394,11 +368,10 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   root.replaceChildren(
-    h("div", { class: "obc-settings" }, what, look, actions, status),
-    h("div", { class: "obc-output" },
-      h("figure", { class: "obc-preview" }, paper, h("figcaption", {}, summary)),
-      h("details", { class: "obc-details" }, h("summary", {}, "Places of the highlighted crews, as a table"), table),
-    ),
+    h("div", { class: "obc-settings" }, what, look),
+    actions,
+    status,
+    h("figure", { class: "obc-preview" }, paper, h("figcaption", {}, summary)),
   );
   rebuild();
 }
