@@ -13,8 +13,29 @@ The site is built with [MkDocs](https://www.mkdocs.org/) and the [Material](http
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/mkdocs serve                            # http://127.0.0.1:8000, rebuilds on save
-.venv/bin/mkdocs build --strict                   # as CI will build it
+.venv/bin/mkdocs build --strict                   # as CI builds it
 ```
+
+## Automated checks
+
+Every pull request and every push to `main` runs these, and `main` is only deployed if they pass:
+
+- **The build:** `mkdocs build --strict`, which fails on any warning, such as a broken link.
+- **Accessibility and privacy:** `tests/check_site.py` loads every page of the built site in headless Chromium and checks it against WCAG 2.2 AA with axe-core, in light and dark mode, with search and the phone menu open.
+  It also checks reflow at 320 px, wider text spacing, reduced motion and visible keyboard focus, and that the site sets no cookies, stores nothing but the light or dark mode, and loads nothing from other sites.
+- **The workflows:** zizmor audits `.github/` for security problems, on pull requests and weekly.
+
+To run the site checks locally:
+
+```bash
+.venv/bin/pip install -r requirements-test.txt
+.venv/bin/playwright install chromium             # once
+npm ci --ignore-scripts                           # axe-core
+.venv/bin/mkdocs build --strict
+.venv/bin/python tests/check_site.py site node_modules/axe-core/axe.min.js
+```
+
+Dependabot proposes updates to the actions and to the Python and npm dependencies weekly, after a 14-day cooldown.
 
 ## The data
 
