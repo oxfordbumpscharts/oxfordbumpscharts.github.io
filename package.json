@@ -3,6 +3,6 @@
   "private": true,
   "description": "Tools for the Oxford Bumps Charts site: axe-core for tests/check_site.py, and later the chart maker",
   "devDependencies": {
-    "axe-core": "4.14.0"
+    "axe-core": "4.14.1"
   }
 }
