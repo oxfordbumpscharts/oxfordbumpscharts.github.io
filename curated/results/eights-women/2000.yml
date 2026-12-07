@@ -3,7 +3,12 @@
 
 days: 4
 divisions: [12, 12, 12, 12, 13]
-notes: []
+not_raced:
+  - {day: 1, from_division: 4}
+  - {day: 2, from_division: 5}
+notes:
+  - "Divisions IV and V didn't race on day 1, nor Division V on day 2: none of their crews moved, and Anu's crew files mark every crew they cover there as not racing. The crew at the head of the first of them raced as the sandwich boat."
+  - "The crew files mark New College II (day 1) and Linacre II (day 2) as not racing, but each was the sandwich boat that day, and Linacre II bumped on day 2, so they are counted as racing."
 # Each crew: its club's code and crew number, its name that year, and
 # its position at the start and after each day (~ where not known).
 # flags, one for each day, where any isn't 0: -1 didn't race that day;
@@ -45,7 +50,7 @@ crews:
   - {club: chri, number: 2, name: Christ Church II, positions: [34, 34, 34, 33, 36]}
   - {club: scat, number: 2, name: St Catherine's II, positions: [35, 36, 35, 35, 34]}
   - {club: some, number: 2, name: Somerville II, positions: [36, 35, 36, 37, 38]}
-  - {club: newc, number: 2, name: New College II, positions: [37, 37, 37, 36, 33], flags: [-1, 0, 0, 0]}
+  - {club: newc, number: 2, name: New College II, positions: [37, 37, 37, 36, 33]}
   - {club: wadh, number: 2, name: Wadham II, positions: [38, 38, 38, 38, 37], flags: [-1, 0, 0, 0]}
   - {club: wolf, number: 2, name: Wolfson II, positions: [39, 39, 41, 42, 43], flags: [-1, 0, 0, 0]}
   - {club: mert, number: 2, name: Merton II, positions: [40, 40, 39, 40, 41], flags: [-1, 0, 0, 0]}
@@ -57,7 +62,7 @@ crews:
   - {club: kebl, number: 2, name: Keble II, positions: [46, 46, 47, 48, 48], flags: [-1, 0, 0, 0]}
   - {club: sann, number: 2, name: St Anne's II, positions: [47, 47, 46, 46, 45], flags: [-1, 0, 0, 0]}
   - {club: spet, number: 2, name: St Peter's II, positions: [48, 48, 49, 49, 49], flags: [-1, 0, 0, 0]}
-  - {club: lina, number: 2, name: Linacre II, positions: [49, 49, 48, 47, 44], flags: [-1, -1, 0, 0]}
+  - {club: lina, number: 2, name: Linacre II, positions: [49, 49, 48, 47, 44], flags: [-1, 0, 0, 0]}
   - {club: magd, number: 3, name: Magdalen III, positions: [50, 50, 50, 50, 51], flags: [-1, -1, 0, 0]}
   - {club: linc, number: 2, name: Lincoln II, positions: [51, 51, 51, 52, 52], flags: [-1, -1, 0, 0]}
   - {club: shil, number: 2, name: St Hilda's II, positions: [52, 52, 52, 51, 50], flags: [-1, -1, 0, 0]}

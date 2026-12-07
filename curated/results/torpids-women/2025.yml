@@ -3,8 +3,13 @@
 
 days: 4
 divisions: [12, 12, 12, 12, 12, 13]
+not_raced:
+  - {day: 1, from_division: 4}
+  - {day: 2, from_division: 4}
+  - {day: 3, from_division: 4}
+  - {day: 4, from_division: 4}
 notes:
-  - "30 crews didn't race at all; they keep their start positions."
+  - "36 crews didn't race at all; they keep their start positions."
   - "High stream: only the top 37 crews raced, in half divisions of 6, 6, 6, 6, 6, 7 (OURCs's start order), the last of them the head of the next division as the sandwich boat. The others didn't race and keep their start positions. Division sizes are the usual ones, from bumps.live."
   - "6 crews whose files are missing from Anu's data are added from bumps.live (github.com/AuspeXeu/oxford-rowing): S.E.H. II, Queen's II, St Peter's III, Worcester III, Somerville III, St Hilda's III."
 # Each crew: its club's code and crew number, its name that year, and

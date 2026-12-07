@@ -3,7 +3,12 @@
 
 days: 4
 divisions: [12, 12, 12, 12, 13]
-notes: []
+not_raced:
+  - {day: 2, from_division: 3}
+  - {day: 3, from_division: 3}
+notes:
+  - "Divisions III to V didn't race on days 2 and 3: none of their crews moved, and Anu's crew files mark every crew they cover there as not racing. The crew at the head of Division III raced as the sandwich boat."
+  - "Trinity's crew file marks it as not racing on days 2 and 3, but it was the sandwich boat both days, and bumped Worcester on day 3, so it is counted as racing."
 # Each crew: its club's code and crew number, its name that year, and
 # its position at the start and after each day (~ where not known).
 # flags, one for each day, where any isn't 0: -1 didn't race that day;
@@ -34,7 +39,7 @@ crews:
   - {club: sedm, number: 1, name: S.E.H., positions: [23, 22, 22, 21, 20]}
   - {club: linc, number: 1, name: Lincoln, positions: [24, 24, 23, 23, 22]}
   - {club: mert, number: 1, name: Merton, positions: [25, 26, 26, 26, 26], flags: [0, -1, -1, 0]}
-  - {club: trin, number: 1, name: Trinity, positions: [26, 25, 25, 24, 24], flags: [0, -1, -1, 0]}
+  - {club: trin, number: 1, name: Trinity, positions: [26, 25, 25, 24, 24]}
   - {club: ball, number: 1, name: Balliol, positions: [27, 28, 28, 28, 29], flags: [0, -1, -1, 0]}
   - {club: corp, number: 1, name: Corpus Christi, positions: [28, 27, 27, 27, 27], flags: [0, -1, -1, 0]}
   - {club: exet, number: 1, name: Exeter, positions: [29, 29, 29, 29, 28], flags: [0, -1, -1, 0]}

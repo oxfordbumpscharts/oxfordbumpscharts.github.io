@@ -3,7 +3,12 @@
 
 days: 4
 divisions: [12, 12, 12, 12, 12, 12, 12, 13]
-notes: []
+not_raced:
+  - {day: 1, from_division: 6}
+  - {day: 2, from_division: 8}
+notes:
+  - "Divisions VI to VIII didn't race on day 1, nor Division VIII on day 2: none of their crews moved, and Anu's crew files mark every crew they cover there as not racing. The crew at the head of the first of them raced as the sandwich boat."
+  - "New College III's crew file marks it as not racing on day 1, but it was the sandwich boat that day (it rowed over), so it is counted as racing."
 # Each crew: its club's code and crew number, its name that year, and
 # its position at the start and after each day (~ where not known).
 # flags, one for each day, where any isn't 0: -1 didn't race that day;
@@ -69,7 +74,7 @@ crews:
   - {club: spet, number: 2, name: St Peter's II, positions: [58, 57, 57, 56, 55]}
   - {club: trin, number: 2, name: Trinity II, positions: [59, 56, 55, 54, 54]}
   - {club: lina, number: 2, name: Linacre II, positions: [60, 60, 61, 62, 65]}
-  - {club: newc, number: 3, name: New College III, positions: [61, 61, 60, 59, 58], flags: [-1, 0, 0, 0]}
+  - {club: newc, number: 3, name: New College III, positions: [61, 61, 60, 59, 58]}
   - {club: orie, number: 4, name: Oriel IV, positions: [62, 62, 65, 66, 67], flags: [-1, 0, 0, 0]}
   - {club: ball, number: 3, name: Balliol III, positions: [63, 63, 64, 64, 63], flags: [-1, 0, 0, 0]}
   - {club: sann, number: 2, name: St Anne's II, positions: [64, 64, 63, 63, 62], flags: [-1, 0, 0, 0]}
