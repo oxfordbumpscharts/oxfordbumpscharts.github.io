@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chains, dashParts, offset, pieces } from "../src/draw.ts";
+import { backing, chains, dashParts, offset, pieces } from "../src/draw.ts";
 import type { Point } from "../src/layout.ts";
 import { render } from "../src/render.ts";
 import { ALL_FONTS, FONTS, clubs, decade, series } from "./fixtures.ts";
@@ -77,6 +77,19 @@ describe("pieces", () => {
     // Down a place, level, then up a place.
     const [chain] = chains([{ points: [[0, 5], [10, 10], [20, 10], [30, 5]], dotted: false }]);
     expect(pieces(chain, colours, 3, 10, grid).map((p) => p.order)).toEqual([0, 1, 2]);
+  });
+
+  it("are backed by one shape per band for each unbroken stretch, so no seam shows between days", () => {
+    // Solid, then a day without racing (three dashes), then solid: the
+    // first dash joins the solid day before it, the last the one after.
+    const [chain] = chains([
+      { points: [[0, 5], [10, 10]], dotted: false },
+      { points: [[10, 10], [20, 10]], dotted: true },
+      { points: [[20, 10], [30, 5]], dotted: false },
+    ]);
+    const layers = backing(chain, colours, 3, 10, grid);
+    expect(layers).toHaveLength(3 + 2); // three stripes, and keylines on the two pale edges
+    for (const l of layers) expect(l.paths).toHaveLength(3);
   });
 
   it("are worked out across solid and dashed runs that meet, so their corners match", () => {

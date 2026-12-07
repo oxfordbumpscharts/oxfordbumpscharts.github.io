@@ -18,13 +18,6 @@ export type Path = Step[];
  */
 export interface Layer {
   fill?: string;
-  /**
-   * Filled shapes that touch others: on screen, edged with a hairline in
-   * their own colour, which hides the seams some renderers leave between
-   * touching shapes. Not in print, where there are no such seams and a
-   * printer would widen the hairline.
-   */
-  seams?: boolean;
   stroke?: string;
   width?: number;
   cap?: "butt" | "round";

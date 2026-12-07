@@ -28,7 +28,7 @@ const tiny: Scene = {
   layers: [
     { fill: "#FFFFFF", paths: [[["M", 0, 0], ["L", 100, 0], ["L", 100, 50], ["Z"]]] },
     { stroke: "#BDBDBD", width: 0.5, cap: "round", join: "round", paths: [[["M", 0, 10], ["L", 50, 20]]] },
-    { fill: "#002147", seams: true, paths: [[["M", 10, 10], ["Q", 20, 0, 30, 10], ["Z"]]] },
+    { fill: "#002147", paths: [[["M", 10, 10], ["Q", 20, 0, 30, 10], ["Z"]]] },
   ],
 };
 
@@ -50,14 +50,14 @@ describe("toPdf", () => {
     expect(file).toContain("/MediaBox [0 0 283.4646 141.7323] /TrimBox [0 0 283.4646 141.7323]");
   });
 
-  it("draws greys in grey and club colours in sRGB, without the on-screen seam hairline", async () => {
+  it("draws greys in grey and club colours in sRGB", async () => {
     const content = streams(latin1(await toPdf(tiny, { srgb })))[0];
     expect(content).toContain("1 g\n");
     expect(content).toContain("0.7412 G\n");
     expect(content).toContain("/CS0 cs 0 0.1294 0.2784 sc\n");
     // The quadratic curve, as a cubic one with the same shape.
     expect(content).toContain("16.667 3.333 23.333 3.333 30 10 c");
-    // The navy shape is only filled.
+    // A filled shape is only filled.
     expect(content).toMatch(/h\nf\nEMC/);
     expect(content).not.toMatch(/NaN|Infinity|undefined/);
   });

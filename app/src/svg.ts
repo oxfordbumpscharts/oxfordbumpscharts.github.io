@@ -15,9 +15,7 @@ export function pathData(path: Path): string {
 
 function attributes(l: Layer): string {
   const a: string[] = [];
-  a.push(`fill="${l.fill ?? "none"}"`);
-  if (l.seams && l.fill) a.push(`stroke="${l.fill}"`, `stroke-width="0.02"`);
-  if (l.stroke) {
+  a.push(`fill="${l.fill ?? "none"}"`);  if (l.stroke) {
     a.push(`stroke="${l.stroke}"`, `stroke-width="${f(l.width ?? 1)}"`);
     // SVG's defaults are butt caps and mitred joins, with a mitre limit of 4.
     if (l.cap === "round") a.push(`stroke-linecap="round"`);

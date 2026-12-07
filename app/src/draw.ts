@@ -131,16 +131,22 @@ export function dashParts(days: number): [number, number][] {
   return out;
 }
 
+/** A drawn part of a chain: along segment `s`, from fraction t0 to t1. */
+interface Part {
+  s: number;
+  t0: number;
+  t1: number;
+}
+
 /**
- * A highlighted line, as one piece per day. Each band is a filled shape
- * between its two offset edges, worked out over the whole chain, so solid
- * days and dashes share mitred corners exactly. Each shape is marked as
- * touching others (Layer.seams), so the SVG hides the seams some renderers
- * leave between touching shapes.
+ * A chain's band edges, worked out over the whole chain, so solid days and
+ * dashes share mitred corners exactly: `at(s, d, t)` is the point at
+ * fraction t along segment s of the edge offset d from the centre (at either
+ * end of a segment, the mitred corner it shares with the next; elsewhere,
+ * square across); and the parts of each segment that are drawn.
  */
-export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Piece[] {
+function shape(chain: Chain, stepW: number, grid: number[]) {
   const { points } = chain;
-  const bs = bands(c, width);
   // An end that isn't on an x-position is where the line leaves the
   // divisions shown: cut it along that edge, not across the page.
   const onGrid = (x: number) => grid.some((g) => Math.abs(g - x) < 1e-6);
@@ -150,31 +156,72 @@ export function pieces(chain: Chain, c: Colours, width: number, stepW: number, g
     if (!edges.has(d)) edges.set(d, offset(points, d, flat));
     return edges.get(d)!;
   };
-  const out: Piece[] = [];
-  for (let s = 0; s < points.length - 1; s++) {
+  const at = (s: number, d: number, t: number): Point => {
+    if (t === 0) return edge(d)[s];
+    if (t === 1) return edge(d)[s + 1];
     const [A, B] = [points[s], points[s + 1]];
-    const dy = B[1] - A[1];
-    const len = Math.hypot(B[0] - A[0], dy) || 1;
-    const n: Point = [-dy / len, (B[0] - A[0]) / len];
-    // A band edge's point at fraction t along the segment: at either end,
-    // the mitred corner shared with the next piece; elsewhere, square across.
-    const at = (d: number, t: number): Point => {
-      if (t === 0) return edge(d)[s];
-      if (t === 1) return edge(d)[s + 1];
-      return [A[0] + (B[0] - A[0]) * t + n[0] * d, A[1] + dy * t + n[1] * d];
-    };
-    const days = Math.max(1, Math.round((B[0] - A[0]) / stepW));
-    const parts = chain.dashed[s] ? dashParts(days) : [[0, 1] as [number, number]];
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+    const n: Point = [-(B[1] - A[1]) / len, (B[0] - A[0]) / len];
+    return [A[0] + (B[0] - A[0]) * t + n[0] * d, A[1] + (B[1] - A[1]) * t + n[1] * d];
+  };
+  const parts: Part[][] = [];
+  for (let s = 0; s < points.length - 1; s++) {
+    const days = Math.max(1, Math.round((points[s + 1][0] - points[s][0]) / stepW));
+    const ts = chain.dashed[s] ? dashParts(days) : [[0, 1] as [number, number]];
+    parts.push(ts.map(([t0, t1]) => ({ s, t0, t1 })));
+  }
+  return { edge, at, parts };
+}
+
+/**
+ * A highlighted line, as one piece per day, each band a filled shape
+ * between its two offset edges. Pieces meet along their mitres; see
+ * backing() for what fills the seams between them.
+ */
+export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Piece[] {
+  const { points } = chain;
+  const bs = bands(c, width);
+  const { at, parts } = shape(chain, stepW, grid);
+  return parts.map((ps, s) => {
     const layers: Layer[] = [];
     for (const [a, b, colour] of bs) {
-      for (const [t0, t1] of parts) {
-        const shape = polygon([at(a, t0), at(a, t1), at(b, t1), at(b, t0)]);
-        layers.push({ fill: colour, seams: true, paths: [shape] });
+      for (const { t0, t1 } of ps) {
+        layers.push({ fill: colour, paths: [polygon([at(s, a, t0), at(s, a, t1), at(s, b, t1), at(s, b, t0)])] });
       }
     }
-    out.push({ layers, order: dy < -1e-9 ? 2 : dy > 1e-9 ? 0 : 1 });
+    const dy = points[s + 1][1] - points[s][1];
+    return { layers, order: dy < -1e-9 ? 2 : dy > 1e-9 ? 0 : 1 };
+  });
+}
+
+/**
+ * The same shapes as a line's pieces, but each unbroken stretch of a band
+ * as one shape, drawn beneath all the pieces. Renderers that smooth edges
+ * can leave a hairline of the paper showing where two shapes meet (here,
+ * where one day's piece meets the next); this fills it with the band's own
+ * colour, while the pieces on top keep a rising crew above where lines cross.
+ */
+export function backing(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Layer[] {
+  const { edge, at, parts } = shape(chain, stepW, grid);
+  // Join parts that meet: within a segment, or across a corner.
+  const stretches: [Part, Part][] = [];
+  for (const p of parts.flat()) {
+    const last = stretches[stretches.length - 1];
+    const meets = last && ((last[1].s === p.s && Math.abs(last[1].t1 - p.t0) < 1e-9) ||
+      (last[1].s + 1 === p.s && last[1].t1 === 1 && p.t0 === 0));
+    if (meets) last[1] = p;
+    else stretches.push([p, p]);
   }
-  return out;
+  const side = (d: number, [from, to]: [Part, Part]): Point[] => {
+    const out = [at(from.s, d, from.t0)];
+    for (let s = from.s; s < to.s; s++) out.push(edge(d)[s + 1]);
+    out.push(at(to.s, d, to.t1));
+    return out;
+  };
+  return bands(c, width).map(([a, b, colour]) => ({
+    fill: colour,
+    paths: stretches.map((st) => polygon([...side(a, st), ...side(b, st).reverse()])),
+  }));
 }
 
 /** An ordinary crew's dashed run: the dashes, as one path of separate strokes. */
@@ -234,7 +281,10 @@ export function scene(g: Geometry, font: FontPair): Scene {
   // dashed, among the level pieces.
   const all: Piece[] = [];
   for (const l of g.lines.filter((l) => l.colours)) {
-    for (const chain of chains(l.runs)) all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid));
+    for (const chain of chains(l.runs)) {
+      layers.push(...backing(chain, l.colours!, g.lineWidth, stepW, g.grid));
+      all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid));
+    }
   }
   all.sort((a, b) => a.order - b.order);
   for (const p of all) layers.push(...p.layers);
