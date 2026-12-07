@@ -8,6 +8,7 @@ import type { Clubs, Colours, Event, Gender } from "./data.ts";
 
 export type PaperSize = "A4" | "A3" | "A2" | "A1" | "A0";
 export type FontName = "noto-sans" | "noto-serif";
+export type TextAndLines = "smaller" | "standard" | "larger";
 
 export interface Spec {
   version: 1;
@@ -23,11 +24,17 @@ export interface Spec {
   /** Colour overrides, by club ("lina") or crew ("lady 2"). */
   colours: Record<string, Partial<Colours>>;
   page: {
+    /**
+     * How big the chart prints: it is laid out on A3 (see LAYOUT_PAPER) and
+     * scaled to the paper, so every size shows the same chart.
+     */
     size: PaperSize;
     orientation: "portrait" | "landscape";
     /** null: generate it. */
     title: string | null;
     font: FontName;
+    /** How big the text and lines are drawn, whatever the paper (see TEXT_AND_LINES). */
+    textAndLines: TextAndLines;
     /** Vertical gridlines: a thin line at every x-position (each day's start and end). */
     verticalGridlines: boolean;
     /**
@@ -58,9 +65,44 @@ export const PAPER: Record<PaperSize, [number, number]> = {
   A0: [841, 1189],
 };
 
-export function pageSize(spec: Spec): [number, number] {
-  const [w, h] = PAPER[spec.page.size];
+/**
+ * The paper every chart is laid out on, in the spec's orientation. A chart
+ * is a poster: on other paper it is the same drawing, scaled, as every A
+ * size has the same proportions.
+ */
+export const LAYOUT_PAPER: PaperSize = "A3";
+
+/** How much the size of the text and lines is multiplied by. */
+export const TEXT_AND_LINES: Record<TextAndLines, { label: string; factor: number }> = {
+  smaller: { label: "Smaller", factor: 0.8 },
+  standard: { label: "Standard", factor: 1 },
+  larger: { label: "Larger", factor: 1.25 },
+};
+
+function oriented(size: PaperSize, spec: Spec): [number, number] {
+  const [w, h] = PAPER[size];
   return spec.page.orientation === "portrait" ? [w, h] : [h, w];
+}
+
+/** The paper the chart prints on, in mm. */
+export function pageSize(spec: Spec): [number, number] {
+  return oriented(spec.page.size, spec);
+}
+
+/** The paper the chart is laid out on, in mm (A3, in the spec's orientation). */
+export function layoutSize(spec: Spec): [number, number] {
+  return oriented(LAYOUT_PAPER, spec);
+}
+
+/**
+ * How much the drawing is enlarged to fill the paper. A sizes are rounded to
+ * the mm, so their sides' ratios differ very slightly; the smaller is taken,
+ * so the drawing fits, a fraction of a mm short of one pair of edges.
+ */
+export function paperScale(spec: Spec): number {
+  const [w, h] = pageSize(spec);
+  const [lw, lh] = layoutSize(spec);
+  return Math.min(w / lw, h / lh);
 }
 
 /** The chart the app starts with: the last ten years of women's Eights, nothing highlighted. */
@@ -71,7 +113,7 @@ export function defaultSpec(lastYear: number): Spec {
     highlight: {},
     colours: {},
     page: {
-      size: "A3", orientation: "landscape", title: null, font: "noto-sans", verticalGridlines: false,
+      size: "A3", orientation: "landscape", title: null, font: "noto-sans", textAndLines: "standard", verticalGridlines: false,
       horizontalGridlines: false, placeShading: false, yearLinks: true,
     },
   };
@@ -165,6 +207,8 @@ export function parseSpec(text: string): Spec {
   if (title !== null && typeof title !== "string") fail("the title isn't text");
   const font = page.font ?? "noto-sans";
   if (!(font as string in FONT_NAMES)) fail("the font isn't one this site offers");
+  const textAndLines = page.textAndLines ?? "standard";
+  if (!Object.hasOwn(TEXT_AND_LINES, textAndLines as string)) fail("the size of text and lines isn't smaller, standard or larger");
   const verticalGridlines = page.verticalGridlines ?? false;
   if (typeof verticalGridlines !== "boolean") fail("vertical gridlines aren't on or off");
   const horizontalGridlines = page.horizontalGridlines ?? false;
@@ -181,7 +225,7 @@ export function parseSpec(text: string): Spec {
     colours,
     page: {
       size: size as PaperSize, orientation: orientation as "portrait" | "landscape",
-      title: title as string | null, font: font as FontName, verticalGridlines: verticalGridlines as boolean,
+      title: title as string | null, font: font as FontName, textAndLines: textAndLines as TextAndLines, verticalGridlines: verticalGridlines as boolean,
       horizontalGridlines: horizontalGridlines as boolean, placeShading: placeShading as boolean, yearLinks: yearLinks as boolean,
     },
   };

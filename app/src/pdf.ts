@@ -8,14 +8,15 @@
 //     conversion to ink prints them with black alone, crisp and neutral;
 //   - club colours as sRGB, tagged with the ICC's sRGB profile;
 //   - the page at the paper size, with the trim box on its edge (the
-//     chart has no bleed: its edges are white);
+//     chart has no bleed: its edges are white), and the drawing, laid
+//     out on A3, scaled to it;
 //   - a file ID, and the title, dates and producer in both the document
 //     information and XMP metadata;
 //   - the chart tagged as one figure, described in words, in a document
 //     whose language is set and whose title is shown.
 // Text is already outlines, so there are no fonts.
 
-import { type Layer, type Path, type Scene, isGrey, rgb } from "./scene.ts";
+import { type Layer, type Path, type Scene, isGrey, placement, rgb } from "./scene.ts";
 
 export interface PdfOptions {
   /** The ICC sRGB profile (sRGB2014.icc), for the club colours. */
@@ -116,11 +117,17 @@ function construct(path: Path, out: string[]): void {
   }
 }
 
-/** The page's content: the scene in mm, y down, within one marked figure. */
+/**
+ * The page's content: the scene, in the mm it was laid out in, y down,
+ * scaled to the paper and centred on it (see placement()), within one
+ * marked figure.
+ */
 function content(scene: Scene): string {
   const out: string[] = [];
-  const h = scene.height * PT_PER_MM;
-  out.push("q", `${num(PT_PER_MM, 6)} 0 0 ${num(-PT_PER_MM, 6)} 0 ${num(h, 4)} cm`, "4 M", "/Figure <</MCID 0>> BDC");
+  const { scale, dx, dy } = placement(scene);
+  const k = PT_PER_MM * scale;
+  const top = (scene.paper[1] - dy) * PT_PER_MM;
+  out.push("q", `${num(k, 6)} 0 0 ${num(-k, 6)} ${num(dx * PT_PER_MM, 4)} ${num(top, 4)} cm`, "4 M", "/Figure <</MCID 0>> BDC");
   // Only what changes is set again.
   const state: Record<string, string> = {};
   const set = (key: string, op: string) => {
@@ -181,7 +188,7 @@ export async function toPdf(scene: Scene, options: PdfOptions): Promise<Uint8Arr
   const id = options.id ?? crypto.getRandomValues(new Uint8Array(16));
   const lang = options.lang ?? "en-GB";
   const enc = new TextEncoder();
-  const [w, h] = [num(scene.width * PT_PER_MM, 4), num(scene.height * PT_PER_MM, 4)];
+  const [w, h] = [num(scene.paper[0] * PT_PER_MM, 4), num(scene.paper[1] * PT_PER_MM, 4)];
   const box = `[0 0 ${w} ${h}]`;
 
   // The objects, numbered from 1.

@@ -23,6 +23,7 @@ function streams(file: string): string[] {
 const tiny: Scene = {
   width: 100,
   height: 50,
+  paper: [100, 50],
   title: "Test, été",
   description: "A test",
   layers: [
@@ -75,6 +76,21 @@ describe("toPdf", () => {
     expect(xmp).toContain("<xmp:CreateDate>2026-12-06T12:30:00Z</xmp:CreateDate>");
     expect(file).toContain("/Lang (en-GB)");
     expect(file).toContain("/DisplayDocTitle true");
+  });
+
+  it("sizes the page to the paper, and scales A3's drawing to it", async () => {
+    const a3 = decade("eights", "men", 2000, ["lina 1"]);
+    const a1 = { ...a3, page: { ...a3.page, size: "A1" as const } };
+    const pdf = async (s: typeof a3) => latin1(await toPdf(chart(series("eights", "men"), clubs, s, FONTS["noto-sans"], ALL_FONTS), { srgb }));
+    const [small, big] = [await pdf(a3), await pdf(a1)];
+    // A1 landscape, 841 by 594 mm.
+    expect(big).toContain("/MediaBox [0 0 2383.937 1683.7795] /TrimBox [0 0 2383.937 1683.7795]");
+    const [smallContent, bigContent] = [streams(small)[0], streams(big)[0]];
+    expect(smallContent.split("\n")[1]).toBe("2.834646 0 0 -2.834646 0 841.8898 cm");
+    // Twice the size, and half a mm in from the left, as A1 is 1 mm wider than twice A3.
+    expect(bigContent.split("\n")[1]).toBe("5.669291 0 0 -5.669291 1.4173 1683.7795 cm");
+    const rest = (c: string) => c.split("\n").slice(2).join("\n");
+    expect(rest(bigContent)).toBe(rest(smallContent));
   });
 
   it("writes a whole chart", async () => {

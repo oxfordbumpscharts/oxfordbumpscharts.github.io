@@ -21,6 +21,8 @@ npm run build                                     # docs/assets/app.js (or: npm 
 
 The charts are drawn by a renderer in `app/src/`: `layout.ts` works out where everything goes, in mm on the page, and `draw.ts` turns that into shapes, with the text as outlines, using the fonts in `docs/assets/chart-fonts/`.
 `svg.ts` writes the shapes as SVG and `pdf.ts` as PDF, so the two files show the same drawing.
+Every chart is laid out on A3, in its orientation, and scaled to the paper, so a chart is the same on any paper, only bigger or smaller; a separate setting makes its text and lines bigger or smaller.
+On A4 the finest lines are kept as wide as they would print on A3, so it is the only size that can differ slightly from the scaled A3 chart.
 It runs the same in Node and the browser.
 
 The PDF is written by hand rather than with a library.

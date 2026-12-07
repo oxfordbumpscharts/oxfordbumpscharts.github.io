@@ -12,7 +12,7 @@ import { toPdf } from "../pdf.ts";
 import { chart } from "../render.ts";
 import type { Scene } from "../scene.ts";
 import {
-  FONT_NAMES, type FontName, PAPER_SIZES, type PaperSize, type Spec, SpecError,
+  FONT_NAMES, type FontName, PAPER_SIZES, type PaperSize, type Spec, SpecError, TEXT_AND_LINES, type TextAndLines,
   crewColours, defaultTitle, parseSpec,
 } from "../spec.ts";
 import { toSvg } from "../svg.ts";
@@ -256,10 +256,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   function buildLook() {
-    const size = select("paper", "Paper", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.page.size, (v) => { spec.page.size = v; update(); });
+    const size = select("paper", "Paper size", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.page.size,
+      (v) => { spec.page.size = v; update(); }, "How big it prints: the chart scales to fit.");
+    const textAndLines = select("text-and-lines", "Text and lines",
+      Object.entries(TEXT_AND_LINES).map(([v, { label }]): [TextAndLines, string] => [v as TextAndLines, label]),
+      spec.page.textAndLines, (v) => { spec.page.textAndLines = v; update(); }, "How big they are drawn, on any paper.");
     const orientation = radios("Orientation", "orientation", { landscape: "Landscape", portrait: "Portrait" },
       () => spec.page.orientation, (v) => { spec.page.orientation = v; update(); });
-    paperBox.replaceChildren(size.field, orientation);
+    paperBox.replaceChildren(size.field, textAndLines.field, orientation);
     const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.page.font, (v) => { spec.page.font = v; update(); });
     fontBox.replaceChildren(font.field);
     title.value = spec.page.title ?? "";

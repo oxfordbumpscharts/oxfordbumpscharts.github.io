@@ -45,6 +45,6 @@ export function decade(event: Event, gender: Gender, from: number, crews: string
     colours: {},
     // Without the gutters between years, so years meet at a shared x-position;
     // tests turn them on where they need them.
-    page: { size: "A3", orientation: "landscape", title: null, font, verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: false },
+    page: { size: "A3", orientation: "landscape", title: null, font, textAndLines: "standard", verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: false },
   };
 }
