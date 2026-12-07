@@ -28,8 +28,21 @@ export interface Spec {
     /** null: generate it. */
     title: string | null;
     font: FontName;
-    /** A thin line at every x-position (each day's start and end). */
-    dayLines: boolean;
+    /** Vertical gridlines: a thin line at every x-position (each day's start and end). */
+    verticalGridlines: boolean;
+    /**
+     * Horizontal gridlines: a hairline between each pair of places in each
+     * year (not along them, where a crew holding its place would hide it).
+     */
+    horizontalGridlines: boolean;
+    /** Every other place shaded, in each year. */
+    placeShading: boolean;
+    /**
+     * A narrow shaded gutter at each change of year, which every crew's line
+     * crosses to its new place, with a dot where a crew's line begins or
+     * ends partway through the chart. On unless a settings file turns it off.
+     */
+    yearLinks: boolean;
   };
 }
 
@@ -57,7 +70,10 @@ export function defaultSpec(lastYear: number): Spec {
     chart: { event: "eights", gender: "women", years: [lastYear - 9, lastYear], divisions: "all" },
     highlight: {},
     colours: {},
-    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", dayLines: false },
+    page: {
+      size: "A3", orientation: "landscape", title: null, font: "noto-sans", verticalGridlines: false,
+      horizontalGridlines: false, placeShading: false, yearLinks: true,
+    },
   };
 }
 
@@ -149,8 +165,14 @@ export function parseSpec(text: string): Spec {
   if (title !== null && typeof title !== "string") fail("the title isn't text");
   const font = page.font ?? "noto-sans";
   if (!(font as string in FONT_NAMES)) fail("the font isn't one this site offers");
-  const dayLines = page.dayLines ?? false;
-  if (typeof dayLines !== "boolean") fail("day lines aren't on or off");
+  const verticalGridlines = page.verticalGridlines ?? false;
+  if (typeof verticalGridlines !== "boolean") fail("vertical gridlines aren't on or off");
+  const horizontalGridlines = page.horizontalGridlines ?? false;
+  if (typeof horizontalGridlines !== "boolean") fail("horizontal gridlines aren't on or off");
+  const placeShading = page.placeShading ?? false;
+  if (typeof placeShading !== "boolean") fail("shading alternate places isn't on or off");
+  const yearLinks = page.yearLinks ?? true;
+  if (typeof yearLinks !== "boolean") fail("joining crews across the change of year isn't on or off");
 
   return {
     version: 1,
@@ -159,7 +181,8 @@ export function parseSpec(text: string): Spec {
     colours,
     page: {
       size: size as PaperSize, orientation: orientation as "portrait" | "landscape",
-      title: title as string | null, font: font as FontName, dayLines: dayLines as boolean,
+      title: title as string | null, font: font as FontName, verticalGridlines: verticalGridlines as boolean,
+      horizontalGridlines: horizontalGridlines as boolean, placeShading: placeShading as boolean, yearLinks: yearLinks as boolean,
     },
   };
 }

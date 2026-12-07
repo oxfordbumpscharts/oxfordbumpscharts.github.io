@@ -43,6 +43,8 @@ export function decade(event: Event, gender: Gender, from: number, crews: string
     chart: { event, gender, years: [from, from + 9], divisions: [1, 4] },
     highlight: crewsOf(crews),
     colours: {},
-    page: { size: "A3", orientation: "landscape", title: null, font, dayLines: false },
+    // Without the gutters between years, so years meet at a shared x-position;
+    // tests turn them on where they need them.
+    page: { size: "A3", orientation: "landscape", title: null, font, verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: false },
   };
 }

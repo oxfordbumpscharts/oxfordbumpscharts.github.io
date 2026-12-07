@@ -42,7 +42,7 @@ for (const [event, gender] of [["eights", "men"], ["eights", "women"], ["torpids
         chart: { event, gender, years: [2000, 2009], divisions: [1, 4] },
         highlight: { lina: [1], lady: [1], trin: [1] },
         colours: {},
-        page: { size: "A3", orientation: "landscape", title: null, font, dayLines: font === "noto-serif" },
+        page: { size: "A3", orientation: "landscape", title: null, font, verticalGridlines: font === "noto-serif", horizontalGridlines: false, placeShading: false, yearLinks: true },
       },
     ]);
   }
@@ -56,7 +56,7 @@ examples.push([
     chart: { event: "eights", gender: "men", years: [2000, 2009], divisions: [1, 4] },
     highlight: { ball: [2] },
     colours: {},
-    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", dayLines: false },
+    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: true },
   },
 ]);
 

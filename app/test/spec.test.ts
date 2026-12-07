@@ -14,7 +14,7 @@ describe("parseSpec", () => {
     const spec = parseSpec(JSON.stringify({
       version: 1, chart: { event: "torpids", gender: "men", years: [2000, 2009], divisions: [1, 4] },
     }));
-    expect(spec.page).toEqual({ size: "A3", orientation: "landscape", title: null, font: "noto-sans", dayLines: false });
+    expect(spec.page).toEqual({ size: "A3", orientation: "landscape", title: null, font: "noto-sans", verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: true });
     expect(spec.highlight).toEqual({});
   });
 
