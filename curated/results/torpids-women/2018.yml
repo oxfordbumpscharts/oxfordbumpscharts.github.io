@@ -3,7 +3,12 @@
 
 days: 4
 divisions: [12, 12, 12, 12, 13]
-notes: []
+not_raced:
+  - {day: 2}
+  - {day: 3}
+  - {day: 4, from_position: 31}
+notes:
+  - "Cold weather and an icy towpath stopped all racing on days 2 and 3, and day 4 was raced in half-divisions of six for the senior divisions only (Anu's 2018 page): crews 1 to 30, with 31 as the sandwich boat. No crew moved on day 3, nor below 31 on day 4."
 # Each crew: its club's code and crew number, its name that year, and
 # its position at the start and after each day (~ where not known).
 # flags, one for each day, where any isn't 0: -1 didn't race that day;

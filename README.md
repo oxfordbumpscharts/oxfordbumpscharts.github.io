@@ -69,7 +69,7 @@ OURCs's published start and finishing orders (2004 onwards) add division sizes f
 
 | Path | Contents |
 | :- | :- |
-| `curated/results/` | Every year's results, one file per event, gender and year: division sizes and each crew's position each day, with notes on what was corrected |
+| `curated/results/` | Every year's results, one file per event, gender and year: division sizes, the days or divisions that didn't race (`not_raced`), and each crew's position each day, with notes on what was corrected |
 | `curated/ourcs/` | OURCs's start and finishing orders, transcribed from their PDFs and corrected, one file per event and year |
 | `curated/clubs.yml` | Clubs' codes, names and colours, and the names the sources use for them |
 | `curated/calendar.yml` | Years with no results, cancelled or missing, and why |

@@ -3,7 +3,10 @@
 
 days: 6
 divisions: [9, 9, 10]
-notes: []
+not_raced:
+  - {day: 4}
+notes:
+  - "Nobody raced on day 4."
 # Each crew: its club's code and crew number, its name that year, and
 # its position at the start and after each day (~ where not known).
 # flags, one for each day, where any isn't 0: -1 didn't race that day;

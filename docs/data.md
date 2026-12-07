@@ -16,6 +16,9 @@ We copied each year's results once into our own files, one for each event and ye
 Each file notes what was decided for that year.
 Where the sources disagree, we use Anu's results, except where they put two crews in one place.
 We check every OURCs order against the results, and keep the differences as they are when OURCs's order isn't the race's result: a start order printed before late changes, or a finishing order that already includes the next year's re-inserted crews and penalties.
+Where a day, or the lower divisions on a day, didn't race, we record that for the year, and every crew in those divisions is shown as not racing, except the crew at the head of the first of them, which raced as the sandwich boat.
+Where racing was in half-divisions, the cut can fall in the middle of a division.
+Which days and divisions raced follows the notes on Anu's year pages and Anu's table of [rainfall and Torpids](https://eodg.atm.ox.ac.uk/user/dudhia/rowing/rainfall.html){ target="_blank" rel="noopener" }, checked against which crews moved.
 
 ## The files
 
@@ -40,5 +43,6 @@ The data isn't yet licensed for reuse.
 - A few years have a division of unusual size in the middle of the order, as Anu's data gives them.
 - Where the sources disagree on a few crews (Torpids women 2021, men 2025), we follow Anu, or bumps.live where Anu puts two crews in one place.
 - Torpids men in 1904 has no division sizes.
+- In Eights men 1940, no crew moved on day 4; Anu's page says one day's racing was annulled after a false start and rowed again, and it isn't clear which day the results record.
 
 If you can correct anything here, please [open an issue on GitHub](https://github.com/oxfordbumpscharts/oxfordbumpscharts.github.io/issues){ target="_blank" rel="noopener" }.
