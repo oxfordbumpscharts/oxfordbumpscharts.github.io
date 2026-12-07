@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { chains } from "../src/draw.ts";
 import { clipSegment, layout } from "../src/layout.ts";
 import { ALL_FONTS, clubs, decade, series } from "./fixtures.ts";
 
@@ -56,6 +57,103 @@ describe("lines", () => {
         for (const [x] of r.points.slice(1, -1)) expect(g.grid.some((gx) => close(gx, x))).toBe(true);
       }
     }
+  });
+});
+
+describe("years joined across a gutter", () => {
+  const spec = decade("eights", "men", 2000, ["lina 1"]);
+  spec.page.yearLinks = true;
+  const g = layout(series("eights", "men"), clubs, spec, ALL_FONTS);
+
+  it("puts a shaded gutter, not a rule, between each pair of years", () => {
+    expect(g.yearRules).toHaveLength(0);
+    // Both edges of each of the nine gutters are x-positions.
+    expect(g.grid.length).toBe(1 + 10 * 4 + 9);
+    const stepW = g.grid[1] - g.grid[0];
+    expect(g.gaps.filter((r) => close(r.x1 - r.x0, stepW / 4))).toHaveLength(9);
+  });
+
+  it("carries a crew's line on to its new place", () => {
+    // Linacre finished 2000 in 37th and started 2001 in 36th: one unbroken line.
+    expect(chains(g.lines.filter((l) => l.colours).flatMap((l) => l.runs))).toHaveLength(1);
+  });
+
+  it("puts a dot where a crew's line begins or ends partway through, on an x-position", () => {
+    expect(g.terminals.length).toBeGreaterThan(0);
+    for (const [x] of g.terminals) expect(g.grid.some((gx) => close(gx, x))).toBe(true);
+  });
+});
+
+describe("gridlines", () => {
+  const s = series("eights", "men");
+  const spec = decade("eights", "men", 2000, []);
+  const none = layout(s, clubs, spec, ALL_FONTS);
+  const lines = layout(s, clubs, { ...spec, page: { ...spec.page, horizontalGridlines: true } }, ALL_FONTS);
+  // In the first year: the lines, and the row height (the closest any two are).
+  const first = lines.horizontalGridlines.filter((r) => r.x0 === lines.grid[0]);
+  const rowH = Math.min(...first.slice(1).map((r, k) => r.y - first[k].y));
+  const whole = (v: number) => Math.abs(v - Math.round(v)) < 1e-6;
+
+  it("are only drawn when asked", () => {
+    expect(none.verticalGridlines).toHaveLength(0);
+    expect(none.horizontalGridlines).toHaveLength(0);
+    expect(none.placeBands).toHaveLength(0);
+  });
+
+  it("run between places, not along them, and not along a division rule", () => {
+    expect(first.length).toBeGreaterThan(1);
+    // The division boundaries in the first year: where those starting at the chart's left are.
+    const rules = lines.divisionLines.filter((l) => l[0][0] < lines.grid[0]).map((l) => l[0][1]);
+    expect(rules.length).toBeGreaterThan(0);
+    for (const r of first) {
+      expect(whole((r.y - lines.plotTop) / rowH)).toBe(true);
+      expect(rules.some((y) => close(y, r.y))).toBe(false);
+    }
+  });
+
+  it("shade every other place, counted from the head", () => {
+    const g = layout(s, clubs, { ...spec, page: { ...spec.page, placeShading: true } }, ALL_FONTS);
+    const bands = g.placeBands.filter((r) => r.x0 === g.grid[0]);
+    expect(bands.length).toBeGreaterThan(0);
+    // Places 2, 4, 6, ...: the first band a row below the top, then every other row.
+    bands.forEach((r, k) => expect(r.y0).toBeCloseTo(g.plotTop + (2 * k + 1) * rowH, 6));
+  });
+
+  it("leave out a gutter's edges", () => {
+    const g = layout(s, clubs, { ...spec, page: { ...spec.page, verticalGridlines: true, yearLinks: true } }, ALL_FONTS);
+    expect(g.verticalGridlines).toHaveLength(1 + 10 * 4 - 9);
+  });
+});
+
+describe("division boundaries", () => {
+  // Women's Eights 2010 to 2019, Divisions I to IV: divisions of 12 crews
+  // until 2011, then of 13 from 2012.
+  const spec = decade("eights", "women", 2010, []);
+  spec.page.yearLinks = true;
+  const g = layout(series("eights", "women"), clubs, spec, ALL_FONTS);
+  const rowH = (g.plotBottom - g.plotTop) / 52;
+
+  it("run unbroken across the years, out to the numerals at both ends", () => {
+    expect(g.divisionLines).toHaveLength(3);
+    for (const l of g.divisionLines) {
+      expect(l[0][0]).toBeLessThan(g.grid[0]);
+      expect(l[l.length - 1][0]).toBeGreaterThan(g.grid[g.grid.length - 1]);
+    }
+  });
+
+  it("step halfway across the gutter where a division's size changes", () => {
+    g.divisionLines.forEach((l, k) => {
+      // The foot of the first k + 1 divisions: 12 (k + 1) places down until
+      // 2011, then 13 (k + 1); so one vertical step, k + 1 places down.
+      const verticals = l.slice(1).filter((p, j) => close(p[0], l[j][0]));
+      expect(verticals).toHaveLength(1);
+      const j = l.findIndex((p, n) => n > 0 && close(p[0], l[n - 1][0]));
+      expect(l[j][1] - l[j - 1][1]).toBeCloseTo((k + 1) * rowH, 6);
+      // Halfway across the gutter before 2012: between the shaded gutter's edges.
+      const gutter = g.gaps.find((r) => r.x0 < l[j][0] && r.x1 > l[j][0]);
+      expect(gutter).toBeDefined();
+      expect(l[j][0]).toBeCloseTo((gutter!.x0 + gutter!.x1) / 2, 6);
+    });
   });
 });
 

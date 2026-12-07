@@ -4,8 +4,10 @@
 // Across the page, each x-position is a moment when the order is known: the
 // start of the first year, then after each day. One year's finish and the
 // next year's start share an x-position, so a crew whose place changed
-// between years shows a break there. A year without results is as wide as a
-// usual year, and crews hold their places across it, dotted, as on any day
+// between years shows a break there; or, with spec.page.yearLinks, they are
+// a narrow shaded gutter apart, and every crew's line crosses it to its new
+// place, so a line only ends where its crew does, marked with a dot. A year
+// without results is as wide as a usual year, and crews hold their places across it, dotted, as on any day
 // they didn't race; so decade charts of the same event line up.
 //
 // Space for text is measured in every font the app offers, taking the
@@ -60,18 +62,27 @@ export interface Geometry {
   years: Label[];
   /** Shaded: years without results, and days on which none of the crews shown raced. */
   gaps: Rect[];
-  /** The change of year, at each shared x-position. */
+  /** The gutters between years, from left to right edge (with spec.page.yearLinks), where crews' lines move to their new places. */
+  gutters: [number, number][];
+  /** The change of year, at each shared x-position (none where years have a gutter between them). */
   yearRules: number[];
   /** Every x-position: the start, then after each day (and each day of a year without results). */
   grid: number[];
-  /** Whether to draw a thin line at every x-position. */
-  dayLines: boolean;
+  /** Vertical gridlines, at every x-position but a gutter's edges; empty unless asked for. */
+  verticalGridlines: number[];
+  /** Horizontal gridlines, between places in each year; empty unless asked for. */
+  horizontalGridlines: Rule[];
+  /** Alternate places shaded, in each year; empty unless asked for. */
+  placeBands: Rect[];
   plotTop: number;
   plotBottom: number;
-  divisionRules: Rule[];
+  /** Division boundaries, each carried on across the years, stepping where it moves. */
+  divisionLines: Point[][];
   divisionLabels: Label[];
   crewLabels: Label[];
   lines: Line[];
+  /** Where an ordinary crew's line begins or ends partway through the chart (with spec.page.yearLinks). */
+  terminals: Point[];
   greyWidth: number;
   /** A highlighted line's total width; each colour takes a third. */
   lineWidth: number;
@@ -84,11 +95,25 @@ const LABEL_CAP = 0.5; // of the row height
 const MAX_LABEL_CAP = 3.2; // mm
 const LINE = 0.6; // a highlighted line's width, of the row height
 const MAX_LINE = 3.6; // mm
+const GUTTER = 0.25; // the gutter at each change of year (spec.page.yearLinks), of a day
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 export const GREY = "#BDBDBD";
 export const GREY_TEXT = "#7A7A7A";
-export const RULE = "#9E9E9E";
+/**
+ * The greys, in three steps of strength, each told apart by both lightness
+ * and width: gridlines faintest and finest, crews' lines (GREY) the data,
+ * and the division rules darkest but thin.
+ */
+export const RULE = "#707070";
+export const GRIDLINE = "#E0E0E0";
+/**
+ * The shades behind everything: alternate places palest, and gutters, years
+ * and days without racing very slightly darker, so they read as columns
+ * straight through the shaded places.
+ */
+export const BAND = "#F5F5F5";
+export const SHADE = "#F0F0F0";
 export const INK = "#1A1A1A";
 
 /** The places shown in a year, counted from the head. */
@@ -172,24 +197,50 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   const plotRight = W - m - pad - column(endCrews) - pad - numeralW;
 
   // Steps across the page: one per day, so every year with the usual number
-  // of days is the same width, and so is a year without results.
+  // of days is the same width, and so is a year without results; and a
+  // gutter between years, if they are joined across it.
   const usual = mode(racedYears.map((y) => y.days));
   const steps = years.reduce((s, y) => s + (raced(y) ? y.days : usual), 0);
-  const stepW = (plotRight - plotLeft) / steps;
+  const gutter = spec.page.yearLinks ? GUTTER : 0;
+  const stepW = (plotRight - plotLeft) / (steps + (years.length - 1) * gutter);
+  const gutterW = gutter * stepW;
   /** Every x-position on the chart, including those inside years without results. */
-  const grid = Array.from({ length: steps + 1 }, (_, s) => plotLeft + s * stepW);
+  const grid: number[] = [];
+  const verticalGridlines: number[] = [];
 
   const xs: number[][] = [];
+  /** For each raced year, where the gutter before it begins: where a crew's move into it is drawn from. */
+  const linkFrom: number[] = [];
   const gaps: Rect[] = [];
+  const gutters: [number, number][] = [];
   const yearLabels: Label[] = [];
   const yearRules: number[] = [];
   let x = plotLeft;
   let ri = 0;
   years.forEach((y, k) => {
-    if (k > 0) yearRules.push(x);
+    const before = x;
+    if (k > 0 && gutterW > 0) {
+      // The gutter, shaded in place of the rule: nobody races there.
+      gaps.push({ x0: x, x1: x + gutterW, y0: plotTop, y1: plotBottom });
+      gutters.push([x, x + gutterW]);
+      x += gutterW;
+    } else if (k > 0) {
+      yearRules.push(x);
+    }
     const head = { y: plotTop - yearCap * 0.9, cap: yearCap, anchor: "middle" as const };
-    const w = (raced(y) ? y.days : usual) * stepW;
+    const n = raced(y) ? y.days : usual;
+    const w = n * stepW;
+    for (let d = 0; d <= n; d++) {
+      const g = x + d * stepW;
+      if (grid.length === 0 || g !== grid[grid.length - 1]) grid.push(g);
+      // Vertical gridlines: at every x-position, but not along a gutter's
+      // edges, where the shading already shows the change of year.
+      const gutterEdge = gutterW > 0 && ((d === 0 && k > 0) || (d === n && k < years.length - 1));
+      const last = verticalGridlines[verticalGridlines.length - 1];
+      if (spec.page.verticalGridlines && !gutterEdge && g !== last) verticalGridlines.push(g);
+    }
     if (raced(y)) {
+      linkFrom[ri] = before;
       xs[ri++] = Array.from({ length: y.days + 1 }, (_, d) => x + d * stepW);
       yearLabels.push({ ...head, text: String(y.year), x: x + w / 2, bold: true, colour: INK });
     } else {
@@ -211,17 +262,38 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   });
 
   // Division boundaries; at the chart's ends they run out to the numerals.
-  const divisionRules: Rule[] = [];
+  // Each boundary (the foot of a division) carries on from year to year,
+  // across the gutter (or the change of year) and any years without
+  // results; where it moves, because a division's size changed, it steps
+  // halfway across the gutter before the new year.
+  const divisionLines: Point[][] = [];
   const divisionLabels: Label[] = [];
+  let open = new Map<number, Point[]>();
   racedYears.forEach((y, i) => {
     const v = view[i];
+    const next = new Map<number, Point[]>();
     let edge = 0;
     v.sizes.forEach((size, k) => {
       const top = edge;
       edge += size;
       const x0 = i === 0 ? m : xs[i][0];
       const x1 = i === lastI ? W - m : xs[i][xs[i].length - 1];
-      if (k < v.sizes.length - 1) divisionRules.push({ x0, x1, y: plotTop + edge * rowH });
+      if (k < v.sizes.length - 1) {
+        const division = v.firstDivision + k;
+        const yy = plotTop + edge * rowH;
+        const line = open.get(division);
+        if (line) {
+          const mid = linkFrom[i] + gutterW / 2;
+          const prevY = line[line.length - 1][1];
+          if (prevY !== yy) line.push([mid, prevY], [mid, yy]);
+          line.push([x1, yy]);
+          next.set(division, line);
+        } else {
+          const fresh: Point[] = [[x0, yy], [x1, yy]];
+          divisionLines.push(fresh);
+          next.set(division, fresh);
+        }
+      }
       if (y.divisions) {
         const label = {
           text: NUMERALS[v.firstDivision - 1 + k] ?? String(v.firstDivision + k),
@@ -231,6 +303,27 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
         if (i === lastI) divisionLabels.push({ ...label, x: W - m, anchor: "end" });
       }
     });
+    open = next;
+  });
+
+  // Optionally, in each year: a hairline between each pair of places, except
+  // where a division rule already is (spec.page.horizontalGridlines); and
+  // every other place shaded, counted from the head, so the shading lines
+  // up from year to year (spec.page.placeShading).
+  const horizontalGridlines: Rule[] = [];
+  const placeBands: Rect[] = [];
+  racedYears.forEach((_, i) => {
+    const x0 = xs[i][0];
+    const x1 = xs[i][xs[i].length - 1];
+    // This year's division boundaries, as places from the top of those shown.
+    const ruled = new Set(view[i].sizes.map((_, k) => view[i].sizes.slice(0, k + 1).reduce((s, n) => s + n, 0)));
+    for (let p = view[i].first; p <= view[i].last; p++) {
+      const top = plotTop + (p - view[i].first) * rowH;
+      if (spec.page.horizontalGridlines && p > view[i].first && !ruled.has(p - view[i].first)) {
+        horizontalGridlines.push({ x0, x1, y: top });
+      }
+      if (spec.page.placeShading && p % 2 === 0) placeBands.push({ x0, x1, y0: top, y1: top + rowH });
+    }
   });
 
   // Lines. Each crew is followed from year to year (see links.ts); its line
@@ -243,9 +336,15 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   next.forEach((l, i) => l.forEach((j) => j >= 0 && continued.add(`${i + 1}:${j}`)));
 
   const lines: Line[] = [];
+  const terminals: Point[] = [];
   racedYears.forEach((_, i0) => {
     racedYears[i0].crews.forEach((_, j0) => {
       if (continued.has(`${i0}:${j0}`)) return;
+      // A crew new partway through the chart: a dot where its line begins.
+      const first = racedYears[i0].crews[j0];
+      if (gutterW > 0 && i0 > 0 && !hi(first) && inView(i0, first.positions[0])) {
+        terminals.push([xs[i0][0], rowY(i0, first.positions[0])]);
+      }
       let line: Line | null = null;
       let run: Run | null = null;
       const extend = (a: Point, b: Point, dotted: boolean) => {
@@ -290,6 +389,8 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
           const e = c.positions[c.positions.length - 1];
           const xEnd = xs[i][xs[i].length - 1];
           if (i === lastI && xEnd < plotRight && inView(i, e)) extend([xEnd, rowY(i, e)], [plotRight, rowY(i, e)], true);
+          // A crew gone before the chart ends: a dot where its line ends.
+          if (gutterW > 0 && i < lastI && !hi(c) && inView(i, e)) terminals.push([xEnd, rowY(i, e)]);
           break;
         }
         const n = racedYears[i + 1].crews[k];
@@ -297,16 +398,28 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
         const p1 = n.positions[0];
         const xEnd = xs[i][xs[i].length - 1];
         const xNext = xs[i + 1][0];
+        // Where the change of place between the years is drawn from: the
+        // year's end, or the start of the gutter before the next year.
+        const xLink = gutterW > 0 ? linkFrom[i + 1] : xNext;
         // Across years without results, the crew holds its place: dotted, as
         // on any day it didn't race.
-        if (xNext > xEnd && p0 !== null && inView(i, p0)) {
-          extend([xEnd, rowY(i, p0)], [xNext, rowY(i, p0)], true);
-        } else if (xNext > xEnd) {
+        if (xLink > xEnd && p0 !== null && inView(i, p0)) {
+          extend([xEnd, rowY(i, p0)], [xLink, rowY(i, p0)], true);
+        } else if (xLink > xEnd) {
           run = null;
         }
-        // Where its place changed between years, the line simply breaks.
-        const straight = p0 !== null && p1 !== null && rowY(i, p0) === rowY(i + 1, p1);
-        if (!straight) run = null;
+        if (gutterW > 0 && p0 !== null && p1 !== null) {
+          // Across the gutter: straight on, or to its new place.
+          const y0 = rowY(i, p0);
+          const y1 = rowY(i + 1, p1);
+          const seg = clipSegment([xLink, y0], [xNext, y1], plotTop, Math.max(bottomOf(i), bottomOf(i + 1)));
+          if (seg) extend(seg[0], seg[1], false);
+          else run = null;
+        } else {
+          // Where its place changed between years, the line simply breaks.
+          const straight = p0 !== null && p1 !== null && rowY(i, p0) === rowY(i + 1, p1);
+          if (!straight) run = null;
+        }
         i += 1;
         j = k;
       }
@@ -334,9 +447,9 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
     (highlighted.size ? ` Highlighted: ${[...highlighted].join(", ")}.` : "");
 
   return {
-    width: W, height: H, title, years: yearLabels, gaps, yearRules, grid, dayLines: spec.page.dayLines ?? false,
+    width: W, height: H, title, years: yearLabels, gaps, gutters, yearRules, grid, verticalGridlines, placeBands,
     plotTop, plotBottom,
-    divisionRules, divisionLabels, crewLabels, lines,
+    horizontalGridlines, divisionLines, divisionLabels, crewLabels, lines, terminals,
     greyWidth: Math.max(Math.min(0.12 * rowH, 0.6), 0.15),
     lineWidth: Math.min(LINE * rowH, MAX_LINE), description,
   };
