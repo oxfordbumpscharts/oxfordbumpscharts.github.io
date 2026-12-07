@@ -1,17 +1,15 @@
-// draw(geometry, font): the SVG for a chart laid out by layout(), with its
-// text converted to outlines, so it prints the same anywhere without fonts.
+// scene(geometry, font): the shapes of a chart laid out by layout(), with its
+// text converted to outlines, so it prints the same anywhere without fonts;
+// and draw(geometry, font), the same as SVG.
 
 import { isPale } from "./colour.ts";
 import type { Colours } from "./data.ts";
 import { type Geometry, type Label, type Point, type Run, GREY, RULE } from "./layout.ts";
+import { type Layer, type Path, type Scene, polygon, polyline, rect } from "./scene.ts";
+import { toSvg } from "./svg.ts";
 import { type FontPair, outline, sizeForCap } from "./text.ts";
 
-const f = (n: number) => Number(n.toFixed(3)).toString();
 const KEYLINE = "#333333";
-
-function pathOf(points: Point[]): string {
-  return points.map(([x, y], i) => `${i ? "L" : "M"}${f(x)} ${f(y)}`).join("");
-}
 
 /**
  * A polyline moved sideways by d (positive: to the right of its direction),
@@ -58,13 +56,8 @@ export function offset(points: Point[], d: number, flat: [boolean, boolean] = [f
   });
 }
 
-function text(font: FontPair, l: Label): string {
-  const d = outline(font, l.text, l.x, l.y, { size: sizeForCap(font, l.cap), bold: l.bold }, l.anchor);
-  return d ? `<path d="${d}" fill="${l.colour}"/>` : "";
-}
-
-function escape(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function text(font: FontPair, l: Label): Layer {
+  return { fill: l.colour, paths: [outline(font, l.text, l.x, l.y, { size: sizeForCap(font, l.cap), bold: l.bold }, l.anchor)] };
 }
 
 /**
@@ -93,7 +86,7 @@ function bands(c: Colours, width: number): [number, number, string][] {
 
 /** One day's piece of a highlighted line: its shapes, and whether it rises, falls or holds. */
 export interface Piece {
-  svg: string;
+  layers: Layer[];
   /** 0 falling, 1 level, 2 rising: drawn in that order, so rising crews are on top. */
   order: number;
 }
@@ -138,15 +131,22 @@ export function dashParts(days: number): [number, number][] {
   return out;
 }
 
+/** A drawn part of a chain: along segment `s`, from fraction t0 to t1. */
+interface Part {
+  s: number;
+  t0: number;
+  t1: number;
+}
+
 /**
- * A highlighted line, as one piece per day. Each band is a filled shape
- * between its two offset edges, worked out over the whole chain, so solid
- * days and dashes share mitred corners exactly; a hairline in the band's own
- * colour hides the seams some renderers leave between touching shapes.
+ * A chain's band edges, worked out over the whole chain, so solid days and
+ * dashes share mitred corners exactly: `at(s, d, t)` is the point at
+ * fraction t along segment s of the edge offset d from the centre (at either
+ * end of a segment, the mitred corner it shares with the next; elsewhere,
+ * square across); and the parts of each segment that are drawn.
  */
-export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Piece[] {
+function shape(chain: Chain, stepW: number, grid: number[]) {
   const { points } = chain;
-  const bs = bands(c, width);
   // An end that isn't on an x-position is where the line leaves the
   // divisions shown: cut it along that edge, not across the page.
   const onGrid = (x: number) => grid.some((g) => Math.abs(g - x) < 1e-6);
@@ -156,101 +156,144 @@ export function pieces(chain: Chain, c: Colours, width: number, stepW: number, g
     if (!edges.has(d)) edges.set(d, offset(points, d, flat));
     return edges.get(d)!;
   };
-  const out: Piece[] = [];
-  for (let s = 0; s < points.length - 1; s++) {
+  const at = (s: number, d: number, t: number): Point => {
+    if (t === 0) return edge(d)[s];
+    if (t === 1) return edge(d)[s + 1];
     const [A, B] = [points[s], points[s + 1]];
-    const dy = B[1] - A[1];
-    const len = Math.hypot(B[0] - A[0], dy) || 1;
-    const n: Point = [-dy / len, (B[0] - A[0]) / len];
-    // A band edge's point at fraction t along the segment: at either end,
-    // the mitred corner shared with the next piece; elsewhere, square across.
-    const at = (d: number, t: number): Point => {
-      if (t === 0) return edge(d)[s];
-      if (t === 1) return edge(d)[s + 1];
-      return [A[0] + (B[0] - A[0]) * t + n[0] * d, A[1] + dy * t + n[1] * d];
-    };
-    const days = Math.max(1, Math.round((B[0] - A[0]) / stepW));
-    const parts = chain.dashed[s] ? dashParts(days) : [[0, 1] as [number, number]];
-    const shapes: string[] = [];
-    for (const [a, b, colour] of bs) {
-      for (const [t0, t1] of parts) {
-        const [p0, p1, q1, q0] = [at(a, t0), at(a, t1), at(b, t1), at(b, t0)];
-        const d = `M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}L${f(q1[0])} ${f(q1[1])}L${f(q0[0])} ${f(q0[1])}Z`;
-        shapes.push(`<path d="${d}" fill="${colour}" stroke="${colour}" stroke-width="0.02"/>`);
-      }
-    }
-    out.push({ svg: shapes.join(""), order: dy < -1e-9 ? 2 : dy > 1e-9 ? 0 : 1 });
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+    const n: Point = [-(B[1] - A[1]) / len, (B[0] - A[0]) / len];
+    return [A[0] + (B[0] - A[0]) * t + n[0] * d, A[1] + (B[1] - A[1]) * t + n[1] * d];
+  };
+  const parts: Part[][] = [];
+  for (let s = 0; s < points.length - 1; s++) {
+    const days = Math.max(1, Math.round((points[s + 1][0] - points[s][0]) / stepW));
+    const ts = chain.dashed[s] ? dashParts(days) : [[0, 1] as [number, number]];
+    parts.push(ts.map(([t0, t1]) => ({ s, t0, t1 })));
   }
-  return out;
+  return { edge, at, parts };
 }
 
-/** An ordinary crew's dashed run: the dashes as separate strokes. */
-function greyDashes(points: Point[], stepW: number): string {
-  const out: string[] = [];
+/**
+ * A highlighted line, as one piece per day, each band a filled shape
+ * between its two offset edges. Pieces meet along their mitres; see
+ * backing() for what fills the seams between them.
+ */
+export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Piece[] {
+  const { points } = chain;
+  const bs = bands(c, width);
+  const { at, parts } = shape(chain, stepW, grid);
+  return parts.map((ps, s) => {
+    const layers: Layer[] = [];
+    for (const [a, b, colour] of bs) {
+      for (const { t0, t1 } of ps) {
+        layers.push({ fill: colour, paths: [polygon([at(s, a, t0), at(s, a, t1), at(s, b, t1), at(s, b, t0)])] });
+      }
+    }
+    const dy = points[s + 1][1] - points[s][1];
+    return { layers, order: dy < -1e-9 ? 2 : dy > 1e-9 ? 0 : 1 };
+  });
+}
+
+/**
+ * The same shapes as a line's pieces, but each unbroken stretch of a band
+ * as one shape, drawn beneath all the pieces. Renderers that smooth edges
+ * can leave a hairline of the paper showing where two shapes meet (here,
+ * where one day's piece meets the next); this fills it with the band's own
+ * colour, while the pieces on top keep a rising crew above where lines cross.
+ */
+export function backing(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Layer[] {
+  const { edge, at, parts } = shape(chain, stepW, grid);
+  // Join parts that meet: within a segment, or across a corner.
+  const stretches: [Part, Part][] = [];
+  for (const p of parts.flat()) {
+    const last = stretches[stretches.length - 1];
+    const meets = last && ((last[1].s === p.s && Math.abs(last[1].t1 - p.t0) < 1e-9) ||
+      (last[1].s + 1 === p.s && last[1].t1 === 1 && p.t0 === 0));
+    if (meets) last[1] = p;
+    else stretches.push([p, p]);
+  }
+  const side = (d: number, [from, to]: [Part, Part]): Point[] => {
+    const out = [at(from.s, d, from.t0)];
+    for (let s = from.s; s < to.s; s++) out.push(edge(d)[s + 1]);
+    out.push(at(to.s, d, to.t1));
+    return out;
+  };
+  return bands(c, width).map(([a, b, colour]) => ({
+    fill: colour,
+    paths: stretches.map((st) => polygon([...side(a, st), ...side(b, st).reverse()])),
+  }));
+}
+
+/** An ordinary crew's dashed run: the dashes, as one path of separate strokes. */
+function greyDashes(points: Point[], stepW: number): Path {
+  const out: Path = [];
   for (let s = 0; s < points.length - 1; s++) {
     const [a, b] = [points[s], points[s + 1]];
     const days = Math.max(1, Math.round((b[0] - a[0]) / stepW));
     for (const [t0, t1] of dashParts(days)) {
-      const p: Point = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0];
-      const q: Point = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1];
-      out.push(`M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}`);
+      out.push(["M", a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0]);
+      out.push(["L", a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1]);
     }
   }
-  return `<path d="${out.join("")}" stroke-linecap="butt"/>`;
+  return out;
 }
 
-export function draw(g: Geometry, font: FontPair): string {
-  const out: string[] = [];
-  out.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" role="img" width="${f(g.width)}mm" height="${f(g.height)}mm" ` +
-      `viewBox="0 0 ${f(g.width)} ${f(g.height)}">`,
-    `<title>${escape(g.title.text)}</title>`,
-    `<desc>${escape(g.description)}</desc>`,
-    `<rect width="${f(g.width)}" height="${f(g.height)}" fill="#FFFFFF"/>`,
-  );
+const vertical = (x: number, y0: number, y1: number): Path => polyline([[x, y0], [x, y1]]);
+
+export function scene(g: Geometry, font: FontPair): Scene {
+  const layers: Layer[] = [];
+  layers.push({ fill: "#FFFFFF", paths: [rect(0, 0, g.width, g.height)] });
 
   // Years without results, and days none of the crews shown raced, shaded.
-  for (const r of g.gaps) {
-    out.push(`<rect x="${f(r.x0)}" y="${f(r.y0)}" width="${f(r.x1 - r.x0)}" height="${f(r.y1 - r.y0)}" fill="#F0F0F0"/>`);
-  }
+  layers.push({ fill: "#F0F0F0", paths: g.gaps.map((r) => rect(r.x0, r.y0, r.x1, r.y1)) });
 
   // Division boundaries, and the change of year.
-  out.push(`<g stroke="${RULE}" stroke-width="${f(g.greyWidth * 0.8)}">`);
-  for (const r of g.divisionRules) out.push(`<path d="M${f(r.x0)} ${f(r.y)}H${f(r.x1)}"/>`);
-  for (const x of g.yearRules) out.push(`<path d="M${f(x)} ${f(g.plotTop)}V${f(g.plotBottom)}"/>`);
-  out.push("</g>");
+  layers.push({
+    stroke: RULE,
+    width: g.greyWidth * 0.8,
+    paths: [
+      ...g.divisionRules.map((r) => polyline([[r.x0, r.y], [r.x1, r.y]])),
+      ...g.yearRules.map((x) => vertical(x, g.plotTop, g.plotBottom)),
+    ],
+  });
 
   // Optionally (spec.page.dayLines), a thin line at every x-position.
   if (g.dayLines) {
-    out.push(`<g stroke="#B0B0B0" stroke-width="${f(g.greyWidth * 0.4)}">`);
-    for (const x of g.grid) out.push(`<path d="M${f(x)} ${f(g.plotTop)}V${f(g.plotBottom)}"/>`);
-    out.push("</g>");
+    layers.push({ stroke: "#B0B0B0", width: g.greyWidth * 0.4, paths: g.grid.map((x) => vertical(x, g.plotTop, g.plotBottom)) });
   }
 
   const stepW = g.grid[1] - g.grid[0];
 
   // Ordinary crews: solid where they raced, dashed where they didn't.
-  out.push(`<g fill="none" stroke="${GREY}" stroke-width="${f(g.greyWidth)}" stroke-linejoin="round" stroke-linecap="round">`);
-  for (const l of g.lines.filter((l) => !l.colours)) {
-    for (const r of l.runs) out.push(r.dotted ? greyDashes(r.points, stepW) : `<path d="${pathOf(r.points)}"/>`);
-  }
-  out.push("</g>");
+  const ordinary = g.lines.filter((l) => !l.colours).flatMap((l) => l.runs);
+  layers.push({
+    stroke: GREY, width: g.greyWidth, join: "round", cap: "round",
+    paths: ordinary.filter((r) => !r.dotted).map((r) => polyline(r.points)),
+  });
+  layers.push({
+    stroke: GREY, width: g.greyWidth, join: "round", cap: "butt",
+    paths: ordinary.filter((r) => r.dotted).map((r) => greyDashes(r.points, stepW)),
+  });
 
   // Highlighted crews, on top: each day's pieces with falling crews below
   // level ones and rising crews on top, so where two highlighted crews
   // cross, the one going up is drawn over. Stretches without racing are
   // dashed, among the level pieces.
-  out.push(`<g fill="none" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt">`);
   const all: Piece[] = [];
   for (const l of g.lines.filter((l) => l.colours)) {
-    for (const chain of chains(l.runs)) all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid));
+    for (const chain of chains(l.runs)) {
+      layers.push(...backing(chain, l.colours!, g.lineWidth, stepW, g.grid));
+      all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid));
+    }
   }
   all.sort((a, b) => a.order - b.order);
-  for (const p of all) out.push(p.svg);
-  out.push("</g>");
+  for (const p of all) layers.push(...p.layers);
 
-  for (const l of [g.title, ...g.years, ...g.divisionLabels, ...g.crewLabels]) out.push(text(font, l));
+  for (const l of [g.title, ...g.years, ...g.divisionLabels, ...g.crewLabels]) layers.push(text(font, l));
 
-  out.push("</svg>");
-  return out.join("\n") + "\n";
+  return { width: g.width, height: g.height, title: g.title.text, description: g.description, layers };
+}
+
+export function draw(g: Geometry, font: FontPair): string {
+  return toSvg(scene(g, font));
 }

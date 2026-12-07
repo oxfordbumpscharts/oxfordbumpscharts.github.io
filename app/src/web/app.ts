@@ -8,11 +8,14 @@
 
 import { isPale } from "../colour.ts";
 import { type Clubs, type Colours, type Event, type Gender, type RacedYear, type Series, places, raced } from "../data.ts";
-import { render } from "../render.ts";
+import { toPdf } from "../pdf.ts";
+import { chart } from "../render.ts";
+import type { Scene } from "../scene.ts";
 import {
   FONT_NAMES, type FontName, PAPER_SIZES, type PaperSize, type Spec, SpecError,
   crewColours, defaultTitle, parseSpec,
 } from "../spec.ts";
+import { toSvg } from "../svg.ts";
 import type { FontPair } from "../text.ts";
 import { h, keepingFocus, uid } from "./dom.ts";
 
@@ -20,6 +23,8 @@ export interface Resources {
   clubs: Clubs;
   fonts: Record<FontName, FontPair>;
   series(event: Event, gender: Gender): Promise<Series>;
+  /** The sRGB colour profile, for PDFs (loaded when first needed). */
+  srgb(): Promise<Uint8Array>;
 }
 
 const EVENTS: Record<Event, string> = { eights: "Summer Eights", torpids: "Torpids" };
@@ -36,7 +41,7 @@ export function fileName(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "bumps-chart";
 }
 
-function download(name: string, type: string, content: string): void {
+function download(name: string, type: string, content: string | Uint8Array<ArrayBuffer>): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = h("a", { href: url, download: name });
   document.body.append(a);
@@ -66,6 +71,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   let spec: Spec = structuredClone(initial);
   let series = firstSeries;
   let svg = "";
+  let drawing: Scene | null = null;
 
   const clubName = (code: string) => res.clubs[code]?.name ?? code;
 
@@ -316,11 +322,24 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       uploadError.textContent = e instanceof SpecError ? e.message : `${file.name} couldn't be read.`;
     }
   } });
-  const downloadChart = h("button", { type: "button", class: "md-button md-button--primary", onclick: () => {
+  // The PDF is for printing (and what most people want); the SVG is the same
+  // drawing, for editing or for the web.
+  const downloadPdf = h("button", { type: "button", class: "md-button md-button--primary", onclick: async () => {
+    if (!drawing) return;
+    const [made, name] = [drawing, fileName(spec.page.title ?? defaultTitle(spec))];
+    try {
+      uploadError.textContent = "";
+      download(`${name}.pdf`, "application/pdf", await toPdf(made, { srgb: await res.srgb() }));
+    } catch (e) {
+      uploadError.textContent = `The PDF couldn't be made (${e instanceof Error ? e.message : e}). Please try again, or download the SVG.`;
+    }
+  } }, "Download the chart (PDF)");
+  const downloadSvg = h("button", { type: "button", class: "md-button", onclick: () => {
     if (svg) download(`${fileName(spec.page.title ?? defaultTitle(spec))}.svg`, "image/svg+xml", svg);
   } }, "Download the chart (SVG)");
   const actions = h("div", { class: "obc-actions" },
-    downloadChart,
+    downloadPdf,
+    downloadSvg,
     h("button", { type: "button", class: "md-button", onclick: () => {
       download(`${fileName(spec.page.title ?? defaultTitle(spec))}.json`, "application/json", JSON.stringify(spec, null, 2) + "\n");
     } }, "Save the settings"),
@@ -341,17 +360,19 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     title.placeholder = defaultTitle(spec);
     const name = spec.page.title ?? defaultTitle(spec);
     try {
-      svg = render(series, res.clubs, spec, res.fonts[spec.page.font], Object.values(res.fonts));
+      drawing = chart(series, res.clubs, spec, res.fonts[spec.page.font], Object.values(res.fonts));
+      svg = toSvg(drawing);
       paper.innerHTML = svg;
-      downloadChart.disabled = false;
+      downloadPdf.disabled = downloadSvg.disabled = false;
       const years = racedIn(series, spec.chart.years);
       const crews = new Set(years.flatMap((y) => y.crews.length ? [places(y)] : []));
       summary.textContent = `${name}: ${spec.page.size} ${spec.page.orientation}, ${years.length} years with results` +
         (crews.size ? `, up to ${Math.max(...crews)} crews.` : ".");
     } catch {
       svg = "";
+      drawing = null;
       paper.replaceChildren(h("p", { class: "obc-empty" }, `There are no results between ${spec.chart.years[0]} and ${spec.chart.years[1]}: choose other years.`));
-      downloadChart.disabled = true;
+      downloadPdf.disabled = downloadSvg.disabled = true;
       summary.textContent = "";
     }
     // Announce the result once the changes stop, not on every keystroke.
