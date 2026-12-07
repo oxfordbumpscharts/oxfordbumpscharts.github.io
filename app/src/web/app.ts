@@ -227,8 +227,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     spec.page.title = title.value.trim() === "" ? null : title.value;
     update();
   } });
-  const dayLinesId = uid("day-lines");
-  const dayLines = h("input", { type: "checkbox", id: dayLinesId, onchange: () => { spec.page.dayLines = dayLines.checked; update(); } });
+  const verticalGridlinesId = uid("vertical-gridlines");
+  const verticalGridlines = h("input", { type: "checkbox", id: verticalGridlinesId, onchange: () => { spec.page.verticalGridlines = verticalGridlines.checked; update(); } });
+  const horizontalGridlinesId = uid("horizontal-gridlines");
+  const horizontalGridlines = h("input", { type: "checkbox", id: horizontalGridlinesId, onchange: () => { spec.page.horizontalGridlines = horizontalGridlines.checked; update(); } });
+  const placeShadingId = uid("place-shading");
+  const placeShading = h("input", { type: "checkbox", id: placeShadingId, onchange: () => { spec.page.placeShading = placeShading.checked; update(); } });
+  const yearLinksId = uid("year-links");
+  const yearLinks = h("input", { type: "checkbox", id: yearLinksId, onchange: () => { spec.page.yearLinks = yearLinks.checked; update(); } });
   const coloursBox = h("div", { class: "obc-box" });
   const coloursGroup = h("fieldset", { class: "obc-group" }, h("legend", {}, "Colours"), coloursBox);
   look.append(
@@ -238,7 +244,10 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       fontBox,
       h("div", { class: "obc-field" }, h("label", { for: titleId }, "Title"),
         h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown."), title),
-      h("div", { class: "obc-option" }, dayLines, h("label", { for: dayLinesId }, "A line for every day")),
+      h("div", { class: "obc-option" }, yearLinks, h("label", { for: yearLinksId }, "Join each crew across the change of year")),
+      h("div", { class: "obc-option" }, verticalGridlines, h("label", { for: verticalGridlinesId }, "Show vertical gridlines")),
+      h("div", { class: "obc-option" }, horizontalGridlines, h("label", { for: horizontalGridlinesId }, "Show horizontal gridlines")),
+      h("div", { class: "obc-option" }, placeShading, h("label", { for: placeShadingId }, "Shade alternate places")),
     ),
   );
 
@@ -255,7 +264,10 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     fontBox.replaceChildren(font.field);
     title.value = spec.page.title ?? "";
     title.placeholder = defaultTitle(spec);
-    dayLines.checked = spec.page.dayLines;
+    verticalGridlines.checked = spec.page.verticalGridlines;
+    horizontalGridlines.checked = spec.page.horizontalGridlines;
+    placeShading.checked = spec.page.placeShading;
+    yearLinks.checked = spec.page.yearLinks;
   }
 
   function coloursControls() {
