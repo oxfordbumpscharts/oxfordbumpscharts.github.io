@@ -5,9 +5,9 @@ days: 4
 divisions: [12, 12, 12, 12, 12, 13]
 not_raced:
   - {day: 1, from_division: 4}
-  - {day: 2, from_division: 6}
+  - {day: 2, from_position: 55}
 notes:
-  - "Divisions IV to VI didn't race on day 1, nor Division VI on day 2: none of their crews moved, and Anu's crew files mark every crew they cover there as not racing. The crew at the head of the first of them raced as the sandwich boat."
+  - "The first two days were raced in half-divisions of six, and only the top ones raced (Anu's 2010 page): on day 1 crews 1 to 36, and on day 2 crews 1 to 54. The crew below them (37 on day 1, 55 on day 2) raced as the sandwich boat. No crew below it moved, and Anu's crew files mark every crew they cover there as not racing."
 # Each crew: its club's code and crew number, its name that year, and
 # its position at the start and after each day (~ where not known).
 # flags, one for each day, where any isn't 0: -1 didn't race that day;
