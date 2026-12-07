@@ -8,7 +8,8 @@ before it can be used.
 
 Sources, all in curated/:
   results/<event>-<gender>/<year>.yml  each year's results: days, division
-      sizes, and every crew's position at the start and after each day;
+      sizes, the days or divisions that didn't race (not_raced), and every
+      crew's position at the start and after each day;
   calendar.yml  the years with no results (cancelled, or missing), and the
       last year each series covers;
   clubs.yml     the clubs' codes, names and colours.
@@ -83,6 +84,55 @@ def check_year(label, entry, clubs, report):
         report.add("Years with unknown positions", f"{label}: {unknown} of {len(crews)} crews")
 
 
+def not_raced(label, year, entry, report):
+    """The crews, with their flags filled in for the days (or divisions) that
+    didn't race, from the year's `not_raced` list: {day: N} (counting from
+    1) for a day nobody raced, or {day: N, from_division: D} for a day that
+    division and those below it didn't. The crew at the head of division D
+    at the start of the day still raced, as the sandwich boat at the foot
+    of the division above. A crew's own flags must agree.
+
+    Also reports crews flagged as not racing on a day they moved, from 1900
+    (before then, a crew that dropped out went to the bottom)."""
+    days, crews, divisions = entry["days"], entry["crews"], entry.get("divisions")
+    rules = entry.get("not_raced") or []
+    out = [dict(c, flags=list(c.get("flags") or [0] * days)) for c in crews]
+    for rule in rules:
+        day = rule["day"] - 1
+        if not 0 <= day < days:
+            report.add("not_raced days outside the year", f"{label}: day {rule['day']}", fatal=True)
+            continue
+        first = 1
+        if "from_division" in rule:
+            if not divisions or not 2 <= rule["from_division"] <= len(divisions):
+                report.add("not_raced divisions that don't exist", f"{label}: {rule}", fatal=True)
+                continue
+            first = sum(divisions[: rule["from_division"] - 1]) + 1
+        for c in out:
+            start, end = c["positions"][day], c["positions"][day + 1]
+            if start is None or start < first:
+                continue
+            if start == first and first > 1:
+                # The sandwich boat raced.
+                if c["flags"][day] == -1:
+                    report.add("Sandwich boats flagged as not racing", f"{label}, day {day + 1}: {c['name']}", fatal=True)
+                continue
+            if c["flags"][day] == 1 or (end is not None and end != start):
+                report.add("Crews racing on a day their division didn't",
+                           f"{label}, day {day + 1}: {c['name']} {c['positions']}", fatal=True)
+            c["flags"][day] = -1
+    for c in out:
+        if not any(c["flags"]):
+            del c["flags"]
+        elif year >= 1900:
+            for day, flag in enumerate(c["flags"]):
+                p = c["positions"]
+                if flag == -1 and None not in (p[day], p[day + 1]) and p[day] != p[day + 1]:
+                    report.add("Crews flagged as not racing on a day they moved",
+                               f"{label}, day {day + 1}: {c['name']} {p}")
+    return out
+
+
 def check_continuity(event, gender, entries, report):
     """Crews in two consecutive years with results usually keep their order
     from the end of one to the start of the next; rowing on, re-ordering
@@ -135,7 +185,8 @@ def build():
                 if year in noted:
                     report.add("Years in calendar.yml that have results", label, fatal=True)
                 r = results[year]
-                entries.append({"year": year, "days": r["days"], "divisions": r.get("divisions"), "crews": r["crews"]})
+                crews = not_raced(label, year, r, report)
+                entries.append({"year": year, "days": r["days"], "divisions": r.get("divisions"), "crews": crews})
             elif year in noted:
                 status, reason = noted[year]
                 entries.append({"year": year, status: reason})
