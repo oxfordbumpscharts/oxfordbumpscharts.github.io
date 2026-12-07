@@ -87,12 +87,14 @@ def check_year(label, entry, clubs, report):
 def not_raced(label, year, entry, report):
     """The crews, with their flags filled in for the days (or divisions) that
     didn't race, from the year's `not_raced` list: {day: N} (counting from
-    1) for a day nobody raced, or {day: N, from_division: D} for a day that
-    division and those below it didn't. The crew at the head of division D
+    1) for a day nobody raced, {day: N, from_division: D} for a day that
+    division and those below it didn't, or {day: N, from_position: P} for a
+    day the crews below position P didn't (when racing was in
+    half-divisions). The crew at the head of division D, or at position P,
     at the start of the day still raced, as the sandwich boat at the foot
     of the division above. A crew's own flags must agree.
 
-    Also reports crews flagged as not racing on a day they moved, from 1900
+    Also fails on crews flagged as not racing on a day they moved, from 1900
     (before then, a crew that dropped out went to the bottom)."""
     days, crews, divisions = entry["days"], entry["crews"], entry.get("divisions")
     rules = entry.get("not_raced") or []
@@ -103,6 +105,15 @@ def not_raced(label, year, entry, report):
             report.add("not_raced days outside the year", f"{label}: day {rule['day']}", fatal=True)
             continue
         first = 1
+        if "from_division" in rule and "from_position" in rule:
+            report.add("not_raced rules with both a division and a position", f"{label}: {rule}", fatal=True)
+            continue
+        if "from_position" in rule:
+            places = sum(divisions) if divisions else len(crews)
+            if not 2 <= rule["from_position"] <= places:
+                report.add("not_raced positions that don't exist", f"{label}: {rule}", fatal=True)
+                continue
+            first = rule["from_position"]
         if "from_division" in rule:
             if not divisions or not 2 <= rule["from_division"] <= len(divisions):
                 report.add("not_raced divisions that don't exist", f"{label}: {rule}", fatal=True)
@@ -129,7 +140,7 @@ def not_raced(label, year, entry, report):
                 p = c["positions"]
                 if flag == -1 and None not in (p[day], p[day + 1]) and p[day] != p[day + 1]:
                     report.add("Crews flagged as not racing on a day they moved",
-                               f"{label}, day {day + 1}: {c['name']} {p}")
+                               f"{label}, day {day + 1}: {c['name']} {p}", fatal=True)
     return out
 
 
