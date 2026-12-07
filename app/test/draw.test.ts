@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { backing, chains, dashParts, offset, pieces } from "../src/draw.ts";
+import { backing, chains, crossedGrey, dashParts, offset, pieces, subtract } from "../src/draw.ts";
 import type { Point } from "../src/layout.ts";
 import { render } from "../src/render.ts";
+import type { Spec } from "../src/spec.ts";
 import { ALL_FONTS, FONTS, clubs, decade, series } from "./fixtures.ts";
 
 describe("render", () => {
@@ -20,12 +21,97 @@ describe("render", () => {
     }
   });
 
-  it("draws day lines only when asked", () => {
+  it.each([
+    ["vertical gridlines", (s: Spec) => { s.page.verticalGridlines = true; }],
+    ["horizontal gridlines", (s: Spec) => { s.page.horizontalGridlines = true; }],
+    ["alternate places shaded", (s: Spec) => { s.page.placeShading = true; }],
+  ] as const)("draws %s only when asked", (_, turnOn) => {
     const spec = decade("eights", "men", 2000, []);
     const without = render(series("eights", "men"), clubs, spec, FONTS["noto-sans"], ALL_FONTS);
-    spec.page.dayLines = true;
+    turnOn(spec);
     const withLines = render(series("eights", "men"), clubs, spec, FONTS["noto-sans"], ALL_FONTS);
     expect(withLines.length).toBeGreaterThan(without.length);
+  });
+
+  it("draws years joined across gutters with no invalid coordinates", () => {
+    const spec = decade("torpids", "men", 2000, ["lina 1", "lady 1"]);
+    spec.page.yearLinks = true;
+    const svg = render(series("torpids", "men"), clubs, spec, FONTS["noto-sans"], ALL_FONTS);
+    expect(svg).not.toMatch(/NaN|Infinity|undefined/);
+  });
+});
+
+describe("crossedGrey", () => {
+  // One crew going up a place, one going down: they cross halfway.
+  const up = { points: [[0, 10], [10, 0]] as Point[], dotted: false };
+  const down = { points: [[0, 0], [10, 10]] as Point[], dotted: false };
+
+  it("leaves a gap in the line going under, not the one going up", () => {
+    for (const runs of [[up, down], [down, up]]) {
+      const { strokes: solid } = crossedGrey(runs, 10, 0.5, 0.5);
+      // The rising line whole, and the falling one in two pieces.
+      expect(solid).toHaveLength(3);
+      const pieces = solid.filter((p) => p[0][2] === 0);
+      expect(pieces).toHaveLength(1);
+      expect(pieces[0]).toHaveLength(2);
+    }
+  });
+
+  it("cuts the gap's ends parallel to the line going over, an even distance from it", () => {
+    // The line going down at 45 degrees under one going up, square to it.
+    const { fills } = crossedGrey([up, down], 10, 0.5, 0.5);
+    expect(fills).toHaveLength(2);
+    // No corner of the slivers is nearer the line going up than its half
+    // width and the clearance (0.75), and the slanted ends are exactly that.
+    const fromUp = ([, x, y]: (string | number)[]) => Math.abs((x as number) + (y as number) - 10) / Math.SQRT2;
+    const corners = fills.flatMap((p) => p.filter((step) => step[0] !== "Z"));
+    for (const c of corners) expect(fromUp(c)).toBeGreaterThanOrEqual(0.75 - 1e-9);
+    expect(corners.filter((c) => Math.abs(fromUp(c) - 0.75) < 1e-9)).toHaveLength(4);
+  });
+
+  it("cuts each of two crews that bump and bump back only where it goes under", () => {
+    // A goes up over B, then B goes up over A, on consecutive days (or at
+    // a steeper angle, as across a gutter).
+    for (const [x1, x2] of [[10, 20], [10, 12]]) {
+      const a = { points: [[0, 10], [x1, 0], [x2, 10]] as Point[], dotted: false };
+      const b = { points: [[0, 0], [x1, 10], [x2, 0]] as Point[], dotted: false };
+      for (const runs of [[a, b], [b, a]]) {
+        const { strokes } = crossedGrey(runs, 10, 0.5, 0.5);
+        // Each line in two pieces, either side of the one gap where it goes under.
+        expect(strokes).toHaveLength(4);
+        // A whole from its start round its peak, through the first
+        // crossing; B whole round its trough to its end, through the second.
+        expect(strokes.find((s) => s[0][1] === 0 && s[0][2] === 10)).toHaveLength(3);
+        expect(strokes.find((s) => s[s.length - 1][1] === x2 && s[s.length - 1][2] === 0)).toHaveLength(3);
+      }
+    }
+  });
+
+  it("leaves lines in a gutter whole, even beside a crossing just past it", () => {
+    // Across a gutter from x = 0 to 2, two crews close up four places
+    // (steeply, so close together); then, on the next day, one crosses the other.
+    const gutter: [number, number] = [0, 2];
+    const below = { points: [[-10, 25], [0, 25], [2, 5], [12, 5]] as Point[], dotted: false };
+    const crossing = { points: [[-10, 30], [0, 30], [2, 10], [12, 0]] as Point[], dotted: false };
+    const { strokes } = crossedGrey([below, crossing], 10, 0.5, 0.45, [gutter]);
+    const across = (from: Point, to: Point) =>
+      strokes.some((s) => s.some((p, i) => p[1] === from[0] && p[2] === from[1] && s[i + 1]?.[1] === to[0] && s[i + 1]?.[2] === to[1]));
+    expect(across([0, 25], [2, 5])).toBe(true);
+    expect(across([0, 30], [2, 10])).toBe(true);
+    // The crossing still cuts the line below, just past the gutter.
+    expect(strokes).toHaveLength(3);
+  });
+
+  it("leaves lines that don't cross whole", () => {
+    const level = { points: [[0, 20], [10, 20]] as Point[], dotted: false };
+    expect(crossedGrey([up, level], 10, 0.5, 0.5).strokes).toHaveLength(2);
+  });
+});
+
+describe("subtract", () => {
+  it("takes gaps out of the parts drawn", () => {
+    expect(subtract([[0, 0.5], [0.6, 1]], [[0.4, 0.7]])).toEqual([[0, 0.4], [0.7, 1]]);
+    expect(subtract([[0, 1]], [[-0.1, 0.2]])).toEqual([[0.2, 1]]);
   });
 });
 
@@ -73,10 +159,12 @@ describe("pieces", () => {
   const colours = { main: "#002147", accent: "#FEF200", accent2: "#FEF200" };
   const grid = [0, 10, 20, 30];
 
-  it("are ordered so a rising day is drawn above a falling one", () => {
-    // Down a place, level, then up a place.
-    const [chain] = chains([{ points: [[0, 5], [10, 10], [20, 10], [30, 5]], dotted: false }]);
-    expect(pieces(chain, colours, 3, 10, grid).map((p) => p.order)).toEqual([0, 1, 2]);
+  it("are ordered so a day climbing more steeply is drawn above one climbing less", () => {
+    // Down two places, down one, level, up one, then up two.
+    const [chain] = chains([{ points: [[0, 0], [10, 10], [20, 15], [30, 15], [40, 10], [50, 0]], dotted: false }]);
+    const rises = pieces(chain, colours, 3, 10, [...grid, 40, 50]).map((p) => p.rise);
+    for (let i = 1; i < rises.length; i++) expect(rises[i]).toBeGreaterThan(rises[i - 1]);
+    expect(rises[2]).toBe(0);
   });
 
   it("are backed by one shape per band for each unbroken stretch, so no seam shows between days", () => {
