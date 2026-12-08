@@ -15,7 +15,7 @@
 // the browser: nothing about the charts people make is sent anywhere.
 
 import { isPale } from "../colour.ts";
-import { type Clubs, type Event, type Gender, type RacedYear, type Series, places, raced } from "../data.ts";
+import { type Clubs, type Event, type Gender, type RacedYear, type Series, raced } from "../data.ts";
 import { toPdf } from "../pdf.ts";
 import { chart } from "../render.ts";
 import type { Scene } from "../scene.ts";
@@ -577,14 +577,9 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       stage.show(holder.firstElementChild as SVGSVGElement, made.width, made.height);
       drew = true;
       downloadPdf.disabled = downloadSvg.disabled = false;
-      const years = racedIn(series, shown.years);
-      const crews = new Set(years.flatMap((y) => y.crews.length ? [places(y)] : []));
-      stage.caption.textContent = `${chartName}: ${shown.paper} ${shown.orientation}, ${years.length} years with results` +
-        (crews.size ? `, up to ${Math.max(...crews)} crews.` : ".");
     } catch {
       stage.empty(`There are no results between ${shown.years[0]} and ${shown.years[1]}: choose other years.`);
       downloadPdf.disabled = downloadSvg.disabled = true;
-      stage.caption.textContent = "";
     }
     // Announce the result once the changes stop, not on every keystroke.
     clearTimeout(announce);

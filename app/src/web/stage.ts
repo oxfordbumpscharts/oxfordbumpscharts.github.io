@@ -38,8 +38,6 @@ export interface Stage {
   show(drawing: SVGSVGElement, width: number, height: number): void;
   /** Show a message instead of a chart. */
   empty(message: string): void;
-  /** The line under the chart. */
-  caption: HTMLElement;
 }
 
 export function makeStage(): Stage {
@@ -71,7 +69,6 @@ export function makeStage(): Stage {
     return b;
   };
 
-  const caption = h("p", { class: "obc-caption" });
   const element = h("section", { class: "obc-stage", "aria-label": "Chart" },
     canvas,
     h("div", { class: "obc-zoom-buttons" },
@@ -79,7 +76,6 @@ export function makeStage(): Stage {
       button("out", "Zoom out", () => zoomBy(1 / STEP)),
       button("fit", "Show the whole page", () => fit()),
     ),
-    caption,
   );
 
   // The drawing's size, in its own units; null until the first.
@@ -149,7 +145,6 @@ export function makeStage(): Stage {
 
   return {
     element,
-    caption,
     show(drawing, width, height) {
       message.hidden = true;
       view.style.display = "";

@@ -349,15 +349,39 @@ body:has(.obc-app) .md-top {
   --obc-rule: rgba(236, 240, 246, 0.16);
 }
 
+/* The site's footer bar (its links to the accessibility statement, privacy
+   policy and analytics), pinned under the workspace and made slimmer. */
+body:has(.obc-app) .md-footer {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+}
+
+body:has(.obc-app) .md-footer-meta__inner {
+  height: var(--obc-footer-height);
+  align-items: center;
+}
+
+body:has(.obc-app) .md-copyright {
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --obc-footer-height: 1.8rem;
+}
+
 .obc-workspace {
   position: fixed;
-  inset: 2.4rem 0 0;
+  inset: 2.4rem 0 var(--obc-footer-height);
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 23rem);
 }
 
-/* The chart: the canvas, its zoom buttons over its corner, and its status line. */
+/* The chart: the canvas, with its zoom buttons over its corner. */
 .obc-stage {
   position: relative;
   display: flex;
@@ -408,7 +432,7 @@ body:has(.obc-app) .md-top {
 
 .obc-zoom-buttons {
   position: absolute;
-  bottom: 2.4rem;
+  bottom: 0.8rem;
   left: 0.8rem;
   display: flex;
   flex-direction: column;
@@ -449,18 +473,6 @@ body:has(.obc-app) .md-top {
   width: 1.1rem;
   height: 1.1rem;
   fill: currentcolor;
-}
-
-.md-typeset .obc-caption {
-  margin: 0;
-  padding: 0.35rem 0.8rem;
-  overflow: hidden;
-  font-size: 0.7rem;
-  color: var(--md-default-fg-color--light);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  background: var(--obc-sidebar);
-  border-top: 0.05rem solid var(--obc-rule);
 }
 
 /* The settings: the sections scroll; the buttons stay at the foot. */
