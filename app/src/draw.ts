@@ -10,8 +10,8 @@ import { toSvg } from "./svg.ts";
 import { type FontPair, outline, sizeForCap } from "./text.ts";
 
 const KEYLINE = "#333333";
-// The finest things are drawn, in mm on A3, so they still print; on
-// smaller paper, multiplied by the geometry's `fine`, to stay as wide there.
+// The finest things are drawn, in mm on A3, so they still print there; on
+// other paper they scale with the rest of the chart.
 /** The finest rule or gridline. */
 const MIN_RULE = 0.1;
 /** The finest keyline along a highlighted line. */
@@ -72,11 +72,10 @@ function text(font: FontPair, l: Label): Layer {
  * on the left, the main colour in the middle and the second accent on the
  * right; and a dark keyline along any outer edge whose colour is pale (so a
  * white edge still shows on white paper), and between two pale stripes.
- * The keyline is at least MIN_KEYLINE times `fine` (see Geometry).
  */
-function bands(c: Colours, width: number, fine: number): [number, number, string][] {
+function bands(c: Colours, width: number): [number, number, string][] {
   const w = width / 3;
-  const k = Math.max(w * 0.18, MIN_KEYLINE * fine);
+  const k = Math.max(w * 0.18, MIN_KEYLINE);
   const accent = c.accent ?? c.main;
   const accent2 = c.accent2 ?? accent;
   const out: [number, number, string][] = [
@@ -193,9 +192,9 @@ function shape(chain: Chain, stepW: number, grid: number[]) {
  * between its two offset edges. Pieces meet along their mitres; see
  * backing() for what fills the seams between them.
  */
-export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[], fine = 1): Piece[] {
+export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Piece[] {
   const { points } = chain;
-  const bs = bands(c, width, fine);
+  const bs = bands(c, width);
   const { at, parts } = shape(chain, stepW, grid);
   return parts.map((ps, s) => {
     const layers: Layer[] = [];
@@ -215,7 +214,7 @@ export function pieces(chain: Chain, c: Colours, width: number, stepW: number, g
  * where one day's piece meets the next); this fills it with the band's own
  * colour, while the pieces on top keep a rising crew above where lines cross.
  */
-export function backing(chain: Chain, c: Colours, width: number, stepW: number, grid: number[], fine = 1): Layer[] {
+export function backing(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Layer[] {
   const { edge, at, parts } = shape(chain, stepW, grid);
   // Join parts that meet: within a segment, or across a corner.
   const stretches: [Part, Part][] = [];
@@ -232,7 +231,7 @@ export function backing(chain: Chain, c: Colours, width: number, stepW: number, 
     out.push(at(to.s, d, to.t1));
     return out;
   };
-  return bands(c, width, fine).map(([a, b, colour]) => ({
+  return bands(c, width).map(([a, b, colour]) => ({
     fill: colour,
     paths: stretches.map((st) => polygon([...side(a, st), ...side(b, st).reverse()])),
   }));
@@ -621,7 +620,7 @@ export function scene(g: Geometry, font: FontPair): Scene {
   // the faintest and finest of the greys, beneath the rules.
   layers.push({
     stroke: GRIDLINE,
-    width: Math.max(g.greyWidth * 0.3, MIN_RULE * g.fine),
+    width: Math.max(g.greyWidth * 0.3, MIN_RULE),
     paths: [
       ...g.verticalGridlines.map((x) => vertical(x, g.plotTop, g.plotBottom)),
       ...g.horizontalGridlines.map((r) => polyline([[r.x0, r.y], [r.x1, r.y]])),
@@ -631,7 +630,7 @@ export function scene(g: Geometry, font: FontPair): Scene {
   // Division boundaries, and the change of year: darker than crews' lines, but thinner.
   layers.push({
     stroke: RULE,
-    width: Math.max(g.greyWidth * 0.5, MIN_RULE * g.fine),
+    width: Math.max(g.greyWidth * 0.5, MIN_RULE),
     paths: [
       ...g.divisionLines.map((points) => polyline(points)),
       ...g.yearRules.map((x) => vertical(x, g.plotTop, g.plotBottom)),
@@ -658,8 +657,8 @@ export function scene(g: Geometry, font: FontPair): Scene {
   const all: Piece[] = [];
   for (const l of g.lines.filter((l) => l.colours)) {
     for (const chain of chains(l.runs)) {
-      layers.push(...backing(chain, l.colours!, g.lineWidth, stepW, g.grid, g.fine));
-      all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid, g.fine));
+      layers.push(...backing(chain, l.colours!, g.lineWidth, stepW, g.grid));
+      all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid));
     }
   }
   all.sort((a, b) => a.rise - b.rise);

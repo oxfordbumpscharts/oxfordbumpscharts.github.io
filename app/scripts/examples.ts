@@ -76,7 +76,7 @@ for (const textAndLines of ["smaller", "larger"] as const) {
     ]);
   }
 }
-// On A4, where the finest lines are kept as wide as on A3.
+// On A4: the A3 chart, scaled down.
 examples.push([
   "mockup-eights-men-2000-2009-divs-1-4-A4-sans",
   { ...examples[0][1], page: { ...examples[0][1].page, size: "A4" } },

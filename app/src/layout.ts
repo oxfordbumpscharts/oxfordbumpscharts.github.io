@@ -18,7 +18,7 @@
 
 import { type Clubs, type Colours, type RacedYear, type Series, type Year, places, raced } from "./data.ts";
 import { linkYears } from "./links.ts";
-import { type Spec, TEXT_AND_LINES, crewColours, defaultTitle, isHighlighted, layoutSize, pageSize, paperScale } from "./spec.ts";
+import { type Spec, TEXT_AND_LINES, crewColours, defaultTitle, isHighlighted, layoutSize, pageSize } from "./spec.ts";
 import { type FontPair, measure, sizeForCap } from "./text.ts";
 
 export type Point = [number, number];
@@ -64,12 +64,6 @@ export interface Geometry {
   height: number;
   /** The paper it prints on, in mm. */
   paper: [number, number];
-  /**
-   * What the finest sizes, in mm on the paper, are multiplied by, so that
-   * nothing prints finer than on A3: 1 on A3 and larger paper, where the
-   * chart is A3's scaled, and more on smaller paper.
-   */
-  fine: number;
   title: Label;
   years: Label[];
   /** Shaded: years without results, and days on which none of the crews shown raced. */
@@ -111,7 +105,7 @@ const LINE = 0.6; // * a highlighted line's width, of the row height
 const MAX_LINE = 3.6; // * mm
 const GREY_LINE = 0.12; // * an ordinary crew's line's width, of the row height
 const MAX_GREY_LINE = 0.6; // * mm
-const MIN_GREY_LINE = 0.15; // mm, so it still prints
+const MIN_GREY_LINE = 0.15; // mm, so it still prints on A3
 // However big the text and lines, so neighbours don't overlap: names'
 // capitals and highlighted lines at most this much of the row height.
 const MOST_LABEL_CAP = 0.6;
@@ -183,7 +177,6 @@ export function clipSegment(a: Point, b: Point, y0: number, y1: number): [Point,
 
 export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]): Geometry {
   const [W, H] = layoutSize(spec);
-  const fine = Math.max(1, 1 / paperScale(spec));
   const k = TEXT_AND_LINES[spec.page.textAndLines].factor;
   const [from, to] = spec.chart.years;
   const years: Year[] = series.years.filter((y) => y.year >= from && y.year <= to);
@@ -470,10 +463,10 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
     (highlighted.size ? ` Highlighted: ${[...highlighted].join(", ")}.` : "");
 
   return {
-    width: W, height: H, paper: pageSize(spec), fine, title, years: yearLabels, gaps, gutters, yearRules, grid, verticalGridlines, placeBands,
+    width: W, height: H, paper: pageSize(spec), title, years: yearLabels, gaps, gutters, yearRules, grid, verticalGridlines, placeBands,
     plotTop, plotBottom,
     horizontalGridlines, divisionLines, divisionLabels, crewLabels, lines, terminals,
-    greyWidth: Math.max(Math.min(GREY_LINE * k * rowH, MAX_GREY_LINE * k), MIN_GREY_LINE * fine),
+    greyWidth: Math.max(Math.min(GREY_LINE * k * rowH, MAX_GREY_LINE * k), MIN_GREY_LINE),
     lineWidth: Math.min(LINE * k * rowH, MAX_LINE * k, MOST_LINE * rowH), description,
   };
 }

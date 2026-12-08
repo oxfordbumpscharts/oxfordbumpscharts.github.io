@@ -1,6 +1,6 @@
 // The paper size only scales the chart: it is laid out on A3 and scaled to
-// the paper, except that on smaller paper nothing prints finer than on A3;
-// and the size of text and lines is a setting of its own.
+// the paper, so every size is the same drawing; and the size of text and
+// lines is a setting of its own.
 
 import { describe, expect, it } from "vitest";
 import { GREY, GRIDLINE, RULE, layout } from "../src/layout.ts";
@@ -13,7 +13,7 @@ import { ALL_FONTS, FONTS, clubs, decade, series } from "./fixtures.ts";
 const eightsWomen = series("eights", "women");
 const eightsMen = series("eights", "men");
 
-/** Divisions I and II of women's Eights, 2000 to 2009: rows tall enough that no floor applies, even on A4. */
+/** Divisions I and II of women's Eights, 2000 to 2009: rows tall enough that no floor applies. */
 function sparse(size: PaperSize, textAndLines: TextAndLines = "standard"): Spec {
   const s = decade("eights", "women", 2000, ["lady 1", "trin 1", "lina 1"]);
   return { ...s, chart: { ...s.chart, divisions: [1, 2] }, page: { ...s.page, size, textAndLines, yearLinks: true } };
@@ -63,7 +63,6 @@ describe("the paper size", () => {
   it("leaves A3 charts as they were: drawn at their own size", () => {
     expect(a3.paper).toEqual([a3.width, a3.height]);
     expect(placement(a3)).toEqual({ scale: 1, dx: 0, dy: 0 });
-    expect(layout(eightsWomen, clubs, sparse("A3"), ALL_FONTS).fine).toBe(1);
   });
 
   it("centres the drawing where the paper's sides aren't quite in A3's proportion", () => {
@@ -72,33 +71,22 @@ describe("the paper size", () => {
     expect(placement(a1)).toEqual({ scale: 2, dx: 0.5, dy: 0 });
   });
 
-  it("prints nothing on A4 finer than it would on A3", () => {
-    const scene = chart(eightsMen, clubs, crowded("A4"), FONTS["noto-sans"], ALL_FONTS);
-    const { scale } = placement(scene);
+  it("keeps the finest lines at their A3 sizes, which scale with the paper", () => {
+    const scene = chart(eightsMen, clubs, crowded("A3"), FONTS["noto-sans"], ALL_FONTS);
     const finest = (colour: string) => Math.min(...scene.layers.filter((l) => l.stroke === colour && l.paths.length).map((l) => l.width!));
     const keylines = scene.layers.filter((l) => l.fill === "#333333").flatMap((l) => l.paths).filter((p) => p.length === 5);
     expect(keylines.length).toBeGreaterThan(0);
-    const mm = {
-      grey: finest(GREY) * scale,
-      rule: finest(RULE) * scale,
-      gridline: finest(GRIDLINE) * scale,
-      keyline: Math.min(...keylines.map(thickness).filter((t) => Number.isFinite(t))) * scale,
-    };
-    expect(mm.grey).toBeGreaterThanOrEqual(0.15 - 1e-9);
-    expect(mm.rule).toBeGreaterThanOrEqual(0.1 - 1e-9);
-    expect(mm.gridline).toBeGreaterThanOrEqual(0.1 - 1e-9);
-    expect(mm.keyline).toBeGreaterThanOrEqual(0.08 - 1e-6);
-    // This chart is crowded enough that its gridlines and keylines are at the floor.
-    expect(mm.gridline).toBeCloseTo(0.1, 9);
-    expect(mm.keyline).toBeCloseTo(0.08, 6);
+    // This chart is crowded enough that its gridlines are at the floor.
+    expect(finest(GRIDLINE)).toBeCloseTo(0.1, 9);
+    expect(Math.min(...keylines.map(thickness).filter((t) => Number.isFinite(t)))).toBeGreaterThanOrEqual(0.08 - 1e-6);
+    expect(finest(RULE)).toBeGreaterThanOrEqual(0.1 - 1e-9);
+    expect(finest(GREY)).toBeGreaterThanOrEqual(0.15 - 1e-9);
   });
 
-  it("is the scaled A3 chart on A4 but for the floors", () => {
-    const a4 = layout(eightsMen, clubs, crowded("A4"), ALL_FONTS);
-    const a3 = layout(eightsMen, clubs, crowded("A3"), ALL_FONTS);
-    expect(a4.fine).toBeCloseTo(297 / 210, 3);
-    expect(a4.lines).toEqual(a3.lines);
-    expect(a4.crewLabels).toEqual(a3.crewLabels);
+  it.each(["A4", "A2", "A1", "A0"] as const)("only scales a crowded chart too, at the floors: %s is A3's drawing", (size) => {
+    const a3c = chart(eightsMen, clubs, crowded("A3"), FONTS["noto-sans"], ALL_FONTS);
+    const other = chart(eightsMen, clubs, crowded(size), FONTS["noto-sans"], ALL_FONTS);
+    expect(other.layers).toEqual(a3c.layers);
   });
 });
 

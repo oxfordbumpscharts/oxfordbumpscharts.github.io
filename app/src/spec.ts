@@ -94,17 +94,6 @@ export function layoutSize(spec: Spec): [number, number] {
   return oriented(LAYOUT_PAPER, spec);
 }
 
-/**
- * How much the drawing is enlarged to fill the paper. A sizes are rounded to
- * the mm, so their sides' ratios differ very slightly; the smaller is taken,
- * so the drawing fits, a fraction of a mm short of one pair of edges.
- */
-export function paperScale(spec: Spec): number {
-  const [w, h] = pageSize(spec);
-  const [lw, lh] = layoutSize(spec);
-  return Math.min(w / lw, h / lh);
-}
-
 /** The chart the app starts with: the last ten years of women's Eights, nothing highlighted. */
 export function defaultSpec(lastYear: number): Spec {
   return {
