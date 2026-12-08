@@ -61,22 +61,35 @@
      Oxford Blue  #002147  the official colour
      gold         #f2c14e  the highlighted crew's line
    The header is Oxford Blue in both schemes. In light mode the page is
-   white paper with ink-blue text and underlined Oxford Blue links. In dark
-   mode the page itself becomes Oxford Blue, with the header and footer a
-   deeper blue, off-white text and gold links: gold lettering on blue, as on
-   a boathouse board. Gold is never used for text on white, where it fails
-   contrast.
+   white paper with ink-blue text; in dark mode the page itself becomes
+   Oxford Blue, with the header and footer a deeper blue and off-white text.
 
-   --md-typeset-a-color (links, and the current item in the navigation and
-   table of contents) is set in each scheme, because Material otherwise
-   ties it to the header colour.
+   Each colour has one job, the same in both schemes, so dark mode reads as
+   light mode turned down rather than as another design:
+     - things to act on (links, controls, outlined buttons): one calm
+       colour, a brighter Oxford blue (#1f4e8c) in light mode and a pale
+       cool blue (#a8c0ea) in dark mode, with buttons' outlines and text
+       off-white there. (Cool and slightly violet: a greener pale blue
+       drifts towards Cambridge blue.)
+     - "this one": the main action, filled (Oxford Blue in light mode, gold
+       in dark); where you are in the navigation; keyboard focus (Oxford
+       Blue in light mode, gold on blue); the highlighted crew's line.
+   So gold is kept for what matters most, and is never everything at once.
+   Gold is never used for text on white, where it fails contrast.
+
+   --md-typeset-a-color (links, controls, and the current item in the
+   navigation and table of contents) is set in each scheme, because
+   Material otherwise ties it to the header colour.
 
    Contrast (WCAG), checked when these were chosen:
-     light: text on white 16.4:1, links 16.0:1, hovered links 6.8:1,
-       secondary text 6.5:1, code 14.6:1; white on the header 16.0:1
-     dark: text on Oxford Blue 12.5:1, links (gold) 9.6:1, hovered links
-       11.7:1, secondary text 7.8:1, code 10.7:1; white on the header
-       17.8:1; the gold focus ring on the header 10.6:1 */
+     light: text on white 16.4:1, links 8.3:1 (7.7:1 on the chart maker's
+       sidebar), hovered links 6.8:1, secondary text 6.5:1, code 14.6:1;
+       white on the header 16.0:1
+     dark: text on Oxford Blue 12.5:1, links 8.7:1, hovered links 11.6:1,
+       buttons' outlines 5.1:1, gold (and Oxford Blue on gold) 9.6:1,
+       secondary text 7.8:1, code 10.7:1; white on the header 17.8:1; the
+       gold focus ring on the header 10.6:1
+   Links are underlined, so they don't rely on colour to stand out from text. */
 :root {
   --obc-oxford-blue: #002147;
   --obc-deep-blue: #001833;
@@ -98,7 +111,7 @@
   --md-default-fg-color--lightest: rgba(22, 32, 46, 0.08);
   --md-default-bg-color: #ffffff;
 
-  --md-typeset-a-color: var(--obc-oxford-blue);
+  --md-typeset-a-color: #1f4e8c;
   --md-accent-fg-color: #2b5c99;
   --md-accent-fg-color--transparent: rgba(43, 92, 153, 0.1);
   --md-accent-bg-color: #ffffff;
@@ -134,9 +147,9 @@
   --md-default-bg-color--lighter: rgba(0, 33, 71, 0.26);
   --md-default-bg-color--lightest: rgba(0, 33, 71, 0.07);
 
-  --md-typeset-a-color: var(--obc-gold);
-  --md-accent-fg-color: #f8d98f;
-  --md-accent-fg-color--transparent: rgba(242, 193, 78, 0.12);
+  --md-typeset-a-color: #a8c0ea;
+  --md-accent-fg-color: #cddcf5;
+  --md-accent-fg-color--transparent: rgba(168, 192, 234, 0.12);
   --md-accent-bg-color: var(--obc-oxford-blue);
   --md-accent-bg-color--light: rgba(0, 33, 71, 0.7);
 
@@ -216,6 +229,44 @@
    the ink-blue text. */
 .md-nav__link--active {
   font-weight: 650;
+}
+
+/* Where you are, in dark mode: gold (in light mode, the links' blue). */
+[data-md-color-scheme="slate"] .md-nav__link--active {
+  color: var(--obc-gold);
+}
+
+/* Buttons (see the colour system above). Outlined, things to act on: in
+   light mode the links' blue (the theme would use the header's Oxford
+   Blue), filled on hover and focus as the theme does; in dark mode
+   off-white, lit on hover and focus (the theme would fill them pale blue,
+   and they'd be deep blue on Oxford Blue otherwise). Filled, the main
+   action: Oxford Blue in light mode (the theme's), gold in dark. */
+[data-md-color-scheme="default"] .md-typeset .md-button:not(.md-button--primary):not(:hover):not(:focus) {
+  color: var(--md-typeset-a-color);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  color: var(--md-default-fg-color);
+  border-color: rgba(236, 240, 246, 0.55);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):is(:hover, :focus) {
+  color: #ffffff;
+  background-color: rgba(236, 240, 246, 0.1);
+  border-color: #ecf0f6;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary {
+  color: var(--obc-oxford-blue);
+  background-color: var(--obc-gold);
+  border-color: var(--obc-gold);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary:is(:hover, :focus) {
+  color: var(--obc-oxford-blue);
+  background-color: #f6d27f;
+  border-color: #f6d27f;
 }
 
 /* The logo is a small bumps chart, so it needs more than Material's
@@ -841,17 +892,6 @@ body:has(.obc-app) .md-footer {
   overflow: visible;
 }
 
-/* In dark mode the theme's outlined buttons would be deep blue on Oxford
-   Blue: gold instead, like the links. */
-[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button {
-  color: var(--obc-gold);
-  border-color: var(--obc-gold);
-}
-
-[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:hover {
-  color: var(--obc-oxford-blue);
-  background-color: var(--obc-gold);
-}
 
 /* On the chart page, no permalink on the heading: a link to the top of the
    page is no use, and the page's address holds the chart's settings. */
