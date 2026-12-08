@@ -9,8 +9,9 @@
 // Most controls change the settings once, on `change`. The colour pickers,
 // the size sliders and the title also redraw the chart as they move (on
 // `input`) from a checked copy, without changing the settings; letting go
-// (`change`) makes it one change. Everything happens in the browser: nothing
-// about the charts people make is sent anywhere.
+// (`change`) makes it one change, written into the page's address as a link
+// after the "#", which browsers never send anywhere. Everything happens in
+// the browser: nothing about the charts people make is sent anywhere.
 
 import { isPale } from "../colour.ts";
 import { type Clubs, type Event, type Gender, type RacedYear, type Series, places, raced } from "../data.ts";
@@ -19,7 +20,7 @@ import { chart } from "../render.ts";
 import type { Scene } from "../scene.ts";
 import {
   type ChartEvent, EVENTS, FONT_NAMES, type FontName, ORIENTATIONS, PAPER_SIZES, type PaperSize, SCALE, type Spec, SpecError,
-  type SpecColours, clubColours, defaultTitle, fullColours, parseSpec, readSpec, sameColours, specFile,
+  type SpecColours, clubColours, defaultTitle, fullColours, parseSpec, readLink, readSpec, sameColours, specFile, specLink,
 } from "../spec.ts";
 import { toSvg } from "../svg.ts";
 import type { FontPair } from "../text.ts";
@@ -80,7 +81,14 @@ function clubsIn(series: Series, years: [number, number]): Map<string, number[]>
   return new Map([...out].map(([club, ns]) => [club, [...ns].sort((a, b) => a - b)]));
 }
 
-export function startApp(root: HTMLElement, res: Resources, initial: Spec, firstSeries: Series): void {
+export interface Start {
+  /** Whether the settings came from a link in the page's address (which is then rewritten in its one form). */
+  fromLink: boolean;
+  /** Why the link in the page's address can't be used, if it can't. */
+  linkError: string | null;
+}
+
+export function startApp(root: HTMLElement, res: Resources, initial: Spec, firstSeries: Series, start: Start): void {
   /** The settings: always checked. */
   let spec: Spec = readSpec(initial, res.clubs);
   /** What the chart shows: the settings, or a checked copy while a picker, slider or the title is moving. */
@@ -131,8 +139,45 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     }
     spec = live = next;
     update();
+    writeAddress();
     return true;
   }
+
+  // --- The page's address ------------------------------------------------
+  //
+  // After the "#": the settings, as a link, rewritten on every change (never
+  // on a change still being made), without adding to the browser's history,
+  // so Back leaves the page. A link pasted into the address bar of this page
+  // (or Back and Forward between such links) loads its settings.
+
+  /** The link last written, so the address is only written when it changes. */
+  let written = "";
+
+  function writeAddress() {
+    const link = specLink(spec);
+    linkBox.hidden = true;
+    if (link === written) return;
+    written = link;
+    history.replaceState(history.state, "", `#${link}`);
+  }
+
+  /** What to say when a link can't be used. */
+  const linkProblem = (reason: string) => `This link's settings can't be used: ${reason}. The chart is as it was.`;
+
+  window.addEventListener("hashchange", async () => {
+    let loaded: Spec | null;
+    try {
+      loaded = readLink(location.hash, res.clubs);
+    } catch (e) {
+      if (!(e instanceof SpecError)) throw e;
+      error.textContent = linkProblem(e.reason);
+      return;
+    }
+    // Not settings: an ordinary anchor, for the browser.
+    if (!loaded) return;
+    error.textContent = "";
+    if (await load(loaded)) status.textContent = "Settings loaded from the link.";
+  });
 
   /** Show a change while it's being made (a picker or slider moving, the title being typed), without keeping it. */
   function preview(edit: (s: Spec) => void, shownIn?: HTMLElement): void {
@@ -461,8 +506,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     try {
       const loaded = parseSpec(await file.text(), res.clubs);
       error.textContent = "";
-      await load(loaded);
-      status.textContent = `Settings loaded from ${file.name}.`;
+      if (await load(loaded)) status.textContent = `Settings loaded from ${file.name}.`;
     } catch (e) {
       error.textContent = e instanceof SpecError ? e.message : `${file.name} couldn't be read.`;
     }
@@ -494,15 +538,37 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     const made = drawn();
     if (made) download(`${name()}.svg`, "image/svg+xml", toSvg(made));
   } }, icon("image"), "Download the chart (SVG)");
+  // A link to the chart, made from the settings (not read from the address
+  // bar, so always right). Where the clipboard can't be written to, the link
+  // is shown, selected, to copy by hand.
+  const linkId = uid("link");
+  const linkField = h("input", { type: "text", id: linkId, readonly: true, class: "obc-link-field" });
+  const linkBox = h("div", { class: "obc-field obc-link", hidden: true }, h("label", { for: linkId }, "Link to this chart"), linkField);
+  const copyLink = h("button", { type: "button", class: "md-button", onclick: async () => {
+    const url = `${location.origin}${location.pathname}#${specLink(spec)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      linkBox.hidden = true;
+      status.textContent = "Link copied.";
+    } catch {
+      linkField.value = url;
+      linkBox.hidden = false;
+      linkField.focus();
+      linkField.select();
+      status.textContent = "The link couldn't be copied for you: it is selected, to copy.";
+    }
+  } }, icon("link"), "Copy link");
   // The chart on one line, its settings on the next.
   const actions = h("div", { class: "obc-actions" },
     h("div", { class: "obc-actions-row" }, downloadPdf, downloadSvg),
     h("div", { class: "obc-actions-row" },
+      copyLink,
       h("button", { type: "button", class: "md-button", onclick: () => {
         download(`${name()}.json`, "application/json", specFile(spec));
       } }, icon("download"), "Save the settings"),
       h("label", { for: fileId, class: "md-button obc-file-label" }, icon("upload"), "Load settings"), fileInput,
     ),
+    linkBox,
     error,
   );
 
@@ -566,14 +632,20 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     yearsControls();
   }
 
-  /** Settings from a file (checked already): their results, then everything shown afresh. */
-  async function load(loaded: Spec) {
+  /**
+   * Settings from a file or a link (checked already): their results, then
+   * everything shown afresh, and the address in its one form. Returns
+   * whether they were loaded (not overtaken by a later load).
+   */
+  async function load(loaded: Spec): Promise<boolean> {
     const next = await seriesFor(loaded.event);
-    if (!next) return;
+    if (!next) return false;
     series = next;
     spec = live = loaded;
     undo.clear();
     rebuild();
+    writeAddress();
+    return true;
   }
 
   function rangeChanged() {
@@ -600,4 +672,8 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     h("figure", { class: "obc-preview" }, paper, h("figcaption", {}, summary)),
   );
   rebuild();
+  // A link opened: the address in its one form. A broken one: why, over the
+  // starting chart, with the address left as it is so it can be put right.
+  if (start.fromLink) writeAddress();
+  if (start.linkError) error.textContent = `This link's settings can't be used: ${start.linkError}. This is the starting chart instead.`;
 }

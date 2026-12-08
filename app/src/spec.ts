@@ -1,5 +1,5 @@
 // What a chart shows and how it looks: the settings people choose, which
-// they can download and upload as a file, and (later) share as a link.
+// they can download and upload as a file, and share as a link.
 //
 // The settings are one flat object, the same in a file and a link. Every
 // highlighted club's colours are written in full, so a chart doesn't change
@@ -14,6 +14,7 @@
 // exactly one set of settings, and the app never holds settings it can't use.
 
 import type { Clubs, Colours, Event, Gender } from "./data.ts";
+import { type Value, decodeObject, encodeObject } from "./rison.ts";
 
 export type PaperSize = "A4" | "A3" | "A2" | "A1" | "A0";
 export type FontName = "noto-sans" | "noto-serif";
@@ -183,7 +184,15 @@ export function defaultTitle(spec: Spec): string {
 }
 
 /** Settings that can't be used, with a message saying why. */
-export class SpecError extends Error {}
+export class SpecError extends Error {
+  /** Why, on its own ("the font isn't noto-sans or noto-serif"), to say where the settings came from. */
+  readonly reason: string;
+
+  constructor(reason: string, message = `These settings can't be used: ${reason}.`) {
+    super(message);
+    this.reason = reason;
+  }
+}
 
 /** Steps that carry settings of one version to the next, by the version they start from. */
 export type Upgrades = Record<number, (settings: Record<string, unknown>) => Record<string, unknown>>;
@@ -201,7 +210,7 @@ const HEX = /^[0-9A-Fa-f]{6}$/;
  */
 export function readSpec(raw: unknown, clubs: Clubs, upgrades: Upgrades = UPGRADES): Spec {
   const fail = (what: string): never => {
-    throw new SpecError(`These settings can't be used: ${what}.`);
+    throw new SpecError(what);
   };
   const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
   const obj = (v: unknown, what: string) => (isObj(v) ? v : fail(what));
@@ -314,7 +323,7 @@ export function parseSpec(text: string, clubs: Clubs): Spec {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new SpecError("This file isn't a settings file: it isn't JSON.");
+    throw new SpecError("it isn't JSON", "This file isn't a settings file: it isn't JSON.");
   }
   return readSpec(raw, clubs);
 }
@@ -347,4 +356,57 @@ export function writeSpec(spec: Spec, form: "file" | "link"): Record<string, unk
 /** A settings file's text. */
 export function specFile(spec: Spec): string {
   return JSON.stringify(writeSpec(spec, "file"), null, 2) + "\n";
+}
+
+// --- Links ---------------------------------------------------------------
+//
+// A link is the settings in O-Rison after the "#" of the chart page's
+// address, which browsers never send anywhere. Only what an address can't
+// hold is percent-encoded (spaces, quotes and the like, and letters beyond
+// ASCII, all only possible in a title), so the rest stays readable. The
+// settings never contain "#" or "%", so a "%" in a link is always an escape,
+// and a link escaped again by another app still reads.
+
+/** Characters a fragment holds as they are (RFC 3986's pchar, "/" and "?"). */
+const IN_FRAGMENT = /^[A-Za-z0-9\-._~!$&'()*+,;=:@/?]$/;
+
+/** The settings as a link's fragment, without its "#". */
+export function specLink(spec: Spec): string {
+  const text = encodeObject(writeSpec(spec, "link") as { [key: string]: Value });
+  let out = "";
+  for (const ch of text) out += IN_FRAGMENT.test(ch) ? ch : encodeURIComponent(ch);
+  return out;
+}
+
+/** A link's settings, from text that looks like them, though they may not read. */
+const LOOKS_LIKE_SETTINGS = /(^|,)(event|version):/;
+
+/**
+ * The settings in an address's fragment ("#..." or without the "#"); or null
+ * if it isn't settings (it is empty, or an ordinary anchor such as
+ * "make-a-chart"). Throws SpecError if it is settings that can't be used,
+ * such as a link cut short, or one from a newer version of the site.
+ */
+export function readLink(fragment: string, clubs: Clubs): Spec | null {
+  let text = fragment.replace(/^#/, "");
+  // Undo escaping, however many times an app has done it.
+  while (/%[0-9A-Fa-f]{2}/.test(text)) {
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      break;
+    }
+  }
+  if (text === "") return null;
+  let raw: { [key: string]: Value };
+  try {
+    raw = decodeObject(text);
+  } catch (e) {
+    if (!LOOKS_LIKE_SETTINGS.test(text)) return null;
+    const why = e instanceof Error ? e.message : String(e);
+    // Quotes left off by hand say how to fix them; anything else is a link damaged on its way.
+    throw new SpecError(/needs quotes/.test(why) ? why : `it can't be read (${why}): it may have been cut short or changed`);
+  }
+  if (!("version" in raw)) return null;
+  return readSpec(raw, clubs);
 }

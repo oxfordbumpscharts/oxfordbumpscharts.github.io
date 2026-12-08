@@ -22,6 +22,12 @@ and a club's crews (focus must stay on each control as it's used), have a
 title with # refused, reset a club's colours to its current ones and undo
 that, download the chart (PDF and SVG) and the settings and check them, and
 load the settings back.
+Links: opening one loads its chart, fetching only its event's results; a
+change writes the address once, in place (a slider dragged, once on letting
+go); Copy link copies the address; a link pasted into the open page loads, and
+Back and Forward step between links; a broken link shows why, over the
+starting chart; a title with quotes, brackets and accents loads; and the skip
+link, search and the phone menu leave the address and history alone.
 Privacy: no cookies, nothing in browser storage but the light or dark mode,
 and no requests to sites other than this one and the Plausible server.
 
@@ -375,6 +381,145 @@ def check_chart_maker(browser, hosts):
     ctx.close()
 
 
+LINK_TORPIDS = "event:torpids-men,years:!(2010,2019),highlight:(lady:!(1)),colours:(lady:(middle:'002147',edge1:FEF200)),version:1"
+LINK_EIGHTS = "event:eights-men,years:!(2000,2009),version:1"
+SHOWN = """() => ({
+  event: document.querySelector('input[name=obc-event]:checked')?.value,
+  gender: document.querySelector('input[name=obc-gender]:checked')?.value,
+  title: document.querySelector('.obc-paper svg title')?.textContent ?? '',
+  error: document.querySelector('.obc-actions > .obc-error')?.textContent ?? '',
+})"""
+
+
+def showing(page, event, gender):
+    """Wait for the chart maker to show an event."""
+    page.wait_for_function(
+        """([e, g]) => document.querySelector('input[name=obc-event]:checked')?.value === e
+             && document.querySelector('input[name=obc-gender]:checked')?.value === g
+             && document.querySelector('.obc-paper svg')""",
+        arg=[event, gender],
+    )
+
+
+def check_links(browser, hosts):
+    """Settings in the page's address: opening a link, the address following
+    changes (once each, without adding to history), broken links, pasted
+    links, Back and Forward, Copy link, and the page's own anchors, search and
+    phone menu leaving the address alone."""
+    where = "/chart/ (links)"
+    ctx = context(browser, hosts, viewport={"width": 1400, "height": 900},
+                  permissions=["clipboard-read", "clipboard-write"])
+    # Count the app's writes to the address.
+    ctx.add_init_script("""(() => {
+      const replace = history.replaceState.bind(history);
+      window.__replaced = 0;
+      history.replaceState = (...args) => { window.__replaced++; return replace(...args); };
+    })()""")
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e).splitlines()[0]))
+    fetched = []
+    page.on("request", lambda r: fetched.append(urlparse(r.url).path) if "/data/" in r.url else None)
+    try:
+        # Opening a link loads its chart, fetching only that event's results.
+        page.goto(f"{ORIGIN}/chart/#{LINK_TORPIDS}", wait_until="networkidle")
+        showing(page, "torpids", "men")
+        results = sorted(p for p in fetched if not p.endswith("clubs.json"))
+        if results != ["/data/torpids-men.json"]:
+            fail(where, f"opening a link fetches {results}, not only its event's results")
+        if page.evaluate("location.hash") != f"#{LINK_TORPIDS}":
+            fail(where, f"opening a link leaves the address as {page.evaluate('location.hash')}")
+
+        # The skip link moves focus to the content, and leaves the address and history alone.
+        before = page.evaluate("[location.href, history.length]")
+        page.keyboard.press("Tab")
+        page.keyboard.press("Enter")
+        after = page.evaluate("[location.href, history.length, document.activeElement.id]")
+        if after[:2] != before or after[2] != "make-a-chart":
+            fail(where, f"the skip link: address and history {before} -> {after[:2]}, focus on '{after[2]}'")
+
+        # Search and the phone menu leave the address alone.
+        page.click(".md-search__input")
+        page.keyboard.type("data")
+        page.wait_for_timeout(600)
+        page.keyboard.press("Escape")
+        if page.evaluate("location.href") != before[0]:
+            fail(where, f"opening search changes the address to {page.evaluate('location.href')}")
+
+        # Changing a setting writes the address once, in place.
+        replaced = page.evaluate("window.__replaced")
+        tab_to(page, "Show vertical gridlines")
+        page.keyboard.press("Space")
+        page.wait_for_function("location.hash.includes('verticalGridlines:!t')")
+        if page.evaluate("window.__replaced") - replaced != 1 or page.evaluate("history.length") != before[1]:
+            fail(where, "changing a setting doesn't write the address exactly once, in place")
+
+        # A slider dragged redraws as it moves, but writes the address once, on letting go.
+        replaced = page.evaluate("window.__replaced")
+        page.evaluate("""() => {
+          const s = document.getElementById('obc-textScale');
+          for (const v of ['1.05', '1.1', '1.15', '1.2', '1.25']) { s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); }
+          s.dispatchEvent(new Event('change', { bubbles: true }));
+        }""")
+        page.wait_for_function("location.hash.includes('textScale:1.25')")
+        if page.evaluate("window.__replaced") - replaced != 1:
+            fail(where, f"dragging a slider writes the address {page.evaluate('window.__replaced') - replaced} times")
+
+        # Copy link, with the keyboard: the link to the chart as it is.
+        tab_to(page, "Copy link")
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.querySelector('.obc-status').textContent === 'Link copied.'")
+        copied = page.evaluate("navigator.clipboard.readText()")
+        if copied != page.evaluate("location.href"):
+            fail(where, f"Copy link copies {copied}, not the chart's address")
+
+        # A link pasted into the address bar of the open page loads it; Back and Forward step between them.
+        page.evaluate(f"location.hash = {json.dumps(LINK_EIGHTS)}")
+        showing(page, "eights", "men")
+        page.evaluate("history.back()")
+        showing(page, "torpids", "men")
+        page.evaluate("history.forward()")
+        showing(page, "eights", "men")
+        if page.evaluate("location.hash") != f"#{LINK_EIGHTS}":
+            fail(where, f"Back and Forward end at {page.evaluate('location.hash')}")
+        page.goto(ORIGIN + "/", wait_until="networkidle")
+
+        # A broken link: why, over the starting chart, with the address as it was typed.
+        broken = "event:eights-men,years:!(2000,2009),highlight:(lady:!(1"
+        page.goto(f"{ORIGIN}/chart/#{broken}", wait_until="networkidle")
+        showing(page, "eights", "women")
+        shown = page.evaluate(SHOWN)
+        if "can't be used" not in shown["error"] or page.evaluate("location.hash") != f"#{broken}":
+            fail(where, f"a broken link shows {shown}, address {page.evaluate('location.hash')}")
+
+        # A link with an awkward title (quotes, brackets, &, an apostrophe and accents) loads as it says.
+        awkward = "event:eights-women,years:!(2017,2026),title:'It!'s%20(ours):%201st%20&%202nd%20%22%C3%9Cn%C3%AF%22',version:1"
+        page.goto(f"{ORIGIN}/chart/#{awkward}", wait_until="networkidle")
+        showing(page, "eights", "women")
+        title = page.evaluate("document.querySelector('.obc-paper svg title').textContent")
+        if title != "It's (ours): 1st & 2nd \"Ünï\"":
+            fail(where, f"a link with an awkward title shows '{title}'")
+        axe(page, where)
+
+        # The phone menu leaves the address alone.
+        phone = context(browser, hosts, viewport={"width": 390, "height": 844})
+        small = phone.new_page()
+        small.goto(f"{ORIGIN}/chart/#{LINK_EIGHTS}", wait_until="networkidle")
+        showing(small, "eights", "men")
+        start = small.evaluate("location.href")
+        small.click("label.md-header__button[for='__drawer']")
+        small.wait_for_timeout(400)
+        if small.evaluate("location.href") != start:
+            fail(where, f"opening the phone menu changes the address to {small.evaluate('location.href')}")
+        phone.close()
+    except (Stuck, PlaywrightError) as e:
+        fail(where, str(e).splitlines()[0])
+    for e in errors:
+        fail(where, f"error in the page: {e}")
+    privacy(page, ctx, where)
+    ctx.close()
+
+
 paths = pages()
 print(f"Checking {len(paths)} pages: {', '.join(paths)}")
 with sync_playwright() as p:
@@ -382,6 +527,7 @@ with sync_playwright() as p:
     check_pages(browser, paths)
     hosts = set()
     check_chart_maker(browser, hosts)
+    check_links(browser, hosts)
     for host in sorted(hosts - ALLOWED_HOSTS):
         fail("/chart/ (keyboard)", f"loads from another site: {host}")
     browser.close()

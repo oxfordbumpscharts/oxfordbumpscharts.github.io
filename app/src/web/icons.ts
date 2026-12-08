@@ -3,7 +3,7 @@
 //   - the PDF and image files: Font Awesome Free 7.1.0 (regular), by
 //     Fonticons, Inc., https://fontawesome.com, CC BY 4.0
 //     (https://creativecommons.org/licenses/by/4.0/);
-//   - the download and upload trays: Material Design Icons,
+//   - the link, and the download and upload trays: Material Design Icons,
 //     https://pictogrammers.com/library/mdi/, Apache License 2.0.
 
 /** An icon's height, in em: the same as .obc-icon's in extra.css. */
@@ -24,6 +24,11 @@ export const ICONS = {
   image: {
     viewBox: "0 0 384 512",
     d: "M176 48H64c-8.8 0-16 7.2-16 16v384c0 8.8 7.2 16 16 16h256c8.8 0 16-7.2 16-16V208h-88c-39.8 0-72-32.2-72-72zm140.1 112L224 67.9V136c0 13.3 10.7 24 24 24zM0 64C0 28.7 28.7 0 64 0h133.5c17 0 33.3 6.7 45.3 18.7l122.5 122.6c12 12 18.7 28.3 18.7 45.3V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64zm259.4 368H124.6c-15.8 0-28.6-12.8-28.6-28.6 0-6.4 2.1-12.5 6-17.6l67.6-86.9C175 292 183.3 288 192 288s17 4 22.4 10.9l67.6 87c3.9 5 6 11.2 6 17.6 0 15.8-12.8 28.6-28.6 28.6zM112 224a32 32 0 1 1 0 64 32 32 0 1 1 0-64",
+  },
+  /** Material Design Icons link-variant */
+  link: {
+    viewBox: "0 0 24 24",
+    d: "M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24 2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24 2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24.973.973 0 0 1 0-1.42",
   },
   /** Material Design Icons tray-arrow-down */
   download: {
