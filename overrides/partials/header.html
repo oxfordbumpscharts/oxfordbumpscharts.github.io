@@ -1,7 +1,10 @@
 {#-
-  Overrides Material's built-in partials/header.html (9.8.2) only to replace
-  the repository widget, with its star and fork counts, by a plain GitHub
-  icon link. Everything else is identical to the theme's original template.
+  Overrides Material's built-in partials/header.html (9.8.2) to replace the
+  repository widget, with its star and fork counts, by a plain GitHub icon
+  link; and, on a page marked "workspace: true" (the chart maker), to put
+  the footer's links in the header, which extra.css makes a bar along the
+  foot of the window. Everything else is identical to the theme's original
+  template.
 -#}
 {% set class = "md-header" %}
 {% if "navigation.tabs.sticky" in features %}
@@ -36,6 +39,9 @@
         </div>
       </div>
     </div>
+    {% if page.meta and page.meta.workspace %}
+      {% include "partials/copyright.html" %}
+    {% endif %}
     {% if config.theme.palette %}
       {% if not config.theme.palette is mapping %}
         {% include "partials/palette.html" %}

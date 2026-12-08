@@ -1,4 +1,7 @@
 ---
+# The header becomes a bar along the foot, with the footer's links in it
+# (overrides/partials/header.html, extra.css).
+workspace: true
 hide:
   - navigation
   - toc

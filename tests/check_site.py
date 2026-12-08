@@ -438,14 +438,6 @@ def check_links(browser, hosts):
         if after[:2] != before or after[2] != "make-a-chart":
             fail(where, f"the skip link: address and history {before} -> {after[:2]}, focus on '{after[2]}'")
 
-        # Search and the phone menu leave the address alone.
-        page.click(".md-search__input")
-        page.keyboard.type("data")
-        page.wait_for_timeout(600)
-        page.keyboard.press("Escape")
-        if page.evaluate("location.href") != before[0]:
-            fail(where, f"opening search changes the address to {page.evaluate('location.href')}")
-
         # Changing a setting writes the address once, in place.
         replaced = page.evaluate("window.__replaced")
         tab_to(page, "Show vertical gridlines")

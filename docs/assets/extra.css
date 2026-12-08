@@ -349,33 +349,78 @@ body:has(.obc-app) .md-top {
   --obc-rule: rgba(236, 240, 246, 0.16);
 }
 
-/* The site's footer bar (its links to the accessibility statement, privacy
-   policy and analytics), pinned under the workspace and made slimmer. */
-body:has(.obc-app) .md-footer {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-}
-
-body:has(.obc-app) .md-footer-meta__inner {
-  height: var(--obc-footer-height);
-  align-items: center;
-}
-
-body:has(.obc-app) .md-copyright {
-  margin: 0;
-  padding: 0;
-}
-
+/* The site's header, as a slim bar along the foot of the window: the logo
+   and the site's name on the left; on the right the footer's links (put in
+   it by overrides/partials/header.html) and the light and dark switch.
+   Search and the GitHub link are left out, and the footer itself. The bar
+   runs the whole width, its contents from edge to edge, like the workspace. */
 :root {
-  --obc-footer-height: 1.8rem;
+  --obc-bar-height: 2rem;
+}
+
+body:has(.obc-app) .md-header {
+  position: fixed;
+  top: auto;
+  bottom: 0;
+  border-top: 0.05rem solid var(--obc-rule);
+  box-shadow: none;
+}
+
+body:has(.obc-app) .md-header__inner {
+  max-width: none;
+  height: var(--obc-bar-height);
+  padding: 0 0.4rem;
+}
+
+body:has(.obc-app) .md-header__button {
+  margin: 0.1rem;
+  padding: 0.2rem;
+}
+
+body:has(.obc-app) .md-header__button.md-logo img,
+body:has(.obc-app) .md-header__button.md-logo svg {
+  height: 1.2rem;
+}
+
+body:has(.obc-app) .md-header__title {
+  height: var(--obc-bar-height);
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  line-height: var(--obc-bar-height);
+}
+
+body:has(.obc-app) .md-header .md-copyright {
+  width: auto;
+  margin: 0 0.6rem 0 0;
+  padding: 0;
+  font-size: 0.6rem;
+  white-space: nowrap;
+  color: var(--md-primary-bg-color--light);
+}
+
+body:has(.obc-app) .md-header .md-copyright a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+body:has(.obc-app) .md-header .md-copyright a:hover {
+  color: var(--md-primary-bg-color);
+}
+
+body:has(.obc-app) .md-header__option .md-header__button {
+  margin: 0;
+}
+
+body:has(.obc-app) .md-header label[for="__search"],
+body:has(.obc-app) .md-header .md-search,
+body:has(.obc-app) .obc-header-github,
+body:has(.obc-app) .md-footer {
+  display: none;
 }
 
 .obc-workspace {
   position: fixed;
-  inset: 2.4rem 0 var(--obc-footer-height);
+  inset: 0 0 var(--obc-bar-height);
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 23rem);
