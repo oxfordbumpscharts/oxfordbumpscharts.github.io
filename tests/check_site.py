@@ -492,13 +492,19 @@ def check_links(browser, hosts):
         if "can't be used" not in shown["error"] or page.evaluate("location.hash") != f"#{broken}":
             fail(where, f"a broken link shows {shown}, address {page.evaluate('location.hash')}")
 
-        # A link with an awkward title (quotes, brackets, &, an apostrophe and accents) loads as it says.
+        # A link with an awkward title (quotes, brackets, &, an apostrophe and accents) loads as it says,
+        # opened in a fresh page: from another page, as going from one chart link to another only
+        # changes the part after the "#", so the page isn't loaded again. Wait for the title itself:
+        # the starting chart is women's Eights too.
         awkward = "event:eights-women,years:!(2017,2026),title:'It!'s%20(ours):%201st%20&%202nd%20%22%C3%9Cn%C3%AF%22',version:1"
+        expected = "It's (ours): 1st & 2nd \"Ünï\""
+        page.goto(ORIGIN + "/", wait_until="networkidle")
         page.goto(f"{ORIGIN}/chart/#{awkward}", wait_until="networkidle")
-        showing(page, "eights", "women")
-        title = page.evaluate("document.querySelector('.obc-paper svg title').textContent")
-        if title != "It's (ours): 1st & 2nd \"Ünï\"":
-            fail(where, f"a link with an awkward title shows '{title}'")
+        drawn = "document.querySelector('.obc-paper svg title')?.textContent"
+        try:
+            page.wait_for_function(f"t => {drawn} === t", arg=expected, timeout=10000)
+        except PlaywrightError:
+            fail(where, f"a link with an awkward title shows '{page.evaluate(drawn)}'")
         axe(page, where)
 
         # The phone menu leaves the address alone.
