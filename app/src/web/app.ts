@@ -346,10 +346,12 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     });
     slider.setAttribute("aria-valuetext", percent(spec[key]));
     shown.textContent = percent(spec[key]);
-    const reset = h("button", { type: "button", id: `${id}-normal`, class: "md-button obc-small-button", onclick: () => {
-      change((s) => { s[key] = 1; });
-      lookControls();
-    } }, `Normal ${label.toLowerCase()}`);
+    // "Reset" on screen, the same width for both, so the sliders line up.
+    const reset = h("button", { type: "button", id: `${id}-normal`, class: "md-button obc-small-button",
+      "aria-label": `Reset ${label.toLowerCase()}`, onclick: () => {
+        change((s) => { s[key] = 1; });
+        lookControls();
+      } }, "Reset");
     return h("div", { class: "obc-field" },
       h("label", { for: id }, label), h("p", { id: hintId, class: "obc-hint" }, hint),
       h("div", { class: "obc-scale" }, slider, shown, reset));
