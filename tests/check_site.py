@@ -331,7 +331,7 @@ def check_chart_maker(browser, hosts):
         page.evaluate("document.querySelector('.obc-status').textContent = ''")
         settled(page)
 
-        tab_to(page, "Download the chart (PDF)")
+        tab_to(page, "Download PDF")
         with page.expect_download() as d:
             page.keyboard.press("Enter")
         pdf = Path(d.value.path()).read_bytes()
@@ -339,14 +339,14 @@ def check_chart_maker(browser, hosts):
                 or d.value.suggested_filename != "torpids-men-2010-to-2019.pdf"):
             fail(where, f"the PDF download is not a whole PDF of the chart: {d.value.suggested_filename}")
 
-        tab_to(page, "Download the chart (SVG)")
+        tab_to(page, "Download SVG")
         with page.expect_download() as d:
             page.keyboard.press("Enter")
         chart = Path(d.value.path()).read_text()
         if not chart.lstrip().startswith("<svg") or d.value.suggested_filename != "torpids-men-2010-to-2019.svg":
             fail(where, f"the chart download is not a Torpids chart: {d.value.suggested_filename}")
 
-        tab_to(page, "Save the settings")
+        tab_to(page, "Save settings")
         with page.expect_download() as d:
             page.keyboard.press("Enter")
         saved = Path(d.value.path())

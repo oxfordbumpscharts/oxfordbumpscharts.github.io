@@ -26,6 +26,7 @@ import { toSvg } from "../svg.ts";
 import type { FontPair } from "../text.ts";
 import { h, keepingFocus, uid } from "./dom.ts";
 import { icon } from "./icons.ts";
+import { makeStage } from "./stage.ts";
 
 export interface Resources {
   clubs: Clubs;
@@ -99,13 +100,12 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   const clubName = (code: string) => res.clubs[code]?.name ?? code;
 
-  // The two groups of settings, the buttons, and the preview.
-  const what = h("fieldset", { class: "obc-group" }, h("legend", {}, "What to chart"));
-  const look = h("fieldset", { class: "obc-group" }, h("legend", {}, "How it looks"));
+  // The chart, and the sidebar's three sections of settings, its buttons and messages.
+  const stage = makeStage();
+  const what = h("div", { class: "obc-section-body" });
+  const look = h("div", { class: "obc-section-body" });
   const status = h("p", { class: "obc-status", role: "status" });
   const error = h("p", { class: "obc-error", role: "alert" });
-  const paper = h("div", { class: "obc-paper" });
-  const summary = h("p", { class: "obc-preview-note" });
 
   // --- Changing the settings ---------------------------------------------
 
@@ -219,12 +219,9 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const filterId = uid("filter");
   const filter = h("input", { type: "search", id: filterId, autocomplete: "off", oninput: () => applyFilter() });
   const clubList = h("ul", { class: "obc-clubs" });
-  const clubsGroup = h("fieldset", { class: "obc-group" },
-    h("legend", {}, "Clubs to highlight"),
-    h("div", { class: "obc-box" },
-      h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
-      clubList,
-    ),
+  const clubs = h("div", { class: "obc-section-body" },
+    h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
+    clubList,
   );
   what.append(eventChoice, genderChoice, yearsBox, divisionsBox);
 
@@ -289,7 +286,6 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         });
         undo.delete(code);
         clubsControls();
-        coloursControls();
       } });
       box.checked = chosen !== undefined;
       const item = h("li", { "data-name": clubName(code).toLowerCase() }, h("div", { class: "obc-option" }, box, h("label", { for: id }, clubName(code))));
@@ -308,14 +304,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
             if (!spec.highlight[code]) {
               undo.delete(code);
               clubsControls();
-              coloursControls();
               document.getElementById(id)?.focus();
             }
           } });
           c.checked = chosen.includes(n);
           crews.append(h("div", { class: "obc-option" }, c, h("label", { for: cid }, ordinal(n))));
         }
-        item.append(crews);
+        // A club highlighted: its crews, then its colours.
+        item.append(crews, coloursFor(code));
       }
       clubList.append(item);
     }
@@ -363,18 +359,13 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     option("horizontalGridlines", "Show horizontal gridlines"),
     option("shadePlaces", "Shade alternate places"),
   ];
-  const coloursBox = h("div", { class: "obc-box" });
-  const coloursGroup = h("fieldset", { class: "obc-group" }, h("legend", {}, "Colours"), coloursBox);
   look.append(
-    h("fieldset", { class: "obc-choice" },
-      h("legend", {}, "Page"),
-      paperBox,
-      sizesBox,
-      fontBox,
-      h("div", { class: "obc-field" }, h("label", { for: titleId }, "Title"),
-        h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown. It can't contain # or %."), title, titleError),
-      ...options.map((o) => o.field),
-    ),
+    paperBox,
+    sizesBox,
+    fontBox,
+    h("div", { class: "obc-field" }, h("label", { for: titleId }, "Title"),
+      h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown. It can't contain # or %."), title, titleError),
+    ...options.map((o) => o.field),
   );
 
   /** A slider for one of the two sizes, showing its value, with a button back to normal. */
@@ -430,20 +421,11 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     for (const o of options) o.box.checked = spec[o.key];
   }
 
-  function coloursControls() {
-    keepingFocus(buildColours);
-  }
-
-  function buildColours() {
-    const codes = Object.keys(spec.highlight).sort((a, b) => clubName(a).localeCompare(clubName(b)));
-    if (codes.length === 0) {
-      coloursBox.replaceChildren(h("p", { class: "obc-hint" }, "Choose clubs to highlight, and you can change their colours here."));
-      return;
-    }
-    const group = h("div");
-    for (const code of codes) {
+  /** A highlighted club's colours, under its crews in the list of clubs. */
+  function coloursFor(code: string): HTMLElement {
+    {
       const c = fullColours(spec.colours[code]);
-      const set = h("fieldset", { class: "obc-club-colours" }, h("legend", {}, clubName(code)));
+      const set = h("fieldset", { class: "obc-club-colours" }, h("legend", {}, `${clubName(code)}'s colours`));
       const row = h("div", { class: "obc-row" });
       const note = h("p", { class: "obc-hint" });
       const paleNote = () => {
@@ -460,7 +442,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
           onchange: () => {
             change(setPart);
             undo.delete(code);
-            coloursControls();
+            clubsControls();
           },
         });
         row.append(h("div", { class: "obc-colour" }, h("label", { for: id }, label), input));
@@ -477,7 +459,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         button(`obc-undo-${code}`, "Undo", `Undo resetting ${clubName(code)}'s colours`, () => {
           change((s) => { s.colours[code] = before; });
           undo.delete(code);
-          coloursControls();
+          clubsControls();
           document.getElementById(`obc-current-${code}`)?.focus();
           status.textContent = `${clubName(code)}'s colours are back as they were.`;
         });
@@ -486,14 +468,13 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
           const was = spec.colours[code];
           if (!change((s) => { s.colours[code] = current; })) return;
           undo.set(code, was);
-          coloursControls();
+          clubsControls();
           document.getElementById(`obc-undo-${code}`)?.focus();
           status.textContent = `${clubName(code)}'s colours reset to its current colours.`;
         });
       }
-      group.append(set);
+      return set;
     }
-    coloursBox.replaceChildren(group);
   }
 
   // --- Files -------------------------------------------------------------
@@ -533,11 +514,11 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     } catch (e) {
       error.textContent = `The PDF couldn't be made (${e instanceof Error ? e.message : e}). Please try again, or download the SVG.`;
     }
-  } }, icon("pdf"), "Download the chart (PDF)");
+  } }, icon("pdf"), "Download PDF");
   const downloadSvg = h("button", { type: "button", class: "md-button", onclick: () => {
     const made = drawn();
     if (made) download(`${name()}.svg`, "image/svg+xml", toSvg(made));
-  } }, icon("image"), "Download the chart (SVG)");
+  } }, icon("image"), "Download SVG");
   // A link to the chart, made from the settings (not read from the address
   // bar, so always right). Where the clipboard can't be written to, the link
   // is shown, selected, to copy by hand.
@@ -565,7 +546,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       copyLink,
       h("button", { type: "button", class: "md-button", onclick: () => {
         download(`${name()}.json`, "application/json", specFile(spec));
-      } }, icon("download"), "Save the settings"),
+      } }, icon("download"), "Save settings"),
       h("label", { for: fileId, class: "md-button obc-file-label" }, icon("upload"), "Load settings"), fileInput,
     ),
     linkBox,
@@ -587,17 +568,21 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     const chartName = shown.title ?? defaultTitle(shown);
     let drew = false;
     try {
-      paper.innerHTML = toSvg(chart(series, res.clubs, shown, res.fonts[shown.font], Object.values(res.fonts)));
+      const made = chart(series, res.clubs, shown, res.fonts[shown.font], Object.values(res.fonts));
+      const holder = document.createElement("div");
+      holder.innerHTML = toSvg(made);
+      // Shown in the units it was laid out in, whatever the paper: the stage scales it.
+      stage.show(holder.firstElementChild as SVGSVGElement, made.width, made.height);
       drew = true;
       downloadPdf.disabled = downloadSvg.disabled = false;
       const years = racedIn(series, shown.years);
       const crews = new Set(years.flatMap((y) => y.crews.length ? [places(y)] : []));
-      summary.textContent = `${chartName}: ${shown.paper} ${shown.orientation}, ${years.length} years with results` +
+      stage.caption.textContent = `${chartName}: ${shown.paper} ${shown.orientation}, ${years.length} years with results` +
         (crews.size ? `, up to ${Math.max(...crews)} crews.` : ".");
     } catch {
-      paper.replaceChildren(h("p", { class: "obc-empty" }, `There are no results between ${shown.years[0]} and ${shown.years[1]}: choose other years.`));
+      stage.empty(`There are no results between ${shown.years[0]} and ${shown.years[1]}: choose other years.`);
       downloadPdf.disabled = downloadSvg.disabled = true;
-      summary.textContent = "";
+      stage.caption.textContent = "";
     }
     // Announce the result once the changes stop, not on every keystroke.
     clearTimeout(announce);
@@ -651,7 +636,6 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   function rangeChanged() {
     divisionsControls();
     clubsControls();
-    coloursControls();
   }
 
   function rebuild() {
@@ -663,13 +647,22 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     update();
   }
 
+  // The workspace: the chart, and beside it the settings, in sections that
+  // open and close (only "What to chart" open to start), over the buttons.
+  const section = (heading: string, open: boolean, body: HTMLElement) =>
+    h("details", { class: "obc-section", open }, h("summary", {}, heading), body);
   root.replaceChildren(
-    // In this order: two rows of two side by side where there's room (so a
-    // club's colours sit beside the clubs), otherwise one after another.
-    h("div", { class: "obc-settings" }, what, look, clubsGroup, coloursGroup),
-    actions,
-    status,
-    h("figure", { class: "obc-preview" }, paper, h("figcaption", {}, summary)),
+    h("div", { class: "obc-workspace" },
+      stage.element,
+      h("aside", { class: "obc-sidebar", "aria-label": "Settings" },
+        h("div", { class: "obc-sections" },
+          section("What to chart", true, what),
+          section("How it looks", false, look),
+          section("Clubs to highlight", false, clubs),
+        ),
+        h("div", { class: "obc-sidebar-foot" }, actions, status),
+      ),
+    ),
   );
   rebuild();
   // A link opened: the address in its one form. A broken one: why, over the
