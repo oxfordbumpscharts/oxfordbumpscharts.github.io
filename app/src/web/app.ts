@@ -493,7 +493,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const downloadSvg = h("button", { type: "button", class: "md-button", onclick: () => {
     const made = drawn();
     if (made) download(`${name()}.svg`, "image/svg+xml", toSvg(made));
-  } }, icon("svg"), "Download the chart (SVG)");
+  } }, icon("image"), "Download the chart (SVG)");
   // The chart on one line, its settings on the next.
   const actions = h("div", { class: "obc-actions" },
     h("div", { class: "obc-actions-row" }, downloadPdf, downloadSvg),

@@ -528,10 +528,10 @@ iframe.obc-analytics.obc-focused {
   margin: 0;
 }
 
-/* An icon in a button: the size of its text, in its colour. */
+/* An icon in a button: a little taller than its text, in its colour (its
+   width, from its shape, is set by icons.ts, with the same height). */
 .obc-icon {
   flex: none;
-  width: 1.3em;
   height: 1.3em;
 }
 
