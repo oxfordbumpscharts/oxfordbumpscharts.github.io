@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULTS, EVENTS, FONT_NAMES, KEYS, ORIENTATIONS, PAPER_SIZES, SCALE, type Spec, SpecError, VERSION,
-  clubColours, defaultSpec, fullColours, parseSpec, readSpec, specFile, writeSpec,
+  clubColours, defaultSpec, fullColours, parseSpec, readLink, readSpec, specFile, specLink, writeSpec,
 } from "../src/spec.ts";
 import { fileName } from "../src/web/app.ts";
 import { clubs } from "./fixtures.ts";
@@ -86,6 +86,72 @@ describe("files and links", () => {
     expect(parseSpec(specFile(chosen), clubs)).toEqual(chosen);
     expect(readSpec(writeSpec(chosen, "link"), clubs)).toEqual(chosen);
     expect(writeSpec(parseSpec(specFile(chosen), clubs), "link")).toEqual(writeSpec(chosen, "link"));
+  });
+});
+
+describe("links", () => {
+  const typical = read({ divisions: [1, 4], highlight: { lady: [1], lina: [1], trin: [1] } });
+
+  it("read as the plan's example, and end with the version", () => {
+    expect(specLink(typical)).toBe(
+      "event:eights-women,years:!(2017,2026),divisions:!(1,4),highlight:(lady:!(1),lina:!(1),trin:!(1))," +
+      "colours:(lady:(middle:'002147',edge1:FEF200),lina:(middle:F2BF05,edge1:'000000'),trin:(middle:'002147',edge1:FFFFFF)),version:1");
+    expect(specLink(read())).toBe("event:eights-women,years:!(2017,2026),version:1");
+  });
+
+  it.each([
+    ["the starting chart", read()],
+    ["the typical chart", typical],
+    ["every setting changed", read({
+      event: "torpids-men", years: [1990, 1999], divisions: [2, 3], highlight: { "bras+chri": [1], lady: [1, 2] },
+      colours: { lady: { middle: "123456", edge1: "ABCDEF", edge2: "000000" }, lady2: { middle: "FFFFFF" } },
+      paper: "A0", orientation: "portrait", title: "Ours: 1st & 2nd (it's !great) - \"Ünïcödé\" <ok>", font: "noto-serif",
+      textScale: 0.5, lineScale: 2, verticalGridlines: true, horizontalGridlines: true, shadePlaces: true, yearGaps: false,
+    })],
+  ])("round-trip %s", (_, s) => {
+    const link = specLink(s);
+    expect(readLink(link, clubs)).toEqual(s);
+    expect(readLink(`#${link}`, clubs)).toEqual(s);
+    // Only what an address can't hold is escaped.
+    expect(link).toMatch(/^[A-Za-z0-9\-._~!$&'()*+,;=:@/?%]*$/);
+  });
+
+  it("read the same as a file for the same chart", () => {
+    expect(readLink(specLink(typical), clubs)).toEqual(parseSpec(specFile(typical), clubs));
+  });
+
+  it("read when an app has escaped them once or twice", () => {
+    const link = specLink(typical);
+    const once = link.replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/'/g, "%27");
+    const twice = once.replace(/%/g, "%25");
+    expect(readLink(once, clubs)).toEqual(typical);
+    expect(readLink(twice, clubs)).toEqual(typical);
+  });
+
+  it("come out in one form, whatever order and defaults they were written in", () => {
+    const messy = "version:1,highlight:(trin:!(1),lina:!(1),lady:!(1)),paper:A3,years:!(2017,2026),event:eights-women,divisions:!(1,4)";
+    expect(specLink(readLink(messy, clubs)!)).toBe(specLink(typical));
+  });
+
+  it("leave ordinary anchors alone", () => {
+    for (const anchor of ["", "#", "#make-a-chart", "make-a-chart", "#top", "#a:1", "#a:1,b:2"]) {
+      expect(readLink(anchor, clubs)).toBeNull();
+    }
+  });
+
+  it.each([
+    ["cut short", "event:eights-women,years:!(2017,2026),highlight:(lady:!(1", /cut short/],
+    ["a colour left unquoted", "event:eights-women,years:!(2017,2026),highlight:(lady:!(1)),colours:(lady:(middle:002147)),version:1", /needs quotes/],
+    ["a colour read as a number", "event:eights-women,years:!(2017,2026),highlight:(lady:!(1)),colours:(lady:(middle:123456)),version:1", /needs quotes in a link/],
+    ["a newer version", "event:eights-women,years:!(2017,2026),version:2", /newer version/],
+    ["an unknown setting", "event:eights-women,years:!(2017,2026),colour:red,version:1", /colour/],
+  ])("report a link %s as one that can't be used", (_, link, message) => {
+    expect(() => readLink(link, clubs)).toThrow(SpecError);
+    expect(() => readLink(link, clubs)).toThrow(message);
+  });
+
+  it("keep a + in a joined club's code (never read as a space)", () => {
+    expect(readLink("event:eights-men,years:!(1940,1946),highlight:(trin+ball:!(1)),version:1", clubs)!.highlight).toEqual({ "trin+ball": [1] });
   });
 });
 

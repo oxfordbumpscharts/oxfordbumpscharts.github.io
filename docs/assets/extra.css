@@ -547,6 +547,23 @@ iframe.obc-analytics.obc-focused {
   background-color: var(--obc-gold);
 }
 
+/* On the chart page, no permalink on the heading: a link to the top of the
+   page is no use, and the page's address holds the chart's settings. */
+.md-typeset:has(.obc-app) .headerlink {
+  display: none;
+}
+
+/* The link to the chart, shown to copy by hand where it can't be copied for you. */
+.obc-link[hidden] {
+  display: none;
+}
+
+.md-typeset .obc-link-field {
+  width: 100%;
+  font-family: var(--md-code-font-family);
+  font-size: 0.85em;
+}
+
 /* The settings file input, shown as a button by its label; still reachable
    by keyboard, with the label ringed when it has focus. */
 .obc-file {

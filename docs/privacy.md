@@ -28,6 +28,10 @@ The statistics are anonymous and only ever added up: no one is tracked, and no p
 Charts are made entirely in your browser.
 Your settings, the files you upload and the charts you make are never sent to us, to Plausible or to anyone else.
 
+The chart maker keeps your settings in the page's address, after the `#`, so you can share a chart by its link.
+Browsers never send that part of an address anywhere: not to us, and not to Plausible.
+A link holds your settings, and goes only where you send it.
+
 ### Seeing the statistics
 
 The statistics we see are public, on our [analytics page](analytics.md).
