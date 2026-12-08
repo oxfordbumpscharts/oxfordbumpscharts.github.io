@@ -732,13 +732,30 @@ body:has(.obc-app) .md-footer {
   opacity: 0.55;
 }
 
-.md-typeset .obc-crews {
-  margin: 0.2rem 0 0.5rem 1.6rem;
+/* A highlighted club's crews and colours, under it, joined to it by a line
+   down from its tick box (the box is 1.1rem wide: the line is under its
+   middle), so it's plain whose they are. */
+.obc-club-detail {
+  margin: 0.1rem 0 0.7rem 0.5rem;
+  padding: 0.1rem 0 0.1rem 1.05rem;
+  border-left: 0.1rem solid var(--md-default-fg-color--lighter);
+}
+
+.md-typeset .obc-crews,
+.md-typeset .obc-club-colours {
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
-.md-typeset .obc-crews > legend {
+.md-typeset .obc-crews {
+  margin-bottom: 0.4rem;
+}
+
+/* The crews' and colours' legends name the club for screen readers; on
+   screen the line shows it. */
+.md-typeset .obc-crews > legend,
+.md-typeset .obc-club-colours > legend {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -747,15 +764,8 @@ body:has(.obc-app) .md-footer {
   white-space: nowrap;
 }
 
-/* A club's colours, under its crews, lined up with them. */
-.md-typeset .obc-club-colours {
-  margin: 0 0 0.8rem 1.6rem;
-  padding: 0;
-  border: 0;
-}
-
-.md-typeset .obc-club-colours > legend {
-  font-weight: 700;
+.md-typeset .obc-club-colours .obc-hint:empty {
+  display: none;
 }
 
 .obc-colour {

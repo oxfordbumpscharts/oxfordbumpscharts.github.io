@@ -326,8 +326,8 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
           c.checked = chosen.includes(n);
           crews.append(h("div", { class: "obc-option" }, c, h("label", { for: cid }, ordinal(n))));
         }
-        // A club highlighted: its crews, then its colours.
-        item.append(crews, coloursFor(code));
+        // A club highlighted: its crews, then its colours, joined to it by a line.
+        item.append(h("div", { class: "obc-club-detail" }, crews, coloursFor(code)));
       }
       clubList.append(item);
     }
