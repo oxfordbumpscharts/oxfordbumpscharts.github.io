@@ -507,7 +507,14 @@ iframe.obc-analytics.obc-focused {
   font-size: 0.75rem;
 }
 
+/* The chart's downloads on one row, the settings' on the next. */
 .md-typeset .obc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.md-typeset .obc-actions-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
@@ -515,7 +522,17 @@ iframe.obc-analytics.obc-focused {
 }
 
 .md-typeset .obc-actions .md-button {
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: center;
   margin: 0;
+}
+
+/* An icon in a button: the size of its text, in its colour. */
+.obc-icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
 }
 
 /* In dark mode the theme's outlined buttons would be deep blue on Oxford

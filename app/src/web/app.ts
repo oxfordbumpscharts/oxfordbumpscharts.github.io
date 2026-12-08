@@ -24,6 +24,7 @@ import {
 import { toSvg } from "../svg.ts";
 import type { FontPair } from "../text.ts";
 import { h, keepingFocus, uid } from "./dom.ts";
+import { icon } from "./icons.ts";
 
 export interface Resources {
   clubs: Clubs;
@@ -488,18 +489,20 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     } catch (e) {
       error.textContent = `The PDF couldn't be made (${e instanceof Error ? e.message : e}). Please try again, or download the SVG.`;
     }
-  } }, "Download the chart (PDF)");
+  } }, icon("pdf"), "Download the chart (PDF)");
   const downloadSvg = h("button", { type: "button", class: "md-button", onclick: () => {
     const made = drawn();
     if (made) download(`${name()}.svg`, "image/svg+xml", toSvg(made));
-  } }, "Download the chart (SVG)");
+  } }, icon("svg"), "Download the chart (SVG)");
+  // The chart on one line, its settings on the next.
   const actions = h("div", { class: "obc-actions" },
-    downloadPdf,
-    downloadSvg,
-    h("button", { type: "button", class: "md-button", onclick: () => {
-      download(`${name()}.json`, "application/json", specFile(spec));
-    } }, "Save the settings"),
-    h("label", { for: fileId, class: "md-button obc-file-label" }, "Load settings"), fileInput,
+    h("div", { class: "obc-actions-row" }, downloadPdf, downloadSvg),
+    h("div", { class: "obc-actions-row" },
+      h("button", { type: "button", class: "md-button", onclick: () => {
+        download(`${name()}.json`, "application/json", specFile(spec));
+      } }, icon("download"), "Save the settings"),
+      h("label", { for: fileId, class: "md-button obc-file-label" }, icon("upload"), "Load settings"), fileInput,
+    ),
     error,
   );
 

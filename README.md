@@ -99,3 +99,4 @@ Third-party assets keep their own licences, beside them:
 | Noto Sans and Noto Sans Mono, from [Fontsource](https://fontsource.org/) 5.3.0 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL.txt`) |
 | Noto Sans and Noto Serif, regular and bold, from the [Noto project](https://github.com/notofonts), subset to Latin, for the charts | `docs/assets/chart-fonts/` | SIL Open Font License 1.1 (`OFL.txt`) |
 | The ICC's sRGB colour profile, `sRGB2014.icc`, from the [ICC](https://registry.color.org/rgb-registry/srgbprofiles), for the PDFs | `docs/assets/colour/` | The ICC's terms for its profiles (`LICENSE.txt`) |
+| Four [Material Design Icons](https://pictogrammers.com/library/mdi/) (`file-pdf-box`, `svg`, `tray-arrow-down`, `tray-arrow-up`), as Material for MkDocs ships them, for the chart maker's buttons | `app/src/web/icons.ts` | Apache License 2.0 |
