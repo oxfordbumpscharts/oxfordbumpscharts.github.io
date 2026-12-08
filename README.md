@@ -21,7 +21,12 @@ npm run build                                     # docs/assets/app.js (or: npm 
 
 The charts are drawn by a renderer in `app/src/`: `layout.ts` works out where everything goes, in mm on the page, and `draw.ts` turns that into shapes, with the text as outlines, using the fonts in `docs/assets/chart-fonts/`.
 `svg.ts` writes the shapes as SVG and `pdf.ts` as PDF, so the two files show the same drawing.
-Every chart is laid out on A3, in its orientation, and scaled to the paper, so a chart is the same on any paper, only bigger or smaller; a separate setting makes its text and lines bigger or smaller.It runs the same in Node and the browser.
+Every chart is laid out on A3, in its orientation, and scaled to the paper, so a chart is the same on any paper, only bigger or smaller; two settings of their own make its text bigger or smaller, and its lines wider or narrower.
+It runs the same in Node and the browser.
+
+A chart's settings are one flat object, defined in `app/src/spec.ts`, and `readSpec` is the only way in: settings from a file or from the chart maker's controls are checked and put in one form before they are drawn.
+Every highlighted club's colours are written in the settings in full, so a chart doesn't change when a club's colours change in `curated/clubs.yml`; the chart maker offers each club's current colours where they differ.
+The settings carry a version, and a setting left out means that version's default, so from launch any change to the keys, their values or their defaults needs a new version and an upgrade step; a test keeps a frozen copy of version 1 and fails if the format changes.
 
 The PDF is written by hand rather than with a library.
 It is a standard PDF made to the rules of PDF/X-4, the print industry's standard, except for X-4's embedded CMYK profile, which is left out to keep the files small.
@@ -94,3 +99,5 @@ Third-party assets keep their own licences, beside them:
 | Noto Sans and Noto Sans Mono, from [Fontsource](https://fontsource.org/) 5.3.0 | `docs/assets/fonts/` | SIL Open Font License 1.1 (`OFL.txt`) |
 | Noto Sans and Noto Serif, regular and bold, from the [Noto project](https://github.com/notofonts), subset to Latin, for the charts | `docs/assets/chart-fonts/` | SIL Open Font License 1.1 (`OFL.txt`) |
 | The ICC's sRGB colour profile, `sRGB2014.icc`, from the [ICC](https://registry.color.org/rgb-registry/srgbprofiles), for the PDFs | `docs/assets/colour/` | The ICC's terms for its profiles (`LICENSE.txt`) |
+| Two [Font Awesome Free](https://fontawesome.com) 7.1.0 icons by Fonticons, Inc. (`file-pdf` and `file-image`, regular), as Material for MkDocs ships them, for the chart maker's download buttons | `app/src/web/icons.ts` | CC BY 4.0 |
+| Two [Material Design Icons](https://pictogrammers.com/library/mdi/) (`tray-arrow-down`, `tray-arrow-up`), as Material for MkDocs ships them, for the chart maker's settings buttons | `app/src/web/icons.ts` | Apache License 2.0 |

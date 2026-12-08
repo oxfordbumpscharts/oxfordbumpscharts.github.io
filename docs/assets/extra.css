@@ -397,6 +397,11 @@ iframe.obc-analytics.obc-focused {
   color: var(--md-default-fg-color--light);
 }
 
+/* A checkbox's hint, lined up with its label (the box is 1.1rem, the gap 0.45rem). */
+.md-typeset .obc-option-hint {
+  margin: 0 0 0.3rem 1.55rem;
+}
+
 /* Form controls follow the scheme (native pickers and lists included). */
 .obc-app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
 .obc-app select {
@@ -477,7 +482,39 @@ iframe.obc-analytics.obc-focused {
   background: none;
 }
 
+/* A size slider, its value, and the button back to normal, in a row. */
+.obc-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+}
+
+.obc-scale input[type="range"] {
+  flex: 1 1 8rem;
+  min-width: 0;
+  accent-color: var(--md-typeset-a-color);
+}
+
+.obc-scale-value {
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .obc-app .obc-small-button {
+  margin: 0;
+  padding: 0.2em 0.8em;
+  font-size: 0.75rem;
+}
+
+/* The chart's downloads on one row, the settings' on the next. */
 .md-typeset .obc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.md-typeset .obc-actions-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
@@ -485,17 +522,27 @@ iframe.obc-analytics.obc-focused {
 }
 
 .md-typeset .obc-actions .md-button {
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: center;
   margin: 0;
+}
+
+/* An icon in a button: a little taller than its text, in its colour (its
+   width, from its shape, is set by icons.ts, with the same height). */
+.obc-icon {
+  flex: none;
+  height: 1.3em;
 }
 
 /* In dark mode the theme's outlined buttons would be deep blue on Oxford
    Blue: gold instead, like the links. */
-[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:not(.md-button--primary) {
+[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button {
   color: var(--obc-gold);
   border-color: var(--obc-gold);
 }
 
-[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:not(.md-button--primary):hover {
+[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:hover {
   color: var(--obc-oxford-blue);
   background-color: var(--obc-gold);
 }

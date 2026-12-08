@@ -4,11 +4,11 @@
 #
 # clubs: each club has
 #   name: its current (or last) name, as charts label it;
-#   colours: main and accent, and accent2 where a club needs a third colour,
-#     for highlighting its crews, from the Tamesis Regatta site's blade
-#     colours where it has them; null where not yet known. Where accent2 isn't
-#     given, the build sets it to accent. (Magdalen's blades have a fourth
-#     colour, green, which isn't used.)
+#   colours: the middle and edge 1 of a highlighted crew's line, and edge 2
+#     where a club needs a third colour, from the Tamesis Regatta site's
+#     blade colours where it has them; null where not yet known. Where edge2
+#     isn't given, the build sets it to edge1. (Magdalen's blades have a
+#     fourth colour, green, which isn't used.)
 # Crews combined from several clubs during the Second World War have codes
 # of their own, joining the clubs' codes with "+". The names each club's
 # crews have had, and when, are worked out from the results by the build.
@@ -17,68 +17,68 @@
 # (without a crew number), and its code. The import uses these to give crews
 # their codes.
 clubs:
-  ball: {name: Balliol, colours: {main: '#002147', accent: '#EB1C24'}}
-  bras: {name: Brasenose, colours: {main: '#000000', accent: null}}
+  ball: {name: Balliol, colours: {middle: '#002147', edge1: '#EB1C24'}}
+  bras: {name: Brasenose, colours: {middle: '#000000', edge1: null}}
   bras+chri: {name: BNC & Christ Church, colours: null}
-  chri: {name: Christ Church, colours: {main: '#002147', accent: null}}
+  chri: {name: Christ Church, colours: {middle: '#002147', edge1: null}}
   chri+bras: {name: Christ Ch. & BNC, colours: null}
   chri+bras+pemb: {name: "Ch.Ch., BNC & Pemb", colours: null}
-  corp: {name: Corpus Christi, colours: {main: '#002147', accent: '#CD173A'}}
+  corp: {name: Corpus Christi, colours: {middle: '#002147', edge1: '#CD173A'}}
   corp+pemb+spet: {name: "C.C.C., Pemb.& S.P.C.", colours: null}
-  exet: {name: Exeter, colours: {main: '#EB1C24', accent: null}}
+  exet: {name: Exeter, colours: {middle: '#EB1C24', edge1: null}}
   exet+linc: {name: Exeter & Lincoln, colours: null}
   exet+linc+corp+spet: {name: "Ex,Linc,CCC & SPC", colours: null}
   exet+linc+spet: {name: "Exeter, Linc & SPC", colours: null}
-  grte: {name: Green Templeton, colours: {main: '#36B95B', accent: '#002147', accent2: '#E6D43A'}}
-  hert: {name: Hertford, colours: {main: '#A7001A', accent: '#FFFFFF'}}
-  jesu: {name: Jesus, colours: {main: '#15983A', accent: null}}
+  grte: {name: Green Templeton, colours: {middle: '#36B95B', edge1: '#002147', edge2: '#E6D43A'}}
+  hert: {name: Hertford, colours: {middle: '#A7001A', edge1: '#FFFFFF'}}
+  jesu: {name: Jesus, colours: {middle: '#15983A', edge1: null}}
   jesu+scat: {name: Jesus & St Cath's, colours: null}
-  kebl: {name: Keble, colours: {main: '#FFFFFF', accent: '#EB1C24'}}
+  kebl: {name: Keble, colours: {middle: '#FFFFFF', edge1: '#EB1C24'}}
   kebl+wadh: {name: Keble & Wadham, colours: null}
-  lady: {name: L.M.H., colours: {main: '#002147', accent: '#FEF200'}}
-  lina: {name: Linacre, colours: {main: '#F2BF05', accent: '#000000'}}
-  linc: {name: Lincoln, colours: {main: '#002147', accent: '#03A7F1'}}
-  magd: {name: Magdalen, colours: {main: '#000000', accent: '#FFFFFF', accent2: '#F3EC26'}}
+  lady: {name: L.M.H., colours: {middle: '#002147', edge1: '#FEF200'}}
+  lina: {name: Linacre, colours: {middle: '#F2BF05', edge1: '#000000'}}
+  linc: {name: Lincoln, colours: {middle: '#002147', edge1: '#03A7F1'}}
+  magd: {name: Magdalen, colours: {middle: '#000000', edge1: '#FFFFFF', edge2: '#F3EC26'}}
   manc: {name: Manchester, colours: null}
-  mans: {name: Mansfield, colours: {main: '#EB1C24', accent: '#FEF200'}}
-  mert: {name: Merton, colours: {main: '#FFFFFF', accent: '#A0156E'}}
+  mans: {name: Mansfield, colours: {middle: '#EB1C24', edge1: '#FEF200'}}
+  mert: {name: Merton, colours: {middle: '#FFFFFF', edge1: '#A0156E'}}
   mhal: {name: Magdalen Hall, colours: null}
-  newc: {name: New College, colours: {main: '#6C056C', accent: '#EBCA1B'}}
+  newc: {name: New College, colours: {middle: '#6C056C', edge1: '#EBCA1B'}}
   newc+magd: {name: New & Magdalen, colours: null}
   nhal: {name: New Inn Hall, colours: null}
-  orie: {name: Oriel, colours: {main: '#002147', accent: '#FFFFFF'}}
+  orie: {name: Oriel, colours: {middle: '#002147', edge1: '#FFFFFF'}}
   orie+hert: {name: Oriel & Hertford, colours: null}
   osle: {name: Osler House, colours: null}
   ouwb: {name: O.U.W.B.C., colours: null}
-  pemb: {name: Pembroke, colours: {main: '#FFFFFF', accent: '#FBAEC7'}}
+  pemb: {name: Pembroke, colours: {middle: '#FFFFFF', edge1: '#FBAEC7'}}
   pemb+corp+spet: {name: "Pemb, C.C.C & S.P.C.", colours: null}
-  quee: {name: Queen's, colours: {main: '#002147', accent: '#FFFFFF'}}
-  rege: {name: Regent's Park, colours: {main: '#EB1C24', accent: '#FFFFFF'}}
-  reub: {name: Reuben, colours: {main: '#FFFFFF', accent: '#002147', accent2: '#06952E'}}
-  sann: {name: St Anne's, colours: {main: '#EB1C24', accent: '#C3C3C3'}}
-  sant: {name: St Antony's, colours: {main: '#FEF200', accent: '#000000', accent2: '#EB1C24'}}
+  quee: {name: Queen's, colours: {middle: '#002147', edge1: '#FFFFFF'}}
+  rege: {name: Regent's Park, colours: {middle: '#EB1C24', edge1: '#FFFFFF'}}
+  reub: {name: Reuben, colours: {middle: '#FFFFFF', edge1: '#002147', edge2: '#06952E'}}
+  sann: {name: St Anne's, colours: {middle: '#EB1C24', edge1: '#C3C3C3'}}
+  sant: {name: St Antony's, colours: {middle: '#FEF200', edge1: '#000000', edge2: '#EB1C24'}}
   sben: {name: St Benet's Hall, colours: null}
-  scat: {name: St Catherine's, colours: {main: '#5BC9FC', accent: '#9F041B'}}
-  sedm: {name: S.E.H., colours: {main: '#FEDC6E', accent: '#CB131C'}}
+  scat: {name: St Catherine's, colours: {middle: '#5BC9FC', edge1: '#9F041B'}}
+  sedm: {name: S.E.H., colours: {middle: '#FEDC6E', edge1: '#CB131C'}}
   sedm+quee: {name: S.E.H. & Queen's, colours: null}
-  shil: {name: St Hilda's, colours: {main: '#002147', accent: '#FFFFFF'}}
-  shug: {name: St Hugh's, colours: {main: '#002147', accent: '#FFFFFF', accent2: '#FECA1A'}}
-  sjoh: {name: St John's, colours: {main: '#002147', accent: '#FFFFFF'}}
+  shil: {name: St Hilda's, colours: {middle: '#002147', edge1: '#FFFFFF'}}
+  shug: {name: St Hugh's, colours: {middle: '#002147', edge1: '#FFFFFF', edge2: '#FECA1A'}}
+  sjoh: {name: St John's, colours: {middle: '#002147', edge1: '#FFFFFF'}}
   sjoh+worc: {name: St John's & Worc., colours: null}
   smar: {name: St Mary Hall, colours: null}
-  some: {name: Somerville, colours: {main: '#EB1C24', accent: '#000000'}}
-  spet: {name: St Peter's, colours: {main: '#FFFFFF', accent: '#0AA233', accent2: '#FCE804'}}
+  some: {name: Somerville, colours: {middle: '#EB1C24', edge1: '#000000'}}
+  spet: {name: St Peter's, colours: {middle: '#FFFFFF', edge1: '#0AA233', edge2: '#FCE804'}}
   temp: {name: Templeton, colours: null}
-  trin: {name: Trinity, colours: {main: '#002147', accent: '#FFFFFF'}}
+  trin: {name: Trinity, colours: {middle: '#002147', edge1: '#FFFFFF'}}
   trin+ball: {name: Trinity & Balliol, colours: null}
   trin+hert: {name: Trinity & Hertford, colours: null}
-  univ: {name: University, colours: {main: '#002147', accent: '#FBD854'}}
+  univ: {name: University, colours: {middle: '#002147', edge1: '#FBD854'}}
   univ+mert: {name: University & Merton, colours: null}
-  wadh: {name: Wadham, colours: {main: '#FFFFFF', accent: '#88DAFF'}}
+  wadh: {name: Wadham, colours: {middle: '#FFFFFF', edge1: '#88DAFF'}}
   wadh+kebl: {name: Wadham & Keble, colours: null}
   west: {name: Westminster, colours: null}
-  wolf: {name: Wolfson, colours: {main: '#FEE600', accent: '#EB1C24'}}
-  worc: {name: Worcester, colours: {main: '#000000', accent: '#FE7BA5'}}
+  wolf: {name: Wolfson, colours: {middle: '#FEE600', edge1: '#EB1C24'}}
+  worc: {name: Worcester, colours: {middle: '#000000', edge1: '#FE7BA5'}}
 aliases:
   BNC & Christ Church: bras+chri
   Balliol: ball

@@ -80,7 +80,7 @@ describe("toPdf", () => {
 
   it("sizes the page to the paper, and scales A3's drawing to it", async () => {
     const a3 = decade("eights", "men", 2000, ["lina 1"]);
-    const a1 = { ...a3, page: { ...a3.page, size: "A1" as const } };
+    const a1 = { ...a3, paper: "A1" as const };
     const pdf = async (s: typeof a3) => latin1(await toPdf(chart(series("eights", "men"), clubs, s, FONTS["noto-sans"], ALL_FONTS), { srgb }));
     const [small, big] = [await pdf(a3), await pdf(a1)];
     // A1 landscape, 841 by 594 mm.

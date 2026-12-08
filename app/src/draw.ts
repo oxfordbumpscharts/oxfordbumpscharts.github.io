@@ -68,25 +68,25 @@ function text(font: FontPair, l: Label): Layer {
 
 /**
  * A highlighted line's bands, as [from, to, colour], offsets from its centre
- * (negative: to the left of its direction): three equal stripes, the accent
- * on the left, the main colour in the middle and the second accent on the
- * right; and a dark keyline along any outer edge whose colour is pale (so a
- * white edge still shows on white paper), and between two pale stripes.
+ * (negative: to the left of its direction): three equal stripes, edge 1 on
+ * the left, the middle colour in the middle and edge 2 on the right; and a
+ * dark keyline along any outer edge whose colour is pale (so a white edge
+ * still shows on white paper), and between two pale stripes.
  */
 function bands(c: Colours, width: number): [number, number, string][] {
   const w = width / 3;
   const k = Math.max(w * 0.18, MIN_KEYLINE);
-  const accent = c.accent ?? c.main;
-  const accent2 = c.accent2 ?? accent;
+  const edge1 = c.edge1 ?? c.middle;
+  const edge2 = c.edge2 ?? edge1;
   const out: [number, number, string][] = [
-    [-1.5 * w, -0.5 * w, accent],
-    [-0.5 * w, 0.5 * w, c.main],
-    [0.5 * w, 1.5 * w, accent2],
+    [-1.5 * w, -0.5 * w, edge1],
+    [-0.5 * w, 0.5 * w, c.middle],
+    [0.5 * w, 1.5 * w, edge2],
   ];
-  if (isPale(accent)) out.push([-1.5 * w - k, -1.5 * w, KEYLINE]);
-  if (isPale(accent2)) out.push([1.5 * w, 1.5 * w + k, KEYLINE]);
-  if (isPale(accent) && isPale(c.main) && accent !== c.main) out.push([-0.5 * w - k / 2, -0.5 * w + k / 2, KEYLINE]);
-  if (isPale(accent2) && isPale(c.main) && accent2 !== c.main) out.push([0.5 * w - k / 2, 0.5 * w + k / 2, KEYLINE]);
+  if (isPale(edge1)) out.push([-1.5 * w - k, -1.5 * w, KEYLINE]);
+  if (isPale(edge2)) out.push([1.5 * w, 1.5 * w + k, KEYLINE]);
+  if (isPale(edge1) && isPale(c.middle) && edge1 !== c.middle) out.push([-0.5 * w - k / 2, -0.5 * w + k / 2, KEYLINE]);
+  if (isPale(edge2) && isPale(c.middle) && edge2 !== c.middle) out.push([0.5 * w - k / 2, 0.5 * w + k / 2, KEYLINE]);
   return out;
 }
 
@@ -609,14 +609,14 @@ export function scene(g: Geometry, font: FontPair): Scene {
   const layers: Layer[] = [];
   layers.push({ fill: "#FFFFFF", paths: [rect(0, 0, g.width, g.height)] });
 
-  // Optionally (spec.page.placeShading), alternate places shaded.
+  // Optionally (spec.shadePlaces), alternate places shaded.
   layers.push({ fill: BAND, paths: g.placeBands.map((r) => rect(r.x0, r.y0, r.x1, r.y1)) });
 
   // Years without results, days none of the crews shown raced, and the
   // gutters between years, shaded very slightly darker, over the places.
   layers.push({ fill: SHADE, paths: g.gaps.map((r) => rect(r.x0, r.y0, r.x1, r.y1)) });
 
-  // Optionally, gridlines (spec.page.verticalGridlines and horizontalGridlines):
+  // Optionally, gridlines (spec.verticalGridlines and horizontalGridlines):
   // the faintest and finest of the greys, beneath the rules.
   layers.push({
     stroke: GRIDLINE,
@@ -647,7 +647,7 @@ export function scene(g: Geometry, font: FontPair): Scene {
   // where a line crosses a gutter.
   layers.push({ stroke: GREY, width: g.greyWidth, join: "miter", cap: "butt", paths: grey.strokes });
   layers.push({ fill: GREY, paths: grey.fills });
-  // Optionally (spec.page.yearLinks), a dot where a crew's line begins or ends partway through the chart.
+  // Optionally (spec.yearGaps), a dot where a crew's line begins or ends partway through the chart.
   layers.push({ fill: GREY, paths: g.terminals.map(([x, y]) => circle(x, y, g.greyWidth * 1.3)) });
 
   // Highlighted crews, on top: each day's pieces in rising order (see

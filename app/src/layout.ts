@@ -1,13 +1,13 @@
 // layout(series, clubs, spec, font, allFonts): everything a chart draws, in
 // mm on the paper it is laid out on: always A3, in the spec's orientation,
 // scaled to the paper when it is written out (see scene.ts). So a chart is
-// the same on any paper, only bigger or smaller; spec.page.textAndLines
-// sets how big its text and lines are.
+// the same on any paper, only bigger or smaller; spec.textScale and
+// spec.lineScale set how big its text and lines are.
 //
 // Across the page, each x-position is a moment when the order is known: the
 // start of the first year, then after each day. One year's finish and the
 // next year's start share an x-position, so a crew whose place changed
-// between years shows a break there; or, with spec.page.yearLinks, they are
+// between years shows a break there; or, with spec.yearGaps, they are
 // a narrow shaded gutter apart, and every crew's line crosses it to its new
 // place, so a line only ends where its crew does, marked with a dot. A year
 // without results is as wide as a usual year, and crews hold their places across it, dotted, as on any day
@@ -18,7 +18,7 @@
 
 import { type Clubs, type Colours, type RacedYear, type Series, type Year, places, raced } from "./data.ts";
 import { linkYears } from "./links.ts";
-import { type Spec, TEXT_AND_LINES, crewColours, defaultTitle, isHighlighted, layoutSize, pageSize } from "./spec.ts";
+import { EVENTS, type Spec, crewColours, defaultTitle, isHighlighted, layoutSize, pageSize } from "./spec.ts";
 import { type FontPair, measure, sizeForCap } from "./text.ts";
 
 export type Point = [number, number];
@@ -68,7 +68,7 @@ export interface Geometry {
   years: Label[];
   /** Shaded: years without results, and days on which none of the crews shown raced. */
   gaps: Rect[];
-  /** The gutters between years, from left to right edge (with spec.page.yearLinks), where crews' lines move to their new places. */
+  /** The gutters between years, from left to right edge (with spec.yearGaps), where crews' lines move to their new places. */
   gutters: [number, number][];
   /** The change of year, at each shared x-position (none where years have a gutter between them). */
   yearRules: number[];
@@ -87,7 +87,7 @@ export interface Geometry {
   divisionLabels: Label[];
   crewLabels: Label[];
   lines: Line[];
-  /** Where an ordinary crew's line begins or ends partway through the chart (with spec.page.yearLinks). */
+  /** Where an ordinary crew's line begins or ends partway through the chart (with spec.yearGaps). */
   terminals: Point[];
   greyWidth: number;
   /** A highlighted line's total width; each colour takes a third. */
@@ -95,22 +95,23 @@ export interface Geometry {
   description: string;
 }
 
-// Sizes in mm are on A3, and scale with the paper. Those marked * are
-// multiplied by the size of text and lines (spec.page.textAndLines).
+// Sizes in mm are on A3, and scale with the paper. Those marked T are
+// multiplied by the size of text (spec.textScale), and those marked L by the
+// width of lines (spec.lineScale).
 const MARGIN = 0.04; // of the page's shorter side
-const TITLE_CAP = 0.016; // * of the page's shorter side
-const LABEL_CAP = 0.5; // * of the row height
-const MAX_LABEL_CAP = 3.2; // * mm
-const LINE = 0.6; // * a highlighted line's width, of the row height
-const MAX_LINE = 3.6; // * mm
-const GREY_LINE = 0.12; // * an ordinary crew's line's width, of the row height
-const MAX_GREY_LINE = 0.6; // * mm
+const TITLE_CAP = 0.016; // T of the page's shorter side
+const LABEL_CAP = 0.5; // T of the row height
+const MAX_LABEL_CAP = 3.2; // T mm
+const LINE = 0.6; // L a highlighted line's width, of the row height
+const MAX_LINE = 3.6; // L mm
+const GREY_LINE = 0.12; // L an ordinary crew's line's width, of the row height
+const MAX_GREY_LINE = 0.6; // L mm
 const MIN_GREY_LINE = 0.15; // mm, so it still prints on A3
 // However big the text and lines, so neighbours don't overlap: names'
 // capitals and highlighted lines at most this much of the row height.
 const MOST_LABEL_CAP = 0.6;
 const MOST_LINE = 0.8;
-const GUTTER = 0.25; // the gutter at each change of year (spec.page.yearLinks), of a day
+const GUTTER = 0.25; // the gutter at each change of year (spec.yearGaps), of a day
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 export const GREY = "#BDBDBD";
@@ -139,7 +140,7 @@ interface Shown {
   firstDivision: number;
 }
 
-function shown(y: RacedYear, divisions: Spec["chart"]["divisions"]): Shown {
+function shown(y: RacedYear, divisions: Spec["divisions"]): Shown {
   const sizes = y.divisions ?? [places(y)];
   if (divisions === "all" || !y.divisions) return { first: 1, last: places(y), sizes, firstDivision: 1 };
   const from = Math.max(1, divisions[0]);
@@ -177,18 +178,18 @@ export function clipSegment(a: Point, b: Point, y0: number, y1: number): [Point,
 
 export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]): Geometry {
   const [W, H] = layoutSize(spec);
-  const k = TEXT_AND_LINES[spec.page.textAndLines].factor;
-  const [from, to] = spec.chart.years;
+  const [t, l] = [spec.textScale, spec.lineScale];
+  const [from, to] = spec.years;
   const years: Year[] = series.years.filter((y) => y.year >= from && y.year <= to);
   const racedYears = years.filter(raced);
   if (racedYears.length === 0) throw new Error(`no results between ${from} and ${to}`);
-  const view = racedYears.map((y) => shown(y, spec.chart.divisions));
+  const view = racedYears.map((y) => shown(y, spec.divisions));
   const lastI = racedYears.length - 1;
 
   const m = MARGIN * Math.min(W, H);
-  const titleCap = TITLE_CAP * k * Math.min(W, H);
+  const titleCap = TITLE_CAP * t * Math.min(W, H);
   const title: Label = {
-    text: spec.page.title ?? defaultTitle(spec), x: W / 2, y: m + titleCap,
+    text: spec.title ?? defaultTitle(spec), x: W / 2, y: m + titleCap,
     cap: titleCap, bold: true, colour: INK, anchor: "middle",
   };
   const yearCap = titleCap * 0.55;
@@ -202,7 +203,7 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   const bottomOf = (i: number) => plotTop + (view[i].last - view[i].first + 1) * rowH;
 
   // Names, sized to the rows; their space is the widest in any font.
-  const labelCap = Math.min(LABEL_CAP * k * rowH, MAX_LABEL_CAP * k, MOST_LABEL_CAP * rowH);
+  const labelCap = Math.min(LABEL_CAP * t * rowH, MAX_LABEL_CAP * t, MOST_LABEL_CAP * rowH);
   const hi = (c: { club: string; number: number }) => isHighlighted(spec, c.club, c.number);
   const startCrews = racedYears[0].crews.filter((c) => inView(0, c.positions[0]));
   const endCrews = racedYears[lastI].crews.filter((c) => inView(lastI, c.positions[c.positions.length - 1]));
@@ -217,7 +218,7 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   // gutter between years, if they are joined across it.
   const usual = mode(racedYears.map((y) => y.days));
   const steps = years.reduce((s, y) => s + (raced(y) ? y.days : usual), 0);
-  const gutter = spec.page.yearLinks ? GUTTER : 0;
+  const gutter = spec.yearGaps ? GUTTER : 0;
   const stepW = (plotRight - plotLeft) / (steps + (years.length - 1) * gutter);
   const gutterW = gutter * stepW;
   /** Every x-position on the chart, including those inside years without results. */
@@ -253,7 +254,7 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
       // edges, where the shading already shows the change of year.
       const gutterEdge = gutterW > 0 && ((d === 0 && k > 0) || (d === n && k < years.length - 1));
       const last = verticalGridlines[verticalGridlines.length - 1];
-      if (spec.page.verticalGridlines && !gutterEdge && g !== last) verticalGridlines.push(g);
+      if (spec.verticalGridlines && !gutterEdge && g !== last) verticalGridlines.push(g);
     }
     if (raced(y)) {
       linkFrom[ri] = before;
@@ -323,9 +324,9 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   });
 
   // Optionally, in each year: a hairline between each pair of places, except
-  // where a division rule already is (spec.page.horizontalGridlines); and
+  // where a division rule already is (spec.horizontalGridlines); and
   // every other place shaded, counted from the head, so the shading lines
-  // up from year to year (spec.page.placeShading).
+  // up from year to year (spec.shadePlaces).
   const horizontalGridlines: Rule[] = [];
   const placeBands: Rect[] = [];
   racedYears.forEach((_, i) => {
@@ -335,10 +336,10 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
     const ruled = new Set(view[i].sizes.map((_, k) => view[i].sizes.slice(0, k + 1).reduce((s, n) => s + n, 0)));
     for (let p = view[i].first; p <= view[i].last; p++) {
       const top = plotTop + (p - view[i].first) * rowH;
-      if (spec.page.horizontalGridlines && p > view[i].first && !ruled.has(p - view[i].first)) {
+      if (spec.horizontalGridlines && p > view[i].first && !ruled.has(p - view[i].first)) {
         horizontalGridlines.push({ x0, x1, y: top });
       }
-      if (spec.page.placeShading && p % 2 === 0) placeBands.push({ x0, x1, y0: top, y1: top + rowH });
+      if (spec.shadePlaces && p % 2 === 0) placeBands.push({ x0, x1, y0: top, y1: top + rowH });
     }
   });
 
@@ -457,16 +458,16 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
 
   const highlighted = new Set<string>();
   for (const y of racedYears) for (const c of y.crews) if (hi(c)) highlighted.add(c.name);
-  const event = spec.chart.event === "eights" ? "Summer Eights" : "Torpids";
+  const { event, gender } = EVENTS[spec.event];
   const description =
-    `Bumps chart of ${event}, ${spec.chart.gender}, ${from} to ${to}: each crew's position after each day.` +
+    `Bumps chart of ${event === "eights" ? "Summer Eights" : "Torpids"}, ${gender}, ${from} to ${to}: each crew's position after each day.` +
     (highlighted.size ? ` Highlighted: ${[...highlighted].join(", ")}.` : "");
 
   return {
     width: W, height: H, paper: pageSize(spec), title, years: yearLabels, gaps, gutters, yearRules, grid, verticalGridlines, placeBands,
     plotTop, plotBottom,
     horizontalGridlines, divisionLines, divisionLabels, crewLabels, lines, terminals,
-    greyWidth: Math.max(Math.min(GREY_LINE * k * rowH, MAX_GREY_LINE * k), MIN_GREY_LINE),
-    lineWidth: Math.min(LINE * k * rowH, MAX_LINE * k, MOST_LINE * rowH), description,
+    greyWidth: Math.max(Math.min(GREY_LINE * l * rowH, MAX_GREY_LINE * l), MIN_GREY_LINE),
+    lineWidth: Math.min(LINE * l * rowH, MAX_LINE * l, MOST_LINE * rowH), description,
   };
 }

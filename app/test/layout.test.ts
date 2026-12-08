@@ -62,7 +62,7 @@ describe("lines", () => {
 
 describe("years joined across a gutter", () => {
   const spec = decade("eights", "men", 2000, ["lina 1"]);
-  spec.page.yearLinks = true;
+  spec.yearGaps = true;
   const g = layout(series("eights", "men"), clubs, spec, ALL_FONTS);
 
   it("puts a shaded gutter, not a rule, between each pair of years", () => {
@@ -88,7 +88,7 @@ describe("gridlines", () => {
   const s = series("eights", "men");
   const spec = decade("eights", "men", 2000, []);
   const none = layout(s, clubs, spec, ALL_FONTS);
-  const lines = layout(s, clubs, { ...spec, page: { ...spec.page, horizontalGridlines: true } }, ALL_FONTS);
+  const lines = layout(s, clubs, { ...spec, horizontalGridlines: true }, ALL_FONTS);
   // In the first year: the lines, and the row height (the closest any two are).
   const first = lines.horizontalGridlines.filter((r) => r.x0 === lines.grid[0]);
   const rowH = Math.min(...first.slice(1).map((r, k) => r.y - first[k].y));
@@ -112,7 +112,7 @@ describe("gridlines", () => {
   });
 
   it("shade every other place, counted from the head", () => {
-    const g = layout(s, clubs, { ...spec, page: { ...spec.page, placeShading: true } }, ALL_FONTS);
+    const g = layout(s, clubs, { ...spec, shadePlaces: true }, ALL_FONTS);
     const bands = g.placeBands.filter((r) => r.x0 === g.grid[0]);
     expect(bands.length).toBeGreaterThan(0);
     // Places 2, 4, 6, ...: the first band a row below the top, then every other row.
@@ -120,7 +120,7 @@ describe("gridlines", () => {
   });
 
   it("leave out a gutter's edges", () => {
-    const g = layout(s, clubs, { ...spec, page: { ...spec.page, verticalGridlines: true, yearLinks: true } }, ALL_FONTS);
+    const g = layout(s, clubs, { ...spec, verticalGridlines: true, yearGaps: true }, ALL_FONTS);
     expect(g.verticalGridlines).toHaveLength(1 + 10 * 4 - 9);
   });
 });
@@ -129,7 +129,7 @@ describe("division boundaries", () => {
   // Women's Eights 2010 to 2019, Divisions I to IV: divisions of 12 crews
   // until 2011, then of 13 from 2012.
   const spec = decade("eights", "women", 2010, []);
-  spec.page.yearLinks = true;
+  spec.yearGaps = true;
   const g = layout(series("eights", "women"), clubs, spec, ALL_FONTS);
   const rowH = (g.plotBottom - g.plotTop) / 52;
 
