@@ -830,10 +830,15 @@ body:has(.obc-app) .md-footer {
 }
 
 /* An icon in a button: a little taller than its text, in its colour (its
-   width, from its shape, is set by icons.ts, with the same height). */
-.obc-icon {
+   width, from its shape, is set by icons.ts, with the same height). Not cut
+   off at its box: Font Awesome's file-pdf draws its letters a little below
+   its viewBox (to 548 of 512), as Font Awesome's own styles allow, so its
+   page is the same size as file-image's. (.md-typeset to outrank the
+   theme's styles for svg.) */
+.md-typeset .obc-icon {
   flex: none;
   height: 1.3em;
+  overflow: visible;
 }
 
 /* In dark mode the theme's outlined buttons would be deep blue on Oxford
