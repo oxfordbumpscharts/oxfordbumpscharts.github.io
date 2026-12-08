@@ -19,7 +19,7 @@ Accessibility (WCAG 2.2 AA):
   - the keyboard: everything that takes focus can be seen, and shows it.
 The chart maker, with the keyboard alone: choose an event, years, divisions
 and a club's crews (focus must stay on each control as it's used), have a
-title with # refused, change a club's colours to its current ones and undo
+title with # refused, reset a club's colours to its current ones and undo
 that, download the chart (PDF and SVG) and the settings and check them, and
 load the settings back.
 Privacy: no cookies, nothing in browser storage but the light or dark mode,
@@ -214,7 +214,7 @@ def check_pages(browser, paths):
 NAME = """() => {
   const e = document.activeElement;
   if (!e || e === document.body) return '';
-  const label = e.labels && e.labels.length ? e.labels[0].innerText : e.innerText || e.getAttribute('aria-label') || '';
+  const label = e.labels && e.labels.length ? e.labels[0].innerText : e.getAttribute('aria-label') || e.innerText || '';
   return label.trim().replace(/\\s+/g, ' ');
 }"""
 
@@ -312,14 +312,14 @@ def check_chart_maker(browser, hosts):
           i.dispatchEvent(new Event('input', { bubbles: true }));
           i.dispatchEvent(new Event('change', { bubbles: true }));
         }""")
-        tab_to(page, "Change to L.M.H.'s current colours")
+        tab_to(page, "Reset L.M.H.'s colours")
         page.keyboard.press("Enter")
-        still_on(page, "Undo", "changing to the current colours")
+        still_on(page, "Undo resetting L.M.H.'s colours", "resetting the colours")
         middle = "document.getElementById('obc-colour-lady-middle').value"
         if page.evaluate(middle) != "#002147":
-            fail(where, f"changing to L.M.H.'s current colours gives {page.evaluate(middle)}")
+            fail(where, f"resetting L.M.H.'s colours gives {page.evaluate(middle)}")
         page.keyboard.press("Enter")
-        still_on(page, "Change to L.M.H.'s current colours", "undoing")
+        still_on(page, "Reset L.M.H.'s colours", "undoing")
         if page.evaluate(middle) != "#123456":
             fail(where, f"undoing gives {page.evaluate(middle)}")
         page.evaluate("document.querySelector('.obc-status').textContent = ''")

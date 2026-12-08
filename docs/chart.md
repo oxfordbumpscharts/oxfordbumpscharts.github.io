@@ -11,7 +11,7 @@ hide:
 
 Choose what to chart and how it looks, then download the chart as a PDF, ready to print, or as an SVG file to edit.
 Save the settings to make the same chart again later, or another decade in the same style.
-Saved settings keep the colours you chart clubs in, even if a club's colours here change later; you can change to a club's current colours in the Colours section.
+Saved settings keep the colours you chart clubs in, even if a club's colours here change later; Reset, beside a club's colours, changes them to its current ones.
 
 <div id="obc-app" class="obc-app">
   <p>The chart maker is loading. It needs JavaScript.</p>

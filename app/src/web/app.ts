@@ -85,7 +85,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   /** What the chart shows: the settings, or a checked copy while a picker, slider or the title is moving. */
   let live: Spec = spec;
   let series = firstSeries;
-  /** For each club whose colours were just changed to its current ones, its colours before: for Undo. */
+  /** For each club whose colours were just reset to its current ones, its colours before: for Undo. */
   const undo = new Map<string, SpecColours>();
 
   const clubName = (code: string) => res.clubs[code]?.name ?? code;
@@ -421,25 +421,29 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       }
       paleNote();
       set.append(row, note);
+      // Beside the pickers: "Reset" to the club's current colours where they
+      // differ, then "Undo" to take that back. Screen readers hear which club's.
       const current = clubColours(res.clubs, code);
       const before = undo.get(code);
+      const button = (id: string, text: string, label: string, onclick: () => void) =>
+        row.append(h("button", { type: "button", id, class: "md-button obc-small-button", "aria-label": label, onclick }, text));
       if (before) {
-        set.append(h("button", { type: "button", id: `obc-undo-${code}`, class: "md-button", onclick: () => {
+        button(`obc-undo-${code}`, "Undo", `Undo resetting ${clubName(code)}'s colours`, () => {
           change((s) => { s.colours[code] = before; });
           undo.delete(code);
           coloursControls();
           document.getElementById(`obc-current-${code}`)?.focus();
           status.textContent = `${clubName(code)}'s colours are back as they were.`;
-        } }, "Undo"));
+        });
       } else if (!sameColours(c, current)) {
-        set.append(h("button", { type: "button", id: `obc-current-${code}`, class: "md-button", onclick: () => {
+        button(`obc-current-${code}`, "Reset", `Reset ${clubName(code)}'s colours`, () => {
           const was = spec.colours[code];
           if (!change((s) => { s.colours[code] = current; })) return;
           undo.set(code, was);
           coloursControls();
           document.getElementById(`obc-undo-${code}`)?.focus();
-          status.textContent = `${clubName(code)}'s colours changed to its current colours.`;
-        } }, `Change to ${clubName(code)}'s current colours`));
+          status.textContent = `${clubName(code)}'s colours reset to its current colours.`;
+        });
       }
       group.append(set);
     }
