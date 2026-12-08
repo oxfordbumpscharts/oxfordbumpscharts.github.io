@@ -702,6 +702,21 @@ body:has(.obc-app) .md-footer {
   accent-color: var(--md-typeset-a-color);
 }
 
+/* Above the clubs: how many are highlighted, and Clear. */
+.obc-clubs-head {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+
+.md-typeset .obc-app .obc-small-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
 /* The clubs: the sidebar scrolls, so the list is as long as it needs to be. */
 .md-typeset .obc-clubs {
   margin: 0.5rem 0 0;

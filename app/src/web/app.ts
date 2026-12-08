@@ -221,8 +221,19 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const filterId = uid("filter");
   const filter = h("input", { type: "search", id: filterId, autocomplete: "off", oninput: () => applyFilter() });
   const clubList = h("ul", { class: "obc-clubs" });
+  // How many clubs are highlighted, and a button to highlight none.
+  const highlighted = h("p", { class: "obc-hint", role: "status" });
+  const clearClubs = h("button", { type: "button", id: "obc-clear-clubs", class: "md-button obc-small-button",
+    "aria-label": "Clear the highlighted clubs", onclick: () => {
+      if (!change((s) => { s.highlight = {}; s.colours = {}; })) return;
+      undo.clear();
+      clubsControls();
+      // The button is now disabled: carry on from the search.
+      filter.focus();
+    } }, "Clear");
   const clubs = h("div", { class: "obc-section-body" },
     h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
+    h("div", { class: "obc-clubs-head" }, highlighted, clearClubs),
     clubList,
   );
   what.append(eventChoice, genderChoice, yearsBox, divisionsBox);
@@ -275,6 +286,9 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   function buildClubs() {
     const available = clubsIn(series, spec.years);
     const codes = [...available.keys()].sort((a, b) => clubName(a).localeCompare(clubName(b)));
+    const count = Object.keys(spec.highlight).length;
+    highlighted.textContent = count === 0 ? "No clubs highlighted." : count === 1 ? "1 club highlighted." : `${count} clubs highlighted.`;
+    clearClubs.disabled = count === 0;
     clubList.replaceChildren();
     for (const code of codes) {
       const numbers = available.get(code)!;
