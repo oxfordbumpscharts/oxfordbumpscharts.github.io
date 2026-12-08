@@ -650,9 +650,11 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   // The workspace: the chart, and beside it the settings, in sections that
-  // open and close (only "What to chart" open to start), over the buttons.
+  // open and close, over the buttons. One section is open at a time
+  // (opening one closes the other: details elements sharing a name), and
+  // "What to chart" to start.
   const section = (heading: string, open: boolean, body: HTMLElement) =>
-    h("details", { class: "obc-section", open }, h("summary", {}, heading), body);
+    h("details", { class: "obc-section", name: "obc-section", open }, h("summary", {}, heading), body);
   root.replaceChildren(
     h("div", { class: "obc-workspace" },
       stage.element,
