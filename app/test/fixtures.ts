@@ -41,6 +41,6 @@ export function decade(event: Event, gender: Gender, from: number, crews: string
   // Without the gutters between years, so years meet at a shared x-position;
   // tests turn them on where they need them. Colours as clubs.json has them.
   return readSpec({
-    event: `${event}-${gender}`, years: [from, from + 9], divisions: [1, 4], highlight: crewsOf(crews), font, joinYears: false, version: 1,
+    event: `${event}-${gender}`, years: [from, from + 9], divisions: [1, 4], highlight: crewsOf(crews), font, yearGaps: false, version: 1,
   }, clubs);
 }

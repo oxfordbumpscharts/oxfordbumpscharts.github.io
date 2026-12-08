@@ -35,7 +35,7 @@ describe("render", () => {
 
   it("draws years joined across gutters with no invalid coordinates", () => {
     const spec = decade("torpids", "men", 2000, ["lina 1", "lady 1"]);
-    spec.joinYears = true;
+    spec.yearGaps = true;
     const svg = render(series("torpids", "men"), clubs, spec, FONTS["noto-sans"], ALL_FONTS);
     expect(svg).not.toMatch(/NaN|Infinity|undefined/);
   });

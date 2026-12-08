@@ -16,7 +16,7 @@ const eightsMen = series("eights", "men");
 /** Divisions I and II of women's Eights, 2000 to 2009: rows tall enough that no floor applies. */
 function sparse(paper: PaperSize, textScale = 1, lineScale = 1): Spec {
   const s = decade("eights", "women", 2000, ["lady 1", "trin 1", "lina 1"]);
-  return { ...s, divisions: [1, 2], paper, textScale, lineScale, joinYears: true };
+  return { ...s, divisions: [1, 2], paper, textScale, lineScale, yearGaps: true };
 }
 
 /** Every division of men's Eights, 2000 to 2009, with gridlines and a white highlighted crew (keylines all round). */
@@ -26,7 +26,7 @@ function crowded(paper: PaperSize, textScale = 1, lineScale = 1): Spec {
     ...s,
     divisions: "all",
     colours: { lina: { middle: "FFFFFF", edge1: "FFFFFF", edge2: "FFFFFF" } },
-    paper, textScale, lineScale, joinYears: true, verticalGridlines: true, horizontalGridlines: true,
+    paper, textScale, lineScale, yearGaps: true, verticalGridlines: true, horizontalGridlines: true,
   };
 }
 

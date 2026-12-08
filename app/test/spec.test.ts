@@ -18,11 +18,11 @@ describe("the settings format", () => {
   const V1 = {
     keys: [
       "event", "years", "divisions", "highlight", "colours", "paper", "orientation", "title", "font",
-      "textScale", "lineScale", "verticalGridlines", "horizontalGridlines", "shadePlaces", "joinYears", "version",
+      "textScale", "lineScale", "verticalGridlines", "horizontalGridlines", "shadePlaces", "yearGaps", "version",
     ],
     defaults: {
       divisions: "all", highlight: {}, colours: {}, paper: "A3", orientation: "landscape", title: null, font: "noto-sans",
-      textScale: 1, lineScale: 1, verticalGridlines: false, horizontalGridlines: false, shadePlaces: false, joinYears: true,
+      textScale: 1, lineScale: 1, verticalGridlines: false, horizontalGridlines: false, shadePlaces: false, yearGaps: true,
     },
     events: ["eights-women", "eights-men", "torpids-women", "torpids-men"],
     papers: ["A4", "A3", "A2", "A1", "A0"],
@@ -95,7 +95,7 @@ describe("one form for each chart", () => {
   it("whatever order, repeats, padding, case or arithmetic it was written with", () => {
     const messy = {
       version: 1, textScale: 1.1500000000000001, title: "  Our chart ", highlight: { trin: [1], lady: [3, 1, 3] },
-      years: [2017, 2026], event: "eights-women", paper: "A3", joinYears: true,
+      years: [2017, 2026], event: "eights-women", paper: "A3", yearGaps: true,
       colours: { trin: { middle: "002147", edge1: "ffffff" } },
     };
     expect(readSpec(messy, clubs)).toEqual(plain);
@@ -157,7 +157,7 @@ describe("readSpec refuses, saying why", () => {
     ["a scale off its steps", given({ textScale: 1.12 }), /size of text, 1.12, isn't a multiple of 0.05/],
     ["a scale too big", given({ lineScale: 2.5 }), /width of lines, 2.5, isn't between 0.5 and 2/],
     ["a scale that isn't a number", given({ lineScale: "1" }), /width of lines isn't a number/],
-    ["an option that isn't true or false", given({ joinYears: 1 }), /true or false/],
+    ["an option that isn't true or false", given({ yearGaps: 1 }), /true or false/],
   ])("%s", (_, raw, message) => {
     expect(() => readSpec(raw, clubs)).toThrow(SpecError);
     expect(() => readSpec(raw, clubs)).toThrow(message);

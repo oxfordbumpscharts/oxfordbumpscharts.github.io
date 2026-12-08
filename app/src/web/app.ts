@@ -301,18 +301,22 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       if (change(setTitle, titleError)) title.value = spec.title ?? "";
     },
   });
-  const option = (key: "joinYears" | "verticalGridlines" | "horizontalGridlines" | "shadePlaces", label: string) => {
+  const option = (key: "yearGaps" | "verticalGridlines" | "horizontalGridlines" | "shadePlaces", label: string, hint?: string) => {
     const id = uid(key);
-    const box = h("input", { type: "checkbox", id, onchange: () => change((s) => { s[key] = box.checked; }) });
-    return { box, field: h("div", { class: "obc-option" }, box, h("label", { for: id }, label)) };
+    const hintId = hint ? uid("hint") : null;
+    const box = h("input", { type: "checkbox", id, "aria-describedby": hintId, onchange: () => change((s) => { s[key] = box.checked; }) });
+    const field = h("div", {}, h("div", { class: "obc-option" }, box, h("label", { for: id }, label)),
+      hint ? h("p", { id: hintId!, class: "obc-hint obc-option-hint" }, hint) : null);
+    return { key, box, field };
   };
   const options = [
-    option("joinYears", "Join each crew across the change of year"),
+    option("yearGaps", "Gap between years",
+      "Each crew's line crosses the gap to its new place, so it doesn't break where its place changes between years, " +
+      "such as when a crew above it drops out, or a crew is put in above it."),
     option("verticalGridlines", "Show vertical gridlines"),
     option("horizontalGridlines", "Show horizontal gridlines"),
     option("shadePlaces", "Shade alternate places"),
-  ] as const;
-  const optionKeys = ["joinYears", "verticalGridlines", "horizontalGridlines", "shadePlaces"] as const;
+  ];
   const coloursBox = h("div", { class: "obc-box" });
   const coloursGroup = h("fieldset", { class: "obc-group" }, h("legend", {}, "Colours"), coloursBox);
   look.append(
@@ -377,7 +381,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     title.value = spec.title ?? "";
     title.placeholder = defaultTitle(spec);
     titleError.textContent = "";
-    options.forEach((o, i) => { o.box.checked = spec[optionKeys[i]]; });
+    for (const o of options) o.box.checked = spec[o.key];
   }
 
   function coloursControls() {

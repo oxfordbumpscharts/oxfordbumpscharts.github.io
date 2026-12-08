@@ -60,7 +60,7 @@ export interface Spec {
    * crosses to its new place, with a dot where a crew's line begins or ends
    * partway through the chart.
    */
-  joinYears: boolean;
+  yearGaps: boolean;
   version: 1;
 }
 
@@ -70,7 +70,7 @@ export const VERSION = 1;
 /** Every setting, in the order they are written. */
 export const KEYS = [
   "event", "years", "divisions", "highlight", "colours", "paper", "orientation", "title", "font",
-  "textScale", "lineScale", "verticalGridlines", "horizontalGridlines", "shadePlaces", "joinYears", "version",
+  "textScale", "lineScale", "verticalGridlines", "horizontalGridlines", "shadePlaces", "yearGaps", "version",
 ] as const satisfies readonly (keyof Spec)[];
 
 export const EVENTS: Record<ChartEvent, { event: Event; gender: Gender }> = {
@@ -99,7 +99,7 @@ export const DEFAULTS = {
   verticalGridlines: false,
   horizontalGridlines: false,
   shadePlaces: false,
-  joinYears: true,
+  yearGaps: true,
 } as const satisfies Partial<Spec>;
 
 /** Paper sizes in mm, portrait. */
@@ -230,7 +230,7 @@ export function readSpec(raw: unknown, clubs: Clubs, upgrades: Upgrades = UPGRAD
     Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= min) && v[0] <= v[1]
       ? [v[0], v[1]]
       : fail(what);
-  const bool = (k: "verticalGridlines" | "horizontalGridlines" | "shadePlaces" | "joinYears", what: string): boolean => {
+  const bool = (k: "verticalGridlines" | "horizontalGridlines" | "shadePlaces" | "yearGaps", what: string): boolean => {
     const v = given(k);
     return typeof v === "boolean" ? v : fail(`${what} isn't true or false`);
   };
@@ -299,7 +299,7 @@ export function readSpec(raw: unknown, clubs: Clubs, upgrades: Upgrades = UPGRAD
     verticalGridlines: bool("verticalGridlines", "vertical gridlines"),
     horizontalGridlines: bool("horizontalGridlines", "horizontal gridlines"),
     shadePlaces: bool("shadePlaces", "shading alternate places"),
-    joinYears: bool("joinYears", "joining crews across the change of year"),
+    yearGaps: bool("yearGaps", "gaps between years"),
     version: VERSION,
   };
 }

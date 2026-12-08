@@ -397,6 +397,11 @@ iframe.obc-analytics.obc-focused {
   color: var(--md-default-fg-color--light);
 }
 
+/* A checkbox's hint, lined up with its label (the box is 1.1rem, the gap 0.45rem). */
+.md-typeset .obc-option-hint {
+  margin: 0 0 0.3rem 1.55rem;
+}
+
 /* Form controls follow the scheme (native pickers and lists included). */
 .obc-app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
 .obc-app select {

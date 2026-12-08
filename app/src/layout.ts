@@ -7,7 +7,7 @@
 // Across the page, each x-position is a moment when the order is known: the
 // start of the first year, then after each day. One year's finish and the
 // next year's start share an x-position, so a crew whose place changed
-// between years shows a break there; or, with spec.joinYears, they are
+// between years shows a break there; or, with spec.yearGaps, they are
 // a narrow shaded gutter apart, and every crew's line crosses it to its new
 // place, so a line only ends where its crew does, marked with a dot. A year
 // without results is as wide as a usual year, and crews hold their places across it, dotted, as on any day
@@ -68,7 +68,7 @@ export interface Geometry {
   years: Label[];
   /** Shaded: years without results, and days on which none of the crews shown raced. */
   gaps: Rect[];
-  /** The gutters between years, from left to right edge (with spec.joinYears), where crews' lines move to their new places. */
+  /** The gutters between years, from left to right edge (with spec.yearGaps), where crews' lines move to their new places. */
   gutters: [number, number][];
   /** The change of year, at each shared x-position (none where years have a gutter between them). */
   yearRules: number[];
@@ -87,7 +87,7 @@ export interface Geometry {
   divisionLabels: Label[];
   crewLabels: Label[];
   lines: Line[];
-  /** Where an ordinary crew's line begins or ends partway through the chart (with spec.joinYears). */
+  /** Where an ordinary crew's line begins or ends partway through the chart (with spec.yearGaps). */
   terminals: Point[];
   greyWidth: number;
   /** A highlighted line's total width; each colour takes a third. */
@@ -111,7 +111,7 @@ const MIN_GREY_LINE = 0.15; // mm, so it still prints on A3
 // capitals and highlighted lines at most this much of the row height.
 const MOST_LABEL_CAP = 0.6;
 const MOST_LINE = 0.8;
-const GUTTER = 0.25; // the gutter at each change of year (spec.joinYears), of a day
+const GUTTER = 0.25; // the gutter at each change of year (spec.yearGaps), of a day
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 export const GREY = "#BDBDBD";
@@ -218,7 +218,7 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   // gutter between years, if they are joined across it.
   const usual = mode(racedYears.map((y) => y.days));
   const steps = years.reduce((s, y) => s + (raced(y) ? y.days : usual), 0);
-  const gutter = spec.joinYears ? GUTTER : 0;
+  const gutter = spec.yearGaps ? GUTTER : 0;
   const stepW = (plotRight - plotLeft) / (steps + (years.length - 1) * gutter);
   const gutterW = gutter * stepW;
   /** Every x-position on the chart, including those inside years without results. */

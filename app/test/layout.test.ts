@@ -62,7 +62,7 @@ describe("lines", () => {
 
 describe("years joined across a gutter", () => {
   const spec = decade("eights", "men", 2000, ["lina 1"]);
-  spec.joinYears = true;
+  spec.yearGaps = true;
   const g = layout(series("eights", "men"), clubs, spec, ALL_FONTS);
 
   it("puts a shaded gutter, not a rule, between each pair of years", () => {
@@ -120,7 +120,7 @@ describe("gridlines", () => {
   });
 
   it("leave out a gutter's edges", () => {
-    const g = layout(s, clubs, { ...spec, verticalGridlines: true, joinYears: true }, ALL_FONTS);
+    const g = layout(s, clubs, { ...spec, verticalGridlines: true, yearGaps: true }, ALL_FONTS);
     expect(g.verticalGridlines).toHaveLength(1 + 10 * 4 - 9);
   });
 });
@@ -129,7 +129,7 @@ describe("division boundaries", () => {
   // Women's Eights 2010 to 2019, Divisions I to IV: divisions of 12 crews
   // until 2011, then of 13 from 2012.
   const spec = decade("eights", "women", 2010, []);
-  spec.joinYears = true;
+  spec.yearGaps = true;
   const g = layout(series("eights", "women"), clubs, spec, ALL_FONTS);
   const rowH = (g.plotBottom - g.plotTop) / 52;
 

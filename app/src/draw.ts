@@ -647,7 +647,7 @@ export function scene(g: Geometry, font: FontPair): Scene {
   // where a line crosses a gutter.
   layers.push({ stroke: GREY, width: g.greyWidth, join: "miter", cap: "butt", paths: grey.strokes });
   layers.push({ fill: GREY, paths: grey.fills });
-  // Optionally (spec.joinYears), a dot where a crew's line begins or ends partway through the chart.
+  // Optionally (spec.yearGaps), a dot where a crew's line begins or ends partway through the chart.
   layers.push({ fill: GREY, paths: g.terminals.map(([x, y]) => circle(x, y, g.greyWidth * 1.3)) });
 
   // Highlighted crews, on top: each day's pieces in rising order (see
