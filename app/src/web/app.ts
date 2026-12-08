@@ -479,7 +479,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   };
   // The PDF is for printing (and what most people want); the SVG is the same
   // drawing, for editing or for the web.
-  const downloadPdf = h("button", { type: "button", class: "md-button md-button--primary", onclick: async () => {
+  const downloadPdf = h("button", { type: "button", class: "md-button", onclick: async () => {
     const [made, file] = [drawn(), name()];
     if (!made) return;
     try {

@@ -520,12 +520,12 @@ iframe.obc-analytics.obc-focused {
 
 /* In dark mode the theme's outlined buttons would be deep blue on Oxford
    Blue: gold instead, like the links. */
-[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:not(.md-button--primary) {
+[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button {
   color: var(--obc-gold);
   border-color: var(--obc-gold);
 }
 
-[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:not(.md-button--primary):hover {
+[data-md-color-scheme="slate"] .md-typeset .obc-app .md-button:hover {
   color: var(--obc-oxford-blue);
   background-color: var(--obc-gold);
 }
