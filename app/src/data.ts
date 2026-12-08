@@ -36,10 +36,15 @@ export interface Series {
   years: Year[];
 }
 
+/**
+ * A club's colours, "#RRGGBB", as a highlighted line shows them: edge 1, the
+ * middle and edge 2, side by side. In clubs.json an edge can be null (the
+ * same as the middle, or for edge 2, as edge 1).
+ */
 export interface Colours {
-  main: string;
-  accent: string | null;
-  accent2: string | null;
+  middle: string;
+  edge1: string | null;
+  edge2: string | null;
 }
 
 export interface Club {

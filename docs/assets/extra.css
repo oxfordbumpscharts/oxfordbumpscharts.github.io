@@ -477,6 +477,31 @@ iframe.obc-analytics.obc-focused {
   background: none;
 }
 
+/* A size slider, its value, and the button back to normal, in a row. */
+.obc-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+}
+
+.obc-scale input[type="range"] {
+  flex: 1 1 8rem;
+  min-width: 0;
+  accent-color: var(--md-typeset-a-color);
+}
+
+.obc-scale-value {
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .obc-app .obc-small-button {
+  margin: 0;
+  padding: 0.2em 0.8em;
+  font-size: 0.75rem;
+}
+
 .md-typeset .obc-actions {
   display: flex;
   flex-wrap: wrap;

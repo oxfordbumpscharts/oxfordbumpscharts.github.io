@@ -22,9 +22,9 @@ describe("render", () => {
   });
 
   it.each([
-    ["vertical gridlines", (s: Spec) => { s.page.verticalGridlines = true; }],
-    ["horizontal gridlines", (s: Spec) => { s.page.horizontalGridlines = true; }],
-    ["alternate places shaded", (s: Spec) => { s.page.placeShading = true; }],
+    ["vertical gridlines", (s: Spec) => { s.verticalGridlines = true; }],
+    ["horizontal gridlines", (s: Spec) => { s.horizontalGridlines = true; }],
+    ["alternate places shaded", (s: Spec) => { s.shadePlaces = true; }],
   ] as const)("draws %s only when asked", (_, turnOn) => {
     const spec = decade("eights", "men", 2000, []);
     const without = render(series("eights", "men"), clubs, spec, FONTS["noto-sans"], ALL_FONTS);
@@ -35,7 +35,7 @@ describe("render", () => {
 
   it("draws years joined across gutters with no invalid coordinates", () => {
     const spec = decade("torpids", "men", 2000, ["lina 1", "lady 1"]);
-    spec.page.yearLinks = true;
+    spec.joinYears = true;
     const svg = render(series("torpids", "men"), clubs, spec, FONTS["noto-sans"], ALL_FONTS);
     expect(svg).not.toMatch(/NaN|Infinity|undefined/);
   });
@@ -156,7 +156,7 @@ describe("offset", () => {
 });
 
 describe("pieces", () => {
-  const colours = { main: "#002147", accent: "#FEF200", accent2: "#FEF200" };
+  const colours = { middle: "#002147", edge1: "#FEF200", edge2: "#FEF200" };
   const grid = [0, 10, 20, 30];
 
   it("are ordered so a day climbing more steeply is drawn above one climbing less", () => {

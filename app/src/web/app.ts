@@ -1,19 +1,25 @@
 // The chart maker's page: the settings, then the buttons, then the chart.
 //
 // "What to chart" (event, crews, years, divisions, clubs and their crews to
-// highlight) is kept apart from "How it looks" (paper, font, title, day
-// lines, colours). Every change updates the spec, which is the only state,
-// and redraws the preview. Everything happens in the browser: nothing about
-// the charts people make is sent anywhere.
+// highlight) is kept apart from "How it looks" (paper, sizes, font, title,
+// lines, colours). The settings (spec) are the only state. Every change is
+// made to a copy, checked by readSpec(), the same check a settings file
+// gets, and only then drawn, so the app never holds settings it can't use.
+//
+// Most controls change the settings once, on `change`. The colour pickers,
+// the size sliders and the title also redraw the chart as they move (on
+// `input`) from a checked copy, without changing the settings; letting go
+// (`change`) makes it one change. Everything happens in the browser: nothing
+// about the charts people make is sent anywhere.
 
 import { isPale } from "../colour.ts";
-import { type Clubs, type Colours, type Event, type Gender, type RacedYear, type Series, places, raced } from "../data.ts";
+import { type Clubs, type Event, type Gender, type RacedYear, type Series, places, raced } from "../data.ts";
 import { toPdf } from "../pdf.ts";
 import { chart } from "../render.ts";
 import type { Scene } from "../scene.ts";
 import {
-  FONT_NAMES, type FontName, PAPER_SIZES, type PaperSize, type Spec, SpecError, TEXT_AND_LINES, type TextAndLines,
-  crewColours, defaultTitle, parseSpec,
+  type ChartEvent, EVENTS, FONT_NAMES, type FontName, ORIENTATIONS, PAPER_SIZES, type PaperSize, SCALE, type Spec, SpecError,
+  type SpecColours, clubColours, defaultTitle, fullColours, parseSpec, readSpec, sameColours, specFile,
 } from "../spec.ts";
 import { toSvg } from "../svg.ts";
 import type { FontPair } from "../text.ts";
@@ -27,13 +33,19 @@ export interface Resources {
   srgb(): Promise<Uint8Array>;
 }
 
-const EVENTS: Record<Event, string> = { eights: "Summer Eights", torpids: "Torpids" };
-const GENDERS: Record<Gender, string> = { women: "Women", men: "Men" };
+const EVENT_NAMES: Record<Event, string> = { eights: "Summer Eights", torpids: "Torpids" };
+const GENDER_NAMES: Record<Gender, string> = { women: "Women", men: "Men" };
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+const PARTS = [["edge1", "Edge 1"], ["middle", "Middle"], ["edge2", "Edge 2"]] as const;
 
 function ordinal(n: number): string {
   const suffix = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
   return `${n}${suffix}`;
+}
+
+/** The chart event from an event and crews. */
+function chartEvent(event: Event, gender: Gender): ChartEvent {
+  return `${event}-${gender}`;
 }
 
 /** A file name from a chart's title: "Summer Eights, Women, 2017 to 2026" -> "summer-eights-women-2017-to-2026". */
@@ -68,10 +80,13 @@ function clubsIn(series: Series, years: [number, number]): Map<string, number[]>
 }
 
 export function startApp(root: HTMLElement, res: Resources, initial: Spec, firstSeries: Series): void {
-  let spec: Spec = structuredClone(initial);
+  /** The settings: always checked. */
+  let spec: Spec = readSpec(initial, res.clubs);
+  /** What the chart shows: the settings, or a checked copy while a picker, slider or the title is moving. */
+  let live: Spec = spec;
   let series = firstSeries;
-  let svg = "";
-  let drawing: Scene | null = null;
+  /** For each club whose colours were just changed to its current ones, its colours before: for Undo. */
+  const undo = new Map<string, SpecColours>();
 
   const clubName = (code: string) => res.clubs[code]?.name ?? code;
 
@@ -79,11 +94,55 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const what = h("fieldset", { class: "obc-group" }, h("legend", {}, "What to chart"));
   const look = h("fieldset", { class: "obc-group" }, h("legend", {}, "How it looks"));
   const status = h("p", { class: "obc-status", role: "status" });
-  const uploadError = h("p", { class: "obc-error", role: "alert" });
+  const error = h("p", { class: "obc-error", role: "alert" });
   const paper = h("div", { class: "obc-paper" });
   const summary = h("p", { class: "obc-preview-note" });
 
-  // --- What to chart ---------------------------------------------------
+  // --- Changing the settings ---------------------------------------------
+
+  /**
+   * The settings with a change made, checked; or null, with the reason shown
+   * (in `shownIn`, or the error under the buttons), if they can't be used.
+   */
+  function checked(edit: (s: Spec) => void, shownIn: HTMLElement = error): Spec | null {
+    const candidate = structuredClone(spec);
+    edit(candidate);
+    try {
+      const ok = readSpec(candidate, res.clubs);
+      shownIn.textContent = "";
+      return ok;
+    } catch (e) {
+      shownIn.textContent = e instanceof SpecError ? e.message : String(e);
+      return null;
+    }
+  }
+
+  /** Make a change: check it, and if it can be used, keep it and redraw. Returns whether it was kept. */
+  function change(edit: (s: Spec) => void, shownIn?: HTMLElement): boolean {
+    const next = checked(edit, shownIn);
+    if (!next) {
+      // Show the settings as they are, not whatever was being tried.
+      if (live !== spec) {
+        live = spec;
+        update();
+      }
+      return false;
+    }
+    spec = live = next;
+    update();
+    return true;
+  }
+
+  /** Show a change while it's being made (a picker or slider moving, the title being typed), without keeping it. */
+  function preview(edit: (s: Spec) => void, shownIn?: HTMLElement): void {
+    const next = checked(edit, shownIn);
+    if (next) {
+      live = next;
+      update();
+    }
+  }
+
+  // --- What to chart -----------------------------------------------------
 
   const radios = <T extends string>(legend: string, name: string, options: Record<T, string>, get: () => T, set: (v: T) => void) => {
     const group = h("fieldset", { class: "obc-choice" }, h("legend", {}, legend));
@@ -105,8 +164,10 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     return { field: h("div", { class: "obc-field" }, h("label", { for: id }, label), hint ? h("p", { id: hintId!, class: "obc-hint" }, hint) : null, el), el };
   };
 
-  const eventChoice = radios("Event", "event", EVENTS, () => spec.chart.event, (v) => { spec.chart.event = v; changeSeries(); });
-  const genderChoice = radios("Crews", "gender", GENDERS, () => spec.chart.gender, (v) => { spec.chart.gender = v; changeSeries(); });
+  const eventChoice = radios("Event", "event", EVENT_NAMES, () => EVENTS[spec.event].event,
+    (v) => changeEvent(chartEvent(v, EVENTS[spec.event].gender)));
+  const genderChoice = radios("Crews", "gender", GENDER_NAMES, () => EVENTS[spec.event].gender,
+    (v) => changeEvent(chartEvent(EVENTS[spec.event].event, v)));
   const yearsBox = h("div", { class: "obc-pair" });
   const divisionsBox = h("div", { class: "obc-divisions" });
   const filterId = uid("filter");
@@ -130,11 +191,10 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     const all = series.years.map((y) => y.year);
     const opts = all.map((y): [number, string] => [y, String(y)]);
     const changed = () => {
-      spec.chart.years = ordered(opts[from.el.selectedIndex][0], opts[to.el.selectedIndex][0]);
-      rangeChanged();
+      if (change((s) => { s.years = ordered(opts[from.el.selectedIndex][0], opts[to.el.selectedIndex][0]); })) rangeChanged();
     };
-    const from = select("from", "From", opts, spec.chart.years[0], changed);
-    const to = select("to", "To", opts, spec.chart.years[1], changed);
+    const from = select("from", "From", opts, spec.years[0], changed);
+    const to = select("to", "To", opts, spec.years[1], changed);
     keepingFocus(() => yearsBox.replaceChildren(h("fieldset", { class: "obc-choice" }, h("legend", {}, "Years"), h("div", { class: "obc-row" }, from.field, to.field))));
   }
 
@@ -143,20 +203,16 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   function buildDivisions() {
-    const most = Math.max(1, ...racedIn(series, spec.chart.years).map((y) => y.divisions?.length ?? 1));
+    const most = Math.max(1, ...racedIn(series, spec.years).map((y) => y.divisions?.length ?? 1));
     const opts = Array.from({ length: most }, (_, i): [number, string] => [i + 1, NUMERALS[i] ?? String(i + 1)]);
-    const range = spec.chart.divisions === "all" ? [1, most] : spec.chart.divisions;
+    const range = spec.divisions === "all" ? [1, most] : spec.divisions;
     const allId = "obc-all-divisions";
     const all = h("input", { type: "checkbox", id: allId, onchange: () => {
-      spec.chart.divisions = all.checked ? "all" : [1, most];
+      change((s) => { s.divisions = all.checked ? "all" : [1, most]; });
       divisionsControls();
-      update();
     } });
-    all.checked = spec.chart.divisions === "all";
-    const changed = () => {
-      spec.chart.divisions = ordered(first.el.selectedIndex + 1, last.el.selectedIndex + 1);
-      update();
-    };
+    all.checked = spec.divisions === "all";
+    const changed = () => change((s) => { s.divisions = ordered(first.el.selectedIndex + 1, last.el.selectedIndex + 1); });
     const first = select("from-division", "From division", opts, range[0], changed);
     const last = select("to-division", "To division", opts, Math.min(range[1], most), changed);
     first.el.disabled = last.el.disabled = all.checked;
@@ -172,7 +228,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   }
 
   function buildClubs() {
-    const available = clubsIn(series, spec.chart.years);
+    const available = clubsIn(series, spec.years);
     const codes = [...available.keys()].sort((a, b) => clubName(a).localeCompare(clubName(b)));
     clubList.replaceChildren();
     for (const code of codes) {
@@ -180,11 +236,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       const chosen = spec.highlight[code];
       const id = `obc-club-${code}`;
       const box = h("input", { type: "checkbox", id, onchange: () => {
-        if (box.checked) spec.highlight[code] = [numbers.includes(1) ? 1 : numbers[0]];
-        else delete spec.highlight[code];
+        // A club highlighted gets its current colours; one no longer highlighted loses them.
+        change((s) => {
+          if (box.checked) s.highlight[code] = [numbers.includes(1) ? 1 : numbers[0]];
+          else delete s.highlight[code];
+        });
+        undo.delete(code);
         clubsControls();
         coloursControls();
-        update();
       } });
       box.checked = chosen !== undefined;
       const item = h("li", { "data-name": clubName(code).toLowerCase() }, h("div", { class: "obc-option" }, box, h("label", { for: id }, clubName(code))));
@@ -193,11 +252,19 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         for (const n of numbers) {
           const cid = `obc-crew-${code}-${n}`;
           const c = h("input", { type: "checkbox", id: cid, onchange: () => {
-            const set = new Set(spec.highlight[code]);
-            if (c.checked) set.add(n);
-            else set.delete(n);
-            spec.highlight[code] = [...set].sort((a, b) => a - b);
-            update();
+            change((s) => {
+              const set = new Set(s.highlight[code]);
+              if (c.checked) set.add(n);
+              else set.delete(n);
+              s.highlight[code] = [...set];
+            });
+            // With none of its crews left, the club isn't highlighted: carry on from it.
+            if (!spec.highlight[code]) {
+              undo.delete(code);
+              clubsControls();
+              coloursControls();
+              document.getElementById(id)?.focus();
+            }
           } });
           c.checked = chosen.includes(n);
           crews.append(h("div", { class: "obc-option" }, c, h("label", { for: cid }, ordinal(n))));
@@ -217,61 +284,98 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     }
   }
 
-  // --- How it looks ----------------------------------------------------
+  // --- How it looks ------------------------------------------------------
 
   const paperBox = h("div", { class: "obc-row" });
+  const sizesBox = h("div");
   const fontBox = h("div");
   const titleId = uid("title");
   const titleHint = uid("hint");
-  const title = h("input", { type: "text", id: titleId, "aria-describedby": titleHint, oninput: () => {
-    spec.page.title = title.value.trim() === "" ? null : title.value;
-    update();
-  } });
-  const verticalGridlinesId = uid("vertical-gridlines");
-  const verticalGridlines = h("input", { type: "checkbox", id: verticalGridlinesId, onchange: () => { spec.page.verticalGridlines = verticalGridlines.checked; update(); } });
-  const horizontalGridlinesId = uid("horizontal-gridlines");
-  const horizontalGridlines = h("input", { type: "checkbox", id: horizontalGridlinesId, onchange: () => { spec.page.horizontalGridlines = horizontalGridlines.checked; update(); } });
-  const placeShadingId = uid("place-shading");
-  const placeShading = h("input", { type: "checkbox", id: placeShadingId, onchange: () => { spec.page.placeShading = placeShading.checked; update(); } });
-  const yearLinksId = uid("year-links");
-  const yearLinks = h("input", { type: "checkbox", id: yearLinksId, onchange: () => { spec.page.yearLinks = yearLinks.checked; update(); } });
+  const titleError = h("p", { id: uid("error"), class: "obc-error", role: "alert" });
+  const setTitle = (s: Spec) => { s.title = title.value; };
+  const title = h("input", {
+    type: "text", id: titleId, "aria-describedby": `${titleHint} ${titleError.id}`,
+    oninput: () => preview(setTitle, titleError),
+    // On leaving the field or pressing Enter: tidied (trimmed), or refused.
+    onchange: () => {
+      if (change(setTitle, titleError)) title.value = spec.title ?? "";
+    },
+  });
+  const option = (key: "joinYears" | "verticalGridlines" | "horizontalGridlines" | "shadePlaces", label: string) => {
+    const id = uid(key);
+    const box = h("input", { type: "checkbox", id, onchange: () => change((s) => { s[key] = box.checked; }) });
+    return { box, field: h("div", { class: "obc-option" }, box, h("label", { for: id }, label)) };
+  };
+  const options = [
+    option("joinYears", "Join each crew across the change of year"),
+    option("verticalGridlines", "Show vertical gridlines"),
+    option("horizontalGridlines", "Show horizontal gridlines"),
+    option("shadePlaces", "Shade alternate places"),
+  ] as const;
+  const optionKeys = ["joinYears", "verticalGridlines", "horizontalGridlines", "shadePlaces"] as const;
   const coloursBox = h("div", { class: "obc-box" });
   const coloursGroup = h("fieldset", { class: "obc-group" }, h("legend", {}, "Colours"), coloursBox);
   look.append(
     h("fieldset", { class: "obc-choice" },
       h("legend", {}, "Page"),
       paperBox,
+      sizesBox,
       fontBox,
       h("div", { class: "obc-field" }, h("label", { for: titleId }, "Title"),
-        h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown."), title),
-      h("div", { class: "obc-option" }, yearLinks, h("label", { for: yearLinksId }, "Join each crew across the change of year")),
-      h("div", { class: "obc-option" }, verticalGridlines, h("label", { for: verticalGridlinesId }, "Show vertical gridlines")),
-      h("div", { class: "obc-option" }, horizontalGridlines, h("label", { for: horizontalGridlinesId }, "Show horizontal gridlines")),
-      h("div", { class: "obc-option" }, placeShading, h("label", { for: placeShadingId }, "Shade alternate places")),
+        h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown. It can't contain # or %."), title, titleError),
+      ...options.map((o) => o.field),
     ),
   );
+
+  /** A slider for one of the two sizes, showing its value, with a button back to normal. */
+  function scaleControl(key: "textScale" | "lineScale", label: string, hint: string) {
+    const id = `obc-${key}`;
+    const hintId = uid("hint");
+    const shown = h("output", { for: id, class: "obc-scale-value" });
+    const percent = (v: number) => `${Math.round(v * 100)}%`;
+    const set = (s: Spec) => { s[key] = Number(slider.value); };
+    const slider = h("input", {
+      type: "range", id, min: SCALE.min, max: SCALE.max, step: SCALE.step, value: spec[key],
+      "aria-describedby": hintId,
+      oninput: () => {
+        shown.textContent = percent(Number(slider.value));
+        slider.setAttribute("aria-valuetext", shown.textContent);
+        preview(set);
+      },
+      onchange: () => change(set),
+    });
+    slider.setAttribute("aria-valuetext", percent(spec[key]));
+    shown.textContent = percent(spec[key]);
+    const reset = h("button", { type: "button", id: `${id}-normal`, class: "md-button obc-small-button", onclick: () => {
+      change((s) => { s[key] = 1; });
+      lookControls();
+    } }, `Normal ${label.toLowerCase()}`);
+    return h("div", { class: "obc-field" },
+      h("label", { for: id }, label), h("p", { id: hintId, class: "obc-hint" }, hint),
+      h("div", { class: "obc-scale" }, slider, shown, reset));
+  }
 
   function lookControls() {
     keepingFocus(buildLook);
   }
 
   function buildLook() {
-    const size = select("paper", "Paper size", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.page.size,
-      (v) => { spec.page.size = v; update(); }, "How big it prints: the chart scales to fit.");
-    const textAndLines = select("text-and-lines", "Text and lines",
-      Object.entries(TEXT_AND_LINES).map(([v, { label }]): [TextAndLines, string] => [v as TextAndLines, label]),
-      spec.page.textAndLines, (v) => { spec.page.textAndLines = v; update(); }, "How big they are drawn, on any paper.");
-    const orientation = radios("Orientation", "orientation", { landscape: "Landscape", portrait: "Portrait" },
-      () => spec.page.orientation, (v) => { spec.page.orientation = v; update(); });
-    paperBox.replaceChildren(size.field, textAndLines.field, orientation);
-    const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.page.font, (v) => { spec.page.font = v; update(); });
+    const size = select("paper", "Paper size", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.paper,
+      (v) => change((s) => { s.paper = v; }), "How big it prints: the chart scales to fit.");
+    const orientation = radios("Orientation", "orientation",
+      Object.fromEntries(ORIENTATIONS.map((o) => [o, o[0].toUpperCase() + o.slice(1)])) as Record<Spec["orientation"], string>,
+      () => spec.orientation, (v) => change((s) => { s.orientation = v; }));
+    paperBox.replaceChildren(size.field, orientation);
+    sizesBox.replaceChildren(
+      scaleControl("textScale", "Text size", "Relative to normal, on any paper."),
+      scaleControl("lineScale", "Line width", "Relative to normal, on any paper."),
+    );
+    const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.font, (v) => change((s) => { s.font = v; }));
     fontBox.replaceChildren(font.field);
-    title.value = spec.page.title ?? "";
+    title.value = spec.title ?? "";
     title.placeholder = defaultTitle(spec);
-    verticalGridlines.checked = spec.page.verticalGridlines;
-    horizontalGridlines.checked = spec.page.horizontalGridlines;
-    placeShading.checked = spec.page.placeShading;
-    yearLinks.checked = spec.page.yearLinks;
+    titleError.textContent = "";
+    options.forEach((o, i) => { o.box.checked = spec[optionKeys[i]]; });
   }
 
   function coloursControls() {
@@ -286,41 +390,57 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     }
     const group = h("div");
     for (const code of codes) {
-      const c = crewColours(spec, res.clubs, code, 1);
+      const c = fullColours(spec.colours[code]);
       const set = h("fieldset", { class: "obc-club-colours" }, h("legend", {}, clubName(code)));
       const row = h("div", { class: "obc-row" });
-      for (const [part, label] of [["accent", "Edge"], ["main", "Middle"], ["accent2", "Other edge"]] as [keyof Colours, string][]) {
-        const id = `obc-colour-${code}-${part}`;
-        const input = h("input", { type: "color", id, value: (c[part] ?? c.main).toLowerCase(), oninput: () => {
-          spec.colours[code] = { ...spec.colours[code], [part]: input.value.toUpperCase() };
-          paleNote();
-          update();
-        }, onchange: () => coloursControls() });
-        row.append(h("div", { class: "obc-colour" }, h("label", { for: id }, label), input));
-      }
       const note = h("p", { class: "obc-hint" });
       const paleNote = () => {
-        note.textContent = isPale(crewColours(spec, res.clubs, code, 1).main)
+        note.textContent = isPale(`#${fullColours(live.colours[code] ?? c).middle}`)
           ? "The middle colour is pale, so on white paper the line shows mostly by its edges."
           : "";
       };
+      for (const [part, label] of PARTS) {
+        const id = `obc-colour-${code}-${part}`;
+        const setPart = (s: Spec) => { s.colours[code] = { ...fullColours(s.colours[code]), [part]: input.value.slice(1).toUpperCase() }; };
+        const input = h("input", { type: "color", id, value: `#${c[part]}`.toLowerCase(),
+          oninput: () => { preview(setPart); paleNote(); },
+          // Letting go of the picker: one change, which ends any Undo for the club.
+          onchange: () => {
+            change(setPart);
+            undo.delete(code);
+            coloursControls();
+          },
+        });
+        row.append(h("div", { class: "obc-colour" }, h("label", { for: id }, label), input));
+      }
       paleNote();
       set.append(row, note);
-      if (spec.colours[code]) {
-        set.append(h("button", { type: "button", class: "md-button", onclick: () => {
-          delete spec.colours[code];
+      const current = clubColours(res.clubs, code);
+      const before = undo.get(code);
+      if (before) {
+        set.append(h("button", { type: "button", id: `obc-undo-${code}`, class: "md-button", onclick: () => {
+          change((s) => { s.colours[code] = before; });
+          undo.delete(code);
           coloursControls();
-          // The button has gone: carry on from the club's first colour.
-          document.getElementById(`obc-colour-${code}-accent`)?.focus();
-          update();
-        } }, `Use ${clubName(code)}'s own colours`));
+          document.getElementById(`obc-current-${code}`)?.focus();
+          status.textContent = `${clubName(code)}'s colours are back as they were.`;
+        } }, "Undo"));
+      } else if (!sameColours(c, current)) {
+        set.append(h("button", { type: "button", id: `obc-current-${code}`, class: "md-button", onclick: () => {
+          const was = spec.colours[code];
+          if (!change((s) => { s.colours[code] = current; })) return;
+          undo.set(code, was);
+          coloursControls();
+          document.getElementById(`obc-undo-${code}`)?.focus();
+          status.textContent = `${clubName(code)}'s colours changed to its current colours.`;
+        } }, `Change to ${clubName(code)}'s current colours`));
       }
       group.append(set);
     }
     coloursBox.replaceChildren(group);
   }
 
-  // --- Files -----------------------------------------------------------
+  // --- Files -------------------------------------------------------------
 
   const fileId = uid("settings-file");
   const fileInput = h("input", { type: "file", id: fileId, accept: ".json,application/json", class: "obc-file", onchange: async () => {
@@ -328,42 +448,52 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     fileInput.value = "";
     if (!file) return;
     try {
-      const loaded = parseSpec(await file.text());
-      uploadError.textContent = "";
-      spec = loaded;
-      series = await res.series(spec.chart.event, spec.chart.gender);
-      rebuild();
+      const loaded = parseSpec(await file.text(), res.clubs);
+      error.textContent = "";
+      await load(loaded);
       status.textContent = `Settings loaded from ${file.name}.`;
     } catch (e) {
-      uploadError.textContent = e instanceof SpecError ? e.message : `${file.name} couldn't be read.`;
+      error.textContent = e instanceof SpecError ? e.message : `${file.name} couldn't be read.`;
     }
   } });
+  const name = () => fileName(spec.title ?? defaultTitle(spec));
+  // The downloads are drawn from the settings when pressed, never from a
+  // change still being made (pressing a button ends one: leaving the title
+  // field or letting go of a slider comes first).
+  const drawn = (): Scene | null => {
+    try {
+      return chart(series, res.clubs, spec, res.fonts[spec.font], Object.values(res.fonts));
+    } catch {
+      return null;
+    }
+  };
   // The PDF is for printing (and what most people want); the SVG is the same
   // drawing, for editing or for the web.
   const downloadPdf = h("button", { type: "button", class: "md-button md-button--primary", onclick: async () => {
-    if (!drawing) return;
-    const [made, name] = [drawing, fileName(spec.page.title ?? defaultTitle(spec))];
+    const [made, file] = [drawn(), name()];
+    if (!made) return;
     try {
-      uploadError.textContent = "";
-      download(`${name}.pdf`, "application/pdf", await toPdf(made, { srgb: await res.srgb() }));
+      error.textContent = "";
+      download(`${file}.pdf`, "application/pdf", await toPdf(made, { srgb: await res.srgb() }));
     } catch (e) {
-      uploadError.textContent = `The PDF couldn't be made (${e instanceof Error ? e.message : e}). Please try again, or download the SVG.`;
+      error.textContent = `The PDF couldn't be made (${e instanceof Error ? e.message : e}). Please try again, or download the SVG.`;
     }
   } }, "Download the chart (PDF)");
   const downloadSvg = h("button", { type: "button", class: "md-button", onclick: () => {
-    if (svg) download(`${fileName(spec.page.title ?? defaultTitle(spec))}.svg`, "image/svg+xml", svg);
+    const made = drawn();
+    if (made) download(`${name()}.svg`, "image/svg+xml", toSvg(made));
   } }, "Download the chart (SVG)");
   const actions = h("div", { class: "obc-actions" },
     downloadPdf,
     downloadSvg,
     h("button", { type: "button", class: "md-button", onclick: () => {
-      download(`${fileName(spec.page.title ?? defaultTitle(spec))}.json`, "application/json", JSON.stringify(spec, null, 2) + "\n");
+      download(`${name()}.json`, "application/json", specFile(spec));
     } }, "Save the settings"),
     h("label", { for: fileId, class: "md-button obc-file-label" }, "Load settings"), fileInput,
-    uploadError,
+    error,
   );
 
-  // --- Preview ---------------------------------------------------------
+  // --- Preview -----------------------------------------------------------
 
   let pending = 0;
   function update() {
@@ -373,54 +503,79 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   let announce = 0;
   function draw() {
-    title.placeholder = defaultTitle(spec);
-    const name = spec.page.title ?? defaultTitle(spec);
+    const shown = live;
+    title.placeholder = defaultTitle(shown);
+    const chartName = shown.title ?? defaultTitle(shown);
+    let drew = false;
     try {
-      drawing = chart(series, res.clubs, spec, res.fonts[spec.page.font], Object.values(res.fonts));
-      svg = toSvg(drawing);
-      paper.innerHTML = svg;
+      paper.innerHTML = toSvg(chart(series, res.clubs, shown, res.fonts[shown.font], Object.values(res.fonts)));
+      drew = true;
       downloadPdf.disabled = downloadSvg.disabled = false;
-      const years = racedIn(series, spec.chart.years);
+      const years = racedIn(series, shown.years);
       const crews = new Set(years.flatMap((y) => y.crews.length ? [places(y)] : []));
-      summary.textContent = `${name}: ${spec.page.size} ${spec.page.orientation}, ${years.length} years with results` +
+      summary.textContent = `${chartName}: ${shown.paper} ${shown.orientation}, ${years.length} years with results` +
         (crews.size ? `, up to ${Math.max(...crews)} crews.` : ".");
     } catch {
-      svg = "";
-      drawing = null;
-      paper.replaceChildren(h("p", { class: "obc-empty" }, `There are no results between ${spec.chart.years[0]} and ${spec.chart.years[1]}: choose other years.`));
+      paper.replaceChildren(h("p", { class: "obc-empty" }, `There are no results between ${shown.years[0]} and ${shown.years[1]}: choose other years.`));
       downloadPdf.disabled = downloadSvg.disabled = true;
       summary.textContent = "";
     }
     // Announce the result once the changes stop, not on every keystroke.
     clearTimeout(announce);
-    announce = window.setTimeout(() => { status.textContent = svg ? `Chart updated: ${name}.` : "No chart: no results in those years."; }, 800);
+    announce = window.setTimeout(() => { status.textContent = drew ? `Chart updated: ${chartName}.` : "No chart: no results in those years."; }, 800);
   }
 
-  // --- Putting it together ---------------------------------------------
+  // --- Putting it together -----------------------------------------------
 
-  async function changeSeries() {
-    series = await res.series(spec.chart.event, spec.chart.gender);
-    const all = series.years.map((y) => y.year);
+  // Results load as they're needed, so two loads can overlap: only the latest counts.
+  let loading = 0;
+  async function seriesFor(event: ChartEvent): Promise<Series | null> {
+    const ticket = ++loading;
+    const { event: e, gender } = EVENTS[event];
+    const got = await res.series(e, gender);
+    return ticket === loading ? got : null;
+  }
+
+  async function changeEvent(event: ChartEvent) {
+    const next = await seriesFor(event);
+    if (!next) return;
+    const all = next.years.map((y) => y.year);
     const [lo, hi] = [Math.min(...all), Math.max(...all)];
     const clamp = (y: number) => Math.min(Math.max(y, lo), hi);
-    spec.chart.years = [clamp(spec.chart.years[0]), clamp(spec.chart.years[1])];
+    const was = series;
+    series = next;
+    if (!change((s) => { s.event = event; s.years = [clamp(s.years[0]), clamp(s.years[1])]; })) {
+      series = was;
+      rebuild();
+      return;
+    }
     rangeChanged();
     yearsControls();
+  }
+
+  /** Settings from a file (checked already): their results, then everything shown afresh. */
+  async function load(loaded: Spec) {
+    const next = await seriesFor(loaded.event);
+    if (!next) return;
+    series = next;
+    spec = live = loaded;
+    undo.clear();
+    rebuild();
   }
 
   function rangeChanged() {
     divisionsControls();
     clubsControls();
     coloursControls();
-    update();
   }
 
   function rebuild() {
-    eventChoice.querySelectorAll("input").forEach((i) => { i.checked = i.value === spec.chart.event; });
-    genderChoice.querySelectorAll("input").forEach((i) => { i.checked = i.value === spec.chart.gender; });
+    eventChoice.querySelectorAll("input").forEach((i) => { i.checked = i.value === EVENTS[spec.event].event; });
+    genderChoice.querySelectorAll("input").forEach((i) => { i.checked = i.value === EVENTS[spec.event].gender; });
     yearsControls();
     lookControls();
     rangeChanged();
+    update();
   }
 
   root.replaceChildren(

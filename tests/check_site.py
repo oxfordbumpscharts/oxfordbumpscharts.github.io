@@ -18,9 +18,10 @@ Accessibility (WCAG 2.2 AA):
   - reduced motion: nothing animates when less motion is asked for;
   - the keyboard: everything that takes focus can be seen, and shows it.
 The chart maker, with the keyboard alone: choose an event, years, divisions
-and a club's crews (focus must stay on each control as it's used), download
-the chart (PDF and SVG) and the settings and check them, and load the
-settings back.
+and a club's crews (focus must stay on each control as it's used), have a
+title with # refused, change a club's colours to its current ones and undo
+that, download the chart (PDF and SVG) and the settings and check them, and
+load the settings back.
 Privacy: no cookies, nothing in browser storage but the light or dark mode,
 and no requests to sites other than this one and the Plausible server.
 
@@ -259,7 +260,7 @@ def check_chart_maker(browser, hosts):
     page = ctx.new_page()
     page.goto(ORIGIN + "/chart/", wait_until="networkidle")
     settled(page)
-    expected = {"event": "torpids", "gender": "men", "years": [2010, 2019], "divisions": [1, 3]}
+    expected = {"event": "torpids-men", "years": [2010, 2019], "divisions": [1, 3]}
     try:
         tab_to(page, "Summer Eights")
         choose(page, "ArrowRight", "Torpids")
@@ -288,6 +289,42 @@ def check_chart_maker(browser, hosts):
         page.evaluate("document.querySelector('.obc-status').textContent = ''")
         settled(page)
 
+        # A title with # is refused, saying why, and the chart keeps its title.
+        tab_to(page, "Title")
+        page.keyboard.type("Ours #1")
+        page.keyboard.press("Enter")
+        still_on(page, "Title", "a title it refuses")
+        refused = page.evaluate("""() => ({
+          message: document.querySelector('.obc-field .obc-error').textContent,
+          drawn: document.querySelector('.obc-paper svg title')?.textContent ?? '',
+        })""")
+        if "# or %" not in refused["message"] or "#" in refused["drawn"]:
+            fail(where, f"a title with # isn't refused: {refused}")
+        page.keyboard.press("Control+A")
+        page.keyboard.press("Backspace")
+        page.keyboard.press("Enter")
+
+        # A club's colours changed, then changed to its current ones and back, with the keyboard.
+        tab_to(page, "Middle")
+        page.evaluate("""() => {
+          const i = document.activeElement;
+          i.value = '#123456';
+          i.dispatchEvent(new Event('input', { bubbles: true }));
+          i.dispatchEvent(new Event('change', { bubbles: true }));
+        }""")
+        tab_to(page, "Change to L.M.H.'s current colours")
+        page.keyboard.press("Enter")
+        still_on(page, "Undo", "changing to the current colours")
+        middle = "document.getElementById('obc-colour-lady-middle').value"
+        if page.evaluate(middle) != "#002147":
+            fail(where, f"changing to L.M.H.'s current colours gives {page.evaluate(middle)}")
+        page.keyboard.press("Enter")
+        still_on(page, "Change to L.M.H.'s current colours", "undoing")
+        if page.evaluate(middle) != "#123456":
+            fail(where, f"undoing gives {page.evaluate(middle)}")
+        page.evaluate("document.querySelector('.obc-status').textContent = ''")
+        settled(page)
+
         tab_to(page, "Download the chart (PDF)")
         with page.expect_download() as d:
             page.keyboard.press("Enter")
@@ -308,9 +345,11 @@ def check_chart_maker(browser, hosts):
             page.keyboard.press("Enter")
         saved = Path(d.value.path())
         spec = json.loads(saved.read_text())
-        got = {k: spec["chart"].get(k) for k in expected}
-        if got != expected or spec.get("highlight") != {"lady": [1, 2]}:
-            fail(where, f"the saved settings are not what was chosen: {spec['chart']}, {spec.get('highlight')}")
+        got = {k: spec.get(k) for k in expected}
+        colours = {"lady": {"middle": "123456", "edge1": "FEF200", "edge2": "FEF200"}}
+        if (got != expected or spec.get("highlight") != {"lady": [1, 2]} or spec.get("colours") != colours
+                or list(spec)[-1] != "version" or len(spec) != 16):
+            fail(where, f"the saved settings are not what was chosen, in full: {spec}")
 
         # The chart page with clubs and colours showing.
         axe(page, where)

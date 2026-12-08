@@ -30,7 +30,7 @@ The data is on GitHub in two forms:
 In `docs/data/`, each of `eights-men.json`, `eights-women.json`, `torpids-men.json` and `torpids-women.json` lists every year in order.
 A year with results gives its number of days, its division sizes from the head down, and each crew's club code, crew number, name, and position at the start and after each day (null where not known), with `flags` where a crew didn't race on a day (-1).
 A year without results says whether it was `cancelled` or is `missing`, and why.
-`clubs.json` gives each club's name, the names its crews have had and when, and its colours: main, accent, and a second accent (the same as the first unless the club needs a third colour).
+`clubs.json` gives each club's name, the names its crews have had and when, and its colours, as a highlighted crew's line shows them: the middle, edge 1, and edge 2 (the same as edge 1 unless the club needs a third colour).
 
 The data isn't yet licensed for reuse.
 

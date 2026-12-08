@@ -222,9 +222,9 @@ def write_clubs(path, clubs, names_used):
         names = {n: f"{min(ys)}-{max(ys)}" for n, ys in sorted(used.items(), key=lambda kv: min(kv[1]))}
         colours = c.get("colours")
         if colours:
-            # A second accent only where a club needs one; otherwise the first.
-            colours = {"main": colours["main"], "accent": colours.get("accent"),
-                       "accent2": colours.get("accent2", colours.get("accent"))}
+            # Edge 2 only where a club needs a third colour; otherwise edge 1.
+            colours = {"middle": colours["middle"], "edge1": colours.get("edge1"),
+                       "edge2": colours.get("edge2", colours.get("edge1"))}
         entry = {"name": c.get("name"), "names": names, "colours": colours}
         lines.append(f"{json.dumps(code)}: {json.dumps(entry)}" + ("," if i < len(items) - 1 else ""))
     lines.append("}")

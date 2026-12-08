@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { GREY, GRIDLINE, RULE, layout } from "../src/layout.ts";
 import { chart } from "../src/render.ts";
 import { type Path, placement } from "../src/scene.ts";
-import type { PaperSize, Spec, TextAndLines } from "../src/spec.ts";
+import { DEFAULTS, type PaperSize, type Spec } from "../src/spec.ts";
 import { toSvg } from "../src/svg.ts";
 import { ALL_FONTS, FONTS, clubs, decade, series } from "./fixtures.ts";
 
@@ -14,19 +14,19 @@ const eightsWomen = series("eights", "women");
 const eightsMen = series("eights", "men");
 
 /** Divisions I and II of women's Eights, 2000 to 2009: rows tall enough that no floor applies. */
-function sparse(size: PaperSize, textAndLines: TextAndLines = "standard"): Spec {
+function sparse(paper: PaperSize, textScale = 1, lineScale = 1): Spec {
   const s = decade("eights", "women", 2000, ["lady 1", "trin 1", "lina 1"]);
-  return { ...s, chart: { ...s.chart, divisions: [1, 2] }, page: { ...s.page, size, textAndLines, yearLinks: true } };
+  return { ...s, divisions: [1, 2], paper, textScale, lineScale, joinYears: true };
 }
 
 /** Every division of men's Eights, 2000 to 2009, with gridlines and a white highlighted crew (keylines all round). */
-function crowded(size: PaperSize, textAndLines: TextAndLines = "standard"): Spec {
+function crowded(paper: PaperSize, textScale = 1, lineScale = 1): Spec {
   const s = decade("eights", "men", 2000, ["lina 1"]);
   return {
     ...s,
-    chart: { ...s.chart, divisions: "all" },
-    colours: { lina: { main: "#FFFFFF", accent: "#FFFFFF", accent2: "#FFFFFF" } },
-    page: { ...s.page, size, textAndLines, yearLinks: true, verticalGridlines: true, horizontalGridlines: true },
+    divisions: "all",
+    colours: { lina: { middle: "FFFFFF", edge1: "FFFFFF", edge2: "FFFFFF" } },
+    paper, textScale, lineScale, joinYears: true, verticalGridlines: true, horizontalGridlines: true,
   };
 }
 
@@ -90,31 +90,34 @@ describe("the paper size", () => {
   });
 });
 
-describe("the size of text and lines", () => {
-  const g = (t: TextAndLines) => layout(eightsWomen, clubs, sparse("A3", t), ALL_FONTS);
+describe("the size of text and the width of lines", () => {
+  const g = (t: number, l: number) => layout(eightsWomen, clubs, sparse("A3", t, l), ALL_FONTS);
+  type G = ReturnType<typeof g>;
+  const text = [(x: G) => x.title.cap, (x: G) => x.years[0].cap, (x: G) => x.crewLabels[0].cap];
+  const lines = [(x: G) => x.lineWidth, (x: G) => x.greyWidth];
 
-  it("is standard unless chosen", () => {
-    expect(sparse("A3").page.textAndLines).toBe("standard");
+  it("are normal unless chosen", () => {
+    expect(DEFAULTS.textScale).toBe(1);
+    expect(DEFAULTS.lineScale).toBe(1);
   });
 
-  it("makes the title, names and lines bigger or smaller on a sparse chart", () => {
-    const [smaller, standard, larger] = (["smaller", "standard", "larger"] as const).map((t) => g(t));
-    for (const pick of [
-      (x: typeof standard) => x.title.cap,
-      (x: typeof standard) => x.crewLabels[0].cap,
-      (x: typeof standard) => x.lineWidth,
-      (x: typeof standard) => x.greyWidth,
-    ]) {
-      expect(pick(smaller)).toBeLessThan(pick(standard));
-      expect(pick(larger)).toBeGreaterThan(pick(standard));
-    }
+  it("scale the title, years and names, and only those, by the text size", () => {
+    const [normal, big] = [g(1, 1), g(1.5, 1)];
+    for (const pick of text) expect(pick(big)).toBeCloseTo(1.5 * pick(normal), 9);
+    for (const pick of lines) expect(pick(big)).toBe(pick(normal));
   });
 
-  it("never makes names or highlighted lines too big for their rows", () => {
-    const larger = layout(eightsMen, clubs, crowded("A3", "larger"), ALL_FONTS);
+  it("scale the lines, and only those, by the line width", () => {
+    const [normal, thin] = [g(1, 1), g(1, 0.7)];
+    for (const pick of lines) expect(pick(thin)).toBeCloseTo(0.7 * pick(normal), 9);
+    for (const pick of text) expect(pick(thin)).toBe(pick(normal));
+  });
+
+  it("never make names or highlighted lines too big for their rows", () => {
+    const larger = layout(eightsMen, clubs, crowded("A3", 2, 2), ALL_FONTS);
     const row = rowHeight(larger);
     expect(larger.crewLabels[0].cap).toBeLessThanOrEqual(0.6 * row + 1e-9);
     expect(larger.crewLabels[0].cap).toBeCloseTo(0.6 * row, 6);
-    expect(larger.lineWidth).toBeLessThanOrEqual(0.8 * row + 1e-9);
+    expect(larger.lineWidth).toBeCloseTo(0.8 * row, 6);
   });
 });
