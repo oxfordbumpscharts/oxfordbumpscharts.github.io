@@ -1,8 +1,9 @@
-// The chart maker's page: the settings, then the buttons, then the chart.
-//
-// "What to chart" (event, crews, years, divisions, clubs and their crews to
-// highlight) is kept apart from "How it looks" (paper, sizes, font, title,
-// lines, colours). The settings (spec) are the only state. Every change is
+// The chart maker's page: a workspace, with the chart (stage.ts) on the left
+// and the settings in a sidebar on the right, in three sections: "What to
+// chart" (event, crews, years, divisions), "How it looks" (paper, sizes,
+// font, title, lines) and "Clubs to highlight" (each club ticked shows its
+// crews and colours under it); the buttons at the sidebar's foot. The
+// settings (spec) are the only state. Every change is
 // made to a copy, checked by readSpec(), the same check a settings file
 // gets, and only then drawn, so the app never holds settings it can't use.
 //
