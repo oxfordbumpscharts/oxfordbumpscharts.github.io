@@ -193,20 +193,22 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   // --- What to chart -----------------------------------------------------
 
   const radios = <T extends string>(legend: string, name: string, options: Record<T, string>, get: () => T, set: (v: T) => void) => {
-    const group = h("fieldset", { class: "obc-choice" }, h("legend", {}, legend));
+    const choices = h("div", { class: "obc-options" });
     for (const [value, label] of Object.entries(options) as [T, string][]) {
       const id = `obc-${name}-${value}`;
       const input = h("input", { type: "radio", id, name: `obc-${name}`, value, onchange: () => set(value) });
-      group.append(h("div", { class: "obc-option" }, input, h("label", { for: id }, label)));
+      choices.append(h("div", { class: "obc-option" }, input, h("label", { for: id }, label)));
       input.checked = get() === value;
     }
-    return group;
+    return h("fieldset", { class: "obc-choice" }, h("legend", {}, legend), choices);
   };
 
-  const select = <T extends string | number>(key: string, label: string, options: [T, string][], value: T, onChange: (v: T) => void, hint?: string) => {
+  // `name`, if given, is what screen readers hear, where the label shown is
+  // short (and starts it): "From" shown, "From division" heard.
+  const select = <T extends string | number>(key: string, label: string, options: [T, string][], value: T, onChange: (v: T) => void, hint?: string, name?: string) => {
     const id = `obc-${key}`;
     const hintId = hint ? uid("hint") : null;
-    const el = h("select", { id, "aria-describedby": hintId, onchange: () => onChange(options[el.selectedIndex][0]) });
+    const el = h("select", { id, "aria-describedby": hintId, "aria-label": name, onchange: () => onChange(options[el.selectedIndex][0]) });
     for (const [v, text] of options) el.append(h("option", { value: String(v) }, text));
     el.selectedIndex = Math.max(0, options.findIndex(([v]) => v === value));
     return { field: h("div", { class: "obc-field" }, h("label", { for: id }, label), hint ? h("p", { id: hintId!, class: "obc-hint" }, hint) : null, el), el };
@@ -269,8 +271,8 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     } });
     all.checked = spec.divisions === "all";
     const changed = () => change((s) => { s.divisions = ordered(first.el.selectedIndex + 1, last.el.selectedIndex + 1); });
-    const first = select("from-division", "From division", opts, range[0], changed);
-    const last = select("to-division", "To division", opts, Math.min(range[1], most), changed);
+    const first = select("from-division", "From", opts, range[0], changed, undefined, "From division");
+    const last = select("to-division", "To", opts, Math.min(range[1], most), changed, undefined, "To division");
     first.el.disabled = last.el.disabled = all.checked;
     divisionsBox.replaceChildren(h("fieldset", { class: "obc-choice" },
       h("legend", {}, "Divisions"),
@@ -344,7 +346,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   // --- How it looks ------------------------------------------------------
 
-  const paperBox = h("div", { class: "obc-row" });
+  const paperBox = h("div");
   const sizesBox = h("div");
   const fontBox = h("div");
   const titleId = uid("title");
@@ -385,9 +387,8 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   );
 
   /** A slider for one of the two sizes, showing its value, with a button back to normal. */
-  function scaleControl(key: "textScale" | "lineScale", label: string, hint: string) {
+  function scaleControl(key: "textScale" | "lineScale", label: string, hintId: string) {
     const id = `obc-${key}`;
-    const hintId = uid("hint");
     const shown = h("output", { for: id, class: "obc-scale-value" });
     const percent = (v: number) => `${Math.round(v * 100)}%`;
     const set = (s: Spec) => { s[key] = Number(slider.value); };
@@ -410,7 +411,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         lookControls();
       } }, "Reset");
     return h("div", { class: "obc-field" },
-      h("label", { for: id }, label), h("p", { id: hintId, class: "obc-hint" }, hint),
+      h("label", { for: id }, label),
       h("div", { class: "obc-scale" }, slider, shown, reset));
   }
 
@@ -425,9 +426,12 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       Object.fromEntries(ORIENTATIONS.map((o) => [o, o[0].toUpperCase() + o.slice(1)])) as Record<Spec["orientation"], string>,
       () => spec.orientation, (v) => change((s) => { s.orientation = v; }));
     paperBox.replaceChildren(size.field, orientation);
+    // One hint for both sliders, under them (each slider is described by it).
+    const scaleHint = uid("hint");
     sizesBox.replaceChildren(
-      scaleControl("textScale", "Text size", "Relative to normal, on any paper."),
-      scaleControl("lineScale", "Line width", "Relative to normal, on any paper."),
+      scaleControl("textScale", "Text size", scaleHint),
+      scaleControl("lineScale", "Line width", scaleHint),
+      h("p", { id: scaleHint, class: "obc-hint obc-field-hint" }, "Both relative to normal, on any paper."),
     );
     const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.font, (v) => change((s) => { s.font = v; }));
     fontBox.replaceChildren(font.field);

@@ -604,7 +604,7 @@ body:has(.obc-app) .md-footer {
 
 .md-typeset details.obc-section > summary {
   margin: 0;
-  padding: 0.75rem 2.2rem 0.75rem 0.9rem;
+  padding: 0.6rem 2.2rem 0.6rem 0.9rem;
   font-size: 0.8rem;
   color: var(--obc-title);
   background: none;
@@ -616,7 +616,7 @@ body:has(.obc-app) .md-footer {
 }
 
 .md-typeset details.obc-section > summary::after {
-  top: 0.8rem;
+  top: 0.65rem;
   right: 0.8rem;
 }
 
@@ -634,7 +634,7 @@ body:has(.obc-app) .md-footer {
 }
 
 .obc-section-body {
-  padding: 0 0.9rem 0.9rem;
+  padding: 0.1rem 0.9rem 0.6rem;
 }
 
 .obc-sidebar-foot {
@@ -679,37 +679,74 @@ body:has(.obc-app) .md-footer {
   }
 }
 
-.md-typeset .obc-choice {
-  margin: 0 0 0.9rem;
-  padding: 0.5rem 0.7rem 0.6rem;
-  border: 0.05rem solid var(--md-default-fg-color--lighter);
-  border-radius: 0.2rem;
+/* The settings, as a form in two columns, as in a photo editor's panels:
+   what each setting is on the left, its control on the right, one line
+   each where it fits; a hint under its control. A group of choices (a
+   fieldset) works the same way, its legend in the left column: a floated
+   legend is laid out like the fieldset's other children, so it can go in
+   the grid, and still names the group for screen readers. */
+.obc-sidebar {
+  --obc-label: 5.4rem;
+  --obc-gap: 0.6rem;
 }
 
-.md-typeset .obc-choice > legend {
-  padding: 0 0.3rem;
-  font-weight: 700;
-}
-
+.md-typeset .obc-choice,
 .obc-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin: 0.3rem 0;
+  display: grid;
+  grid-template-columns: var(--obc-label) minmax(0, 1fr);
+  gap: 0.2rem var(--obc-gap);
+  align-items: center;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
 }
 
+.md-typeset .obc-choice > legend,
+.obc-field > label {
+  float: left;
+  grid-column: 1;
+  padding: 0;
+  font-weight: 600;
+}
+
+.md-typeset .obc-choice > :not(legend),
+.obc-field > :not(label) {
+  grid-column: 2;
+}
+
+/* A field's hint goes under its control. */
+.obc-field > .obc-hint {
+  order: 1;
+}
+
+/* A hint for the fields above it (the sizes' sliders), in the right column. */
+.md-typeset .obc-hint.obc-field-hint {
+  margin: -0.3rem 0 0.6rem calc(var(--obc-label) + var(--obc-gap));
+}
+
+/* Fields in a row (From and To): each label beside its list. */
 .obc-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  align-items: end;
+  gap: 0.3rem 0.9rem;
+  align-items: center;
+}
+
+.obc-row .obc-field {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.obc-row .obc-field > label {
+  font-weight: 400;
 }
 
 .obc-option {
   display: flex;
   gap: 0.45rem;
   align-items: center;
-  margin: 0.15rem 0;
+  margin: 0.1rem 0;
 }
 
 .obc-choice .obc-option,
@@ -718,9 +755,15 @@ body:has(.obc-app) .md-footer {
   margin-right: 1rem;
 }
 
+/* The checkboxes under the fields line up with their controls. */
+.obc-section-body > div:has(> .obc-option) {
+  margin-left: calc(var(--obc-label) + var(--obc-gap));
+}
+
 .md-typeset .obc-hint {
   margin: 0;
-  font-size: 0.85em;
+  font-size: 0.8em;
+  line-height: 1.4;
   color: var(--md-default-fg-color--light);
 }
 
@@ -732,8 +775,8 @@ body:has(.obc-app) .md-footer {
 /* Form controls follow the scheme (native pickers and lists included). */
 .obc-app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
 .obc-app select {
-  min-height: 2rem;
-  padding: 0.2rem 0.4rem;
+  min-height: 1.7rem;
+  padding: 0.1rem 0.35rem;
   font: inherit;
   color: var(--md-default-fg-color);
   background-color: var(--md-default-bg-color);
@@ -769,10 +812,20 @@ body:has(.obc-app) .md-footer {
 }
 
 /* The clubs: the sidebar scrolls, so the list is as long as it needs to be. */
-.md-typeset .obc-clubs {
-  margin: 0.5rem 0 0;
+/* In two columns, in alphabetical order along each row; a highlighted
+   club takes the whole row, for its crews and colours. (ul:not([hidden])
+   to outrank the theme's "display: flow-root" for lists.) */
+.md-typeset ul.obc-clubs:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--obc-gap);
+  margin: 0.4rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+.md-typeset .obc-clubs > li:has(.obc-club-detail) {
+  grid-column: 1 / -1;
 }
 
 [dir] .md-typeset .obc-clubs li {
@@ -837,13 +890,12 @@ body:has(.obc-app) .md-footer {
 /* A size slider, its value, and the button back to normal, in a row. */
 .obc-scale {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.8rem;
+  gap: 0.6rem;
   align-items: center;
 }
 
 .obc-scale input[type="range"] {
-  flex: 1 1 8rem;
+  flex: 1 1 4rem;
   min-width: 0;
   accent-color: var(--md-typeset-a-color);
 }

@@ -220,7 +220,8 @@ def check_pages(browser, paths):
 NAME = """() => {
   const e = document.activeElement;
   if (!e || e === document.body) return '';
-  const label = e.labels && e.labels.length ? e.labels[0].innerText : e.getAttribute('aria-label') || e.innerText || '';
+  // As screen readers name it: aria-label first, then the label, then the text.
+  const label = e.getAttribute('aria-label') || (e.labels && e.labels.length ? e.labels[0].innerText : e.innerText) || '';
   return label.trim().replace(/\\s+/g, ' ');
 }"""
 
