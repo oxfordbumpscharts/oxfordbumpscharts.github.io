@@ -14,7 +14,7 @@ describe("parseSpec", () => {
     const spec = parseSpec(JSON.stringify({
       version: 1, chart: { event: "torpids", gender: "men", years: [2000, 2009], divisions: [1, 4] },
     }));
-    expect(spec.page).toEqual({ size: "A3", orientation: "landscape", title: null, font: "noto-sans", verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: true });
+    expect(spec.page).toEqual({ size: "A3", orientation: "landscape", title: null, font: "noto-sans", textAndLines: "standard", verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: true });
     expect(spec.highlight).toEqual({});
   });
 
@@ -29,6 +29,7 @@ describe("parseSpec", () => {
     ["an unknown event", JSON.stringify({ ...defaultSpec(2026), chart: { ...defaultSpec(2026).chart, event: "regatta" } }), /event/],
     ["years the wrong way round", JSON.stringify({ ...defaultSpec(2026), chart: { ...defaultSpec(2026).chart, years: [2020, 2010] } }), /years/],
     ["a colour that isn't one", JSON.stringify({ ...defaultSpec(2026), colours: { lady: { main: "blue" } } }), /colour for lady/],
+    ["an unknown size of text and lines", JSON.stringify({ ...defaultSpec(2026), page: { ...defaultSpec(2026).page, textAndLines: "huge" } }), /text and lines/],
     ["an unknown font", JSON.stringify({ ...defaultSpec(2026), page: { ...defaultSpec(2026).page, font: "comic" } }), /font/],
   ])("refuses %s, saying why", (_, text, message) => {
     expect(() => parseSpec(text)).toThrow(SpecError);

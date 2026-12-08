@@ -10,8 +10,12 @@ import { toSvg } from "./svg.ts";
 import { type FontPair, outline, sizeForCap } from "./text.ts";
 
 const KEYLINE = "#333333";
-/** The finest a rule or gridline is drawn, in mm, so it still prints. */
+// The finest things are drawn, in mm on A3, so they still print there; on
+// other paper they scale with the rest of the chart.
+/** The finest rule or gridline. */
 const MIN_RULE = 0.1;
+/** The finest keyline along a highlighted line. */
+const MIN_KEYLINE = 0.08;
 
 /**
  * A polyline moved sideways by d (positive: to the right of its direction),
@@ -71,7 +75,7 @@ function text(font: FontPair, l: Label): Layer {
  */
 function bands(c: Colours, width: number): [number, number, string][] {
   const w = width / 3;
-  const k = Math.max(w * 0.18, 0.08);
+  const k = Math.max(w * 0.18, MIN_KEYLINE);
   const accent = c.accent ?? c.main;
   const accent2 = c.accent2 ?? accent;
   const out: [number, number, string][] = [
@@ -662,7 +666,7 @@ export function scene(g: Geometry, font: FontPair): Scene {
 
   for (const l of [g.title, ...g.years, ...g.divisionLabels, ...g.crewLabels]) layers.push(text(font, l));
 
-  return { width: g.width, height: g.height, title: g.title.text, description: g.description, layers };
+  return { width: g.width, height: g.height, paper: g.paper, title: g.title.text, description: g.description, layers };
 }
 
 export function draw(g: Geometry, font: FontPair): string {

@@ -42,7 +42,7 @@ for (const [event, gender] of [["eights", "men"], ["eights", "women"], ["torpids
         chart: { event, gender, years: [2000, 2009], divisions: [1, 4] },
         highlight: { lina: [1], lady: [1], trin: [1] },
         colours: {},
-        page: { size: "A3", orientation: "landscape", title: null, font, verticalGridlines: font === "noto-serif", horizontalGridlines: false, placeShading: false, yearLinks: true },
+        page: { size: "A3", orientation: "landscape", title: null, font, textAndLines: "standard", verticalGridlines: font === "noto-serif", horizontalGridlines: false, placeShading: false, yearLinks: true },
       },
     ]);
   }
@@ -56,11 +56,33 @@ examples.push([
     chart: { event: "eights", gender: "men", years: [2000, 2009], divisions: [1, 4] },
     highlight: { ball: [2] },
     colours: {},
-    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: true },
+    page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", textAndLines: "standard", verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: true },
   },
 ]);
 
-const srgb = new Uint8Array(readFileSync(join(root, "docs/assets/colour/sRGB2014.icc")));
+// The size of text and lines, on a crowded chart (every division) and a
+// sparse one (Divisions I and II).
+for (const textAndLines of ["smaller", "larger"] as const) {
+  for (const [gender, divisions, divs] of [["men", "all", "all"], ["women", [1, 2], "divs-1-2"]] as const) {
+    examples.push([
+      `mockup-eights-${gender}-2000-2009-${divs}-A3-${textAndLines}`,
+      {
+        version: 1,
+        chart: { event: "eights", gender, years: [2000, 2009], divisions: divisions === "all" ? "all" : [...divisions] },
+        highlight: { lina: [1], lady: [1], trin: [1] },
+        colours: {},
+        page: { size: "A3", orientation: "landscape", title: null, font: "noto-sans", textAndLines, verticalGridlines: false, horizontalGridlines: false, placeShading: false, yearLinks: true },
+      },
+    ]);
+  }
+}
+// On A4: the A3 chart, scaled down.
+examples.push([
+  "mockup-eights-men-2000-2009-divs-1-4-A4-sans",
+  { ...examples[0][1], page: { ...examples[0][1].page, size: "A4" } },
+]);
+
+const srgb =new Uint8Array(readFileSync(join(root, "docs/assets/colour/sRGB2014.icc")));
 for (const [name, s] of examples) {
   const drawing = chart(series(`${s.chart.event}-${s.chart.gender}`), clubs, s, FONTS[s.page.font], Object.values(FONTS));
   const svg = toSvg(drawing);

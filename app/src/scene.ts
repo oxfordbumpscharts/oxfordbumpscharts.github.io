@@ -1,6 +1,7 @@
 // A chart as a list of shapes: what draw() makes from a layout, and what the
 // SVG and PDF writers (svg.ts, pdf.ts) write out, so the two files always
-// show the same drawing. Units are mm, with y down the page.
+// show the same drawing. Units are mm on the paper the chart is laid out on
+// (A3), with y down the page; the writers scale the drawing to the paper.
 
 /** A path's steps, as in SVG path data. */
 export type Step =
@@ -26,13 +27,25 @@ export interface Layer {
 }
 
 export interface Scene {
-  /** The page, in mm. */
+  /** The drawing, in mm on the paper it is laid out on. */
   width: number;
   height: number;
+  /** The paper it prints on, in mm: the drawing is scaled to fit, and centred. */
+  paper: [number, number];
   title: string;
   /** What the chart shows, in words, for anyone who can't see it. */
   description: string;
   layers: Layer[];
+}
+
+/**
+ * How the drawing sits on the paper: enlarged by `scale` and moved by `dx`
+ * and `dy` (in mm on the paper), so it fits and is centred.
+ */
+export function placement(scene: Scene): { scale: number; dx: number; dy: number } {
+  const [w, h] = scene.paper;
+  const scale = Math.min(w / scene.width, h / scene.height);
+  return { scale, dx: (w - scene.width * scale) / 2, dy: (h - scene.height * scale) / 2 };
 }
 
 /** A polyline. */

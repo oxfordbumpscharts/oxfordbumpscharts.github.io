@@ -1,4 +1,5 @@
-// toSvg(scene): a chart's shapes (scene.ts) as an SVG file, sized in mm.
+// toSvg(scene): a chart's shapes (scene.ts) as an SVG file, sized in mm to
+// the paper.
 
 import type { Layer, Path, Scene } from "./scene.ts";
 
@@ -24,9 +25,13 @@ function attributes(l: Layer): string {
   return a.join(" ");
 }
 
+/**
+ * The SVG, as big as the paper, with the drawing in the units it was laid out
+ * in (the viewBox), which SVG scales to fit and centres (see placement()).
+ */
 export function toSvg(scene: Scene): string {
   const out: string[] = [
-    `<svg xmlns="http://www.w3.org/2000/svg" role="img" width="${f(scene.width)}mm" height="${f(scene.height)}mm" ` +
+    `<svg xmlns="http://www.w3.org/2000/svg" role="img" width="${f(scene.paper[0])}mm" height="${f(scene.paper[1])}mm" ` +
       `viewBox="0 0 ${f(scene.width)} ${f(scene.height)}">`,
     `<title>${escape(scene.title)}</title>`,
     `<desc>${escape(scene.description)}</desc>`,
