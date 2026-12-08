@@ -246,12 +246,12 @@ def still_on(page, name, after):
 
 def settled(page):
     """Wait for the chart to be drawn and the change announced."""
-    page.wait_for_function("document.querySelector('.obc-status').textContent.startsWith('Chart updated')")
+    page.wait_for_function("document.querySelector('.obc-announce').textContent.startsWith('Chart updated')")
 
 
 def choose(page, key, name):
     """Press `key` to change a choice, staying on `name`, and wait for the new results to load."""
-    page.evaluate("document.querySelector('.obc-status').textContent = ''")
+    page.evaluate("document.querySelector('.obc-announce').textContent = ''")
     page.keyboard.press(key)
     still_on(page, name, "choosing it")
     settled(page)
@@ -292,7 +292,7 @@ def check_chart_maker(browser, hosts):
         tab_to(page, "2nd")
         page.keyboard.press("Space")
         still_on(page, "2nd", "ticking it")
-        page.evaluate("document.querySelector('.obc-status').textContent = ''")
+        page.evaluate("document.querySelector('.obc-announce').textContent = ''")
         settled(page)
 
         # A title with # is refused, saying why, and the chart keeps its title.
@@ -328,7 +328,7 @@ def check_chart_maker(browser, hosts):
         still_on(page, "Reset L.M.H.'s colours", "undoing")
         if page.evaluate(middle) != "#123456":
             fail(where, f"undoing gives {page.evaluate(middle)}")
-        page.evaluate("document.querySelector('.obc-status').textContent = ''")
+        page.evaluate("document.querySelector('.obc-announce').textContent = ''")
         settled(page)
 
         tab_to(page, "Download PDF")

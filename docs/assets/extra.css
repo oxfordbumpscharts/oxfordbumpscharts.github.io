@@ -322,7 +322,8 @@ iframe.obc-analytics.obc-focused {
    the buttons at its foot, always in view. The page itself doesn't scroll:
    the sidebar does. The chart is always white paper, as it prints, in
    either scheme, on a canvas a shade of the page's blue. */
-.md-typeset:has(.obc-app) h1 {
+.md-typeset:has(.obc-app) h1,
+.md-typeset .obc-announce {
   position: absolute;
   width: 1px;
   height: 1px;

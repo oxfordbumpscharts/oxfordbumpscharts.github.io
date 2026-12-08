@@ -106,6 +106,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const what = h("div", { class: "obc-section-body" });
   const look = h("div", { class: "obc-section-body" });
   const status = h("p", { class: "obc-status", role: "status" });
+  const announcer = h("p", { class: "obc-announce", role: "status" });
   const error = h("p", { class: "obc-error", role: "alert" });
 
   // --- Changing the settings ---------------------------------------------
@@ -587,7 +588,12 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     }
     // Announce the result once the changes stop, not on every keystroke.
     clearTimeout(announce);
-    announce = window.setTimeout(() => { status.textContent = drew ? `Chart updated: ${chartName}.` : "No chart: no results in those years."; }, 800);
+    // Heard, not shown (the chart shows it); a message about the last thing
+    // done (such as "Link copied.") goes once the chart changes.
+    announce = window.setTimeout(() => {
+      status.textContent = "";
+      announcer.textContent = drew ? `Chart updated: ${chartName}.` : "No chart: no results in those years.";
+    }, 800);
   }
 
   // --- Putting it together -----------------------------------------------
@@ -661,7 +667,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
           section("How it looks", false, look),
           section("Clubs to highlight", false, clubs),
         ),
-        h("div", { class: "obc-sidebar-foot" }, actions, status),
+        h("div", { class: "obc-sidebar-foot" }, actions, status, announcer),
       ),
     ),
   );
