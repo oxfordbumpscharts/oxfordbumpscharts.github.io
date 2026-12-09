@@ -404,15 +404,23 @@ body:has(.obc-app) .md-top {
    and the site's name on the left; on the right the footer's links (put in
    it by overrides/partials/header.html) and the light and dark switch.
    Search and the GitHub link are left out, and the footer itself. The bar
-   runs the whole width, its contents from edge to edge, like the workspace. */
+   runs the whole width, its contents from edge to edge, like the workspace.
+   It's a popover, out of sight on a phone until opened (below), but always
+   shown here: the theme's "display: block" outranks the browser's hiding of
+   a closed popover, and these rules undo the browser's other styles for one. */
 :root {
   --obc-bar-height: 2rem;
 }
 
 body:has(.obc-app) .md-header {
   position: fixed;
-  top: auto;
-  bottom: 0;
+  inset: auto 0 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
   border-top: 0.05rem solid var(--obc-rule);
   box-shadow: none;
 }
@@ -475,65 +483,6 @@ body:has(.obc-app) .md-footer {
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 23rem);
-}
-
-/* Narrow windows (tablets upright, phones): the chart on top, most of the
-   screen's height, then the buttons, then the settings, the page scrolling
-   as any page does. */
-@media screen and (max-width: 56em) {
-  body:has(.obc-app) .md-main__inner,
-  body:has(.obc-app) .md-content__inner {
-    margin: 0;
-    padding: 0;
-  }
-
-  body:has(.obc-app) .md-content__inner::before {
-    display: none;
-  }
-
-  body:has(.obc-app) .md-main__inner.md-grid {
-    max-width: none;
-  }
-
-  body:has(.obc-app) .md-container {
-    padding-bottom: var(--obc-bar-height);
-  }
-
-  .obc-workspace {
-    position: static;
-    display: block;
-  }
-
-  .obc-stage {
-    height: 60vh;
-    height: 60svh;
-  }
-
-  .obc-sidebar {
-    border-top: 0.05rem solid var(--obc-rule);
-    border-left: 0;
-  }
-
-  .obc-sections {
-    overflow: visible;
-  }
-
-  /* The buttons straight under the chart, then the settings. */
-  .obc-sidebar-foot {
-    order: -1;
-    border-top: 0;
-    border-bottom: 0.05rem solid var(--obc-rule);
-    box-shadow: none;
-  }
-
-  /* The bar: the logo (a link home) without the site's name beside it. */
-  body:has(.obc-app) .md-header__title {
-    display: none;
-  }
-
-  body:has(.obc-app) .md-header .md-copyright {
-    margin-left: auto;
-  }
 }
 
 /* A narrow sidebar (on a narrow window, or a phone): the settings in one
@@ -660,6 +609,16 @@ body:has(.obc-app) .md-footer {
   fill: currentcolor;
 }
 
+/* The menu button, opening the site's bar: in the top corner, on a phone
+   only (below). */
+.obc-menu {
+  top: 0.8rem;
+  right: 0.8rem;
+  bottom: auto;
+  left: auto;
+  display: none;
+}
+
 /* The settings: the sections scroll; the buttons stay at the foot. */
 .obc-sidebar {
   display: flex;
@@ -772,6 +731,79 @@ body:has(.obc-app) .md-footer {
   }
 }
 
+/* Narrow windows (tablets upright, phones): the chart on top, most of the
+   screen's height, then the buttons, then the settings, the page scrolling
+   as any page does. The site's bar is out of sight, opened by the menu
+   button in the chart's top corner. (After the workspace's own rules, which
+   these change.) */
+@media screen and (max-width: 56em) {
+  body:has(.obc-app) .md-main__inner,
+  body:has(.obc-app) .md-content__inner {
+    margin: 0;
+    padding: 0;
+  }
+
+  body:has(.obc-app) .md-content__inner::before {
+    display: none;
+  }
+
+  body:has(.obc-app) .md-main__inner.md-grid {
+    max-width: none;
+  }
+
+  .obc-workspace {
+    position: static;
+    display: block;
+  }
+
+  .obc-stage {
+    height: 60vh;
+    height: 60svh;
+  }
+
+  .obc-sidebar {
+    border-top: 0.05rem solid var(--obc-rule);
+    border-left: 0;
+  }
+
+  /* Not scrolling on their own: the page scrolls. */
+  .obc-sections {
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+
+  /* The buttons straight under the chart, then the settings. */
+  .obc-sidebar-foot {
+    order: -1;
+    border-top: 0;
+    border-bottom: 0.05rem solid var(--obc-rule);
+    box-shadow: none;
+  }
+
+  .obc-menu {
+    display: flex;
+  }
+
+  /* The bar, opened over the foot of the screen: the theme's menu button
+     (the site's pages), without the site's name beside it, then the
+     footer's links and the light and dark switch. */
+  body:has(.obc-app) .md-header:not(:popover-open) {
+    display: none;
+  }
+
+  body:has(.obc-app) .md-header {
+    box-shadow: 0 -0.2rem 0.6rem rgba(0, 10, 25, 0.3);
+  }
+
+  body:has(.obc-app) .md-header__title {
+    display: none;
+  }
+
+  body:has(.obc-app) .md-header .md-copyright {
+    margin-left: auto;
+  }
+}
+
 /* The settings, as a form in two columns, as in a photo editor's panels:
    what each setting is on the left, its control on the right, one line
    each where it fits; a hint under its control. A group of choices (a
@@ -873,6 +905,15 @@ body:has(.obc-app) .md-footer {
   border-top: 0.05rem solid var(--obc-rule);
   border-right: 0.05rem solid var(--obc-rule);
   transform: rotate(45deg);
+}
+
+/* With no room beside the sidebar: across the window, by its button. */
+.obc-help.obc-help-across {
+  width: auto;
+}
+
+.obc-help-across::after {
+  display: none;
 }
 
 .obc-help p {

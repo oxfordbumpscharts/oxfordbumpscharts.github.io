@@ -22,6 +22,9 @@ and a club's crews (focus must stay on each control as it's used), have a
 title with # refused, reset a club's colours to its current ones and undo
 that, download the chart (PDF and SVG) and the settings and check them, and
 load the settings back.
+On a phone: a swipe on the buttons or the settings scrolls the page (one on
+the chart moves the chart), the site's bar opens from the chart's menu button
+and closes for the site's pages, and a setting's panel opens on the screen.
 Links: opening one loads its chart, fetching only its event's results; a
 change writes the address once, in place (a slider dragged, once on letting
 go); Copy link copies the address; a link pasted into the open page loads, and
@@ -278,6 +281,11 @@ def check_chart_maker(browser, hosts):
     settled(page)
     expected = {"event": "torpids-men", "years": [2010, 2019], "divisions": [1, 3]}
     try:
+        # On a big screen the site's bar is always along the foot of the window, with no menu button to open it.
+        bar = page.evaluate(BAR)
+        if not bar["shown"] or bar["bottom"] != bar["window"] or page.is_visible(".obc-menu"):
+            fail(where, f"the site's bar isn't along the foot of the window, or the menu button shows: {bar}")
+
         # The chart zooms with the keyboard, and 0 shows the whole page again.
         view = "document.querySelector('.obc-paper').getAttribute('transform')"
         page.focus(".obc-canvas")
@@ -415,6 +423,84 @@ def check_chart_maker(browser, hosts):
     ctx.close()
 
 
+def swipe_up(page, cdp, x, y):
+    """A finger dragged 200 px up the screen from (x, y), as the browser's own
+    touch events: unlike Playwright's touch, they scroll the page."""
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for step in range(1, 11):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y - 20 * step}]})
+        page.wait_for_timeout(16)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_timeout(400)
+
+
+BAR = """() => {
+  const bar = document.getElementById('obc-bar'), r = bar.getBoundingClientRect();
+  return { open: bar.matches(':popover-open'), shown: getComputedStyle(bar).display !== 'none',
+           bottom: Math.round(r.bottom), window: innerHeight };
+}"""
+
+
+def check_phone(browser, hosts):
+    """The chart maker on a phone: a swipe on the buttons or the settings
+    scrolls the page (one on the chart moves the chart); the site's bar is out
+    of sight until the chart's menu button opens it over the foot of the
+    screen, and its own menu button (the site's pages) closes it; and a
+    setting's "i" opens its panel on the screen."""
+    where = "/chart/ (phone)"
+    ctx = context(browser, hosts, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page = ctx.new_page()
+    cdp = ctx.new_cdp_session(page)
+    try:
+        page.goto(ORIGIN + "/chart/", wait_until="networkidle")
+        settled(page)
+        starts = {
+            "the chart": ".obc-canvas",
+            "the buttons": ".obc-sidebar-foot",
+            "a section's heading": "details.obc-section > summary",
+            "a setting": "details.obc-section[open] .obc-section-body legend",
+        }
+        for name, selector in starts.items():
+            page.evaluate("scrollTo(0, 0)")
+            page.wait_for_timeout(100)
+            box = page.locator(selector).first.bounding_box()
+            swipe_up(page, cdp, box["x"] + box["width"] / 2, min(box["y"] + 10, 780))
+            scrolled = page.evaluate("scrollY") > 0
+            if scrolled != (name != "the chart"):
+                fail(where, f"a swipe up from {name} {'scrolls' if scrolled else 'does not scroll'} the page")
+        page.evaluate("scrollTo(0, 0)")
+
+        if page.evaluate(BAR)["shown"]:
+            fail(where, "the site's bar is in sight before it's opened")
+        page.click(".obc-menu button")
+        bar = page.evaluate(BAR)
+        if not bar["open"] or not bar["shown"] or bar["bottom"] != bar["window"]:
+            fail(where, f"the menu button doesn't open the bar at the foot of the screen: {bar}")
+        axe(page, f"{where}, the bar open")
+        page.keyboard.press("Escape")
+        if page.evaluate(BAR)["open"]:
+            fail(where, "Escape doesn't close the bar")
+        page.click(".obc-menu button")
+        page.click("label.md-header__button[for='__drawer']")
+        page.wait_for_timeout(400)
+        if page.evaluate(BAR)["open"] or not page.evaluate("document.getElementById('__drawer').checked"):
+            fail(where, "the bar's menu button doesn't close the bar and open the site's pages")
+        page.keyboard.press("Escape")
+        page.evaluate("document.getElementById('__drawer').checked = false")
+
+        page.locator(".obc-info").first.click()
+        panel = page.evaluate("""() => {
+          const r = document.querySelector('.obc-help:popover-open').getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: innerWidth, height: innerHeight };
+        }""")
+        if panel["left"] < 0 or panel["right"] > panel["width"] or panel["top"] < 0 or panel["bottom"] > panel["height"]:
+            fail(where, f"a setting's panel opens off the screen: {panel}")
+    except (Stuck, PlaywrightError) as e:
+        fail(where, str(e).splitlines()[0])
+    privacy(page, ctx, where)
+    ctx.close()
+
+
 LINK_TORPIDS = "event:torpids-men,years:!(2010,2019),highlight:(lady:!(1)),colours:(lady:(middle:'002147',edge1:FEF200)),version:1"
 LINK_EIGHTS = "event:eights-men,years:!(2000,2009),version:1"
 SHOWN = """() => ({
@@ -534,12 +620,13 @@ def check_links(browser, hosts):
             fail(where, f"a link with an awkward title shows '{page.evaluate(drawn)}'")
         axe(page, where)
 
-        # The phone menu leaves the address alone.
+        # The phone menu (in the site's bar, opened by the chart's menu button) leaves the address alone.
         phone = context(browser, hosts, viewport={"width": 390, "height": 844})
         small = phone.new_page()
         small.goto(f"{ORIGIN}/chart/#{LINK_EIGHTS}", wait_until="networkidle")
         showing(small, "eights", "men")
         start = small.evaluate("location.href")
+        small.click(".obc-menu button")
         small.click("label.md-header__button[for='__drawer']")
         small.wait_for_timeout(400)
         if small.evaluate("location.href") != start:
@@ -560,6 +647,7 @@ with sync_playwright() as p:
     check_pages(browser, paths)
     hosts = set()
     check_chart_maker(browser, hosts)
+    check_phone(browser, hosts)
     check_links(browser, hosts)
     for host in sorted(hosts - ALLOWED_HOSTS):
         fail("/chart/ (keyboard)", f"loads from another site: {host}")

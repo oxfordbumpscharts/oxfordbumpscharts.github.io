@@ -8,6 +8,9 @@
 // view, unless its shape differs (another orientation), when the whole page is
 // shown again; so is it when the window changes size, if the whole page was
 // shown.
+//
+// In its top corner, on a phone, a menu button can open a popover: the site's
+// bar, out of sight there (extra.css).
 
 import { select } from "d3-selection";
 import { type D3ZoomEvent, type ZoomBehavior, type ZoomTransform, zoom, zoomIdentity, zoomTransform } from "d3-zoom";
@@ -26,10 +29,11 @@ const MAX_ZOOM = 16;
 
 const ICONS = {
   // Material Design Icons (Apache License 2.0), as Material for MkDocs ships
-  // them: plus, minus, fit-to-page-outline.
+  // them: plus, minus, fit-to-page-outline, dots-vertical.
   in: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z",
   out: "M19 13H5v-2h14z",
   fit: "M20 2H4c-1.11 0-2 .89-2 2v16c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V4c0-1.11-.89-2-2-2m0 18H4V4h16m-7 4v2h-2V8H9l3-3 3 3m1 7v-2h-2v-2h2V9l3 3m-9 1H8v2l-3-3 3-3v2h2m5 5-3 3-3-3h2v-2h2v2",
+  menu: "M12 16a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2m0-6a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2m0-6a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2",
 };
 
 export interface Stage {
@@ -40,7 +44,8 @@ export interface Stage {
   empty(message: string): void;
 }
 
-export function makeStage(): Stage {
+/** `menu`, if given, is a popover (with an id) that the menu button opens. */
+export function makeStage(menu?: HTMLElement | null): Stage {
   const view = document.createElementNS(SVG, "svg");
   view.setAttribute("class", "obc-view");
   const zoomed = document.createElementNS(SVG, "g");
@@ -57,8 +62,8 @@ export function makeStage(): Stage {
   });
   canvas.append(view, message);
 
-  const button = (kind: keyof typeof ICONS, label: string, onclick: () => void) => {
-    const b = h("button", { type: "button", class: "obc-zoom-button", "aria-label": label, title: label, onclick });
+  const button = (kind: keyof typeof ICONS, label: string, action: { onclick: () => void } | { popovertarget: string }) => {
+    const b = h("button", { type: "button", class: "obc-zoom-button", "aria-label": label, title: label, ...action });
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
@@ -72,10 +77,11 @@ export function makeStage(): Stage {
   const element = h("section", { class: "obc-stage", "aria-label": "Chart" },
     canvas,
     h("div", { class: "obc-zoom-buttons" },
-      button("in", "Zoom in", () => zoomBy(STEP)),
-      button("out", "Zoom out", () => zoomBy(1 / STEP)),
-      button("fit", "Show the whole page", () => fit()),
+      button("in", "Zoom in", { onclick: () => zoomBy(STEP) }),
+      button("out", "Zoom out", { onclick: () => zoomBy(1 / STEP) }),
+      button("fit", "Show the whole page", { onclick: () => fit() }),
     ),
+    menu && h("div", { class: "obc-zoom-buttons obc-menu" }, button("menu", "Menu", { popovertarget: menu.id })),
   );
 
   // The drawing's size, in its own units; null until the first.

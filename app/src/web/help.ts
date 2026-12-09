@@ -1,5 +1,6 @@
 // More about each setting: a small "i" button beside it opens a panel with
-// what the setting does, beside the sidebar, over the chart. The panel is a
+// what the setting does, beside the sidebar, over the chart (on a phone,
+// across the screen by the button). The panel is a
 // popover (the browser's own): Escape, or a click anywhere else, closes it,
 // and the button tells screen readers whether it's open. Its text isn't
 // needed to use the setting, so it isn't read out with it; it's there for
@@ -104,11 +105,23 @@ export function infoButton(topic: HelpTopic, near: () => HTMLElement): HTMLEleme
   button.append(svg);
 
   // Placed as it opens: left of the sidebar, its arrow level with the
-  // button, and kept inside the window.
+  // button, and kept inside the window. Where there's no room beside the
+  // sidebar (on a phone, the chart is above it), across the window under the
+  // button, or over it if there's no room under it, without the arrow.
   panel.addEventListener("toggle", (e) => {
     if ((e as ToggleEvent).newState !== "open") return;
     const b = button.getBoundingClientRect();
     const side = near().getBoundingClientRect();
+    panel.classList.remove("obc-help-across");
+    panel.style.left = "";
+    if (side.left - 2 * GAP < panel.offsetWidth) {
+      panel.classList.add("obc-help-across");
+      panel.style.left = panel.style.right = `${GAP}px`;
+      const height = panel.offsetHeight;
+      const under = b.bottom + GAP;
+      panel.style.top = `${under + height <= innerHeight - GAP ? under : Math.max(GAP, b.top - GAP - height)}px`;
+      return;
+    }
     const middle = b.top + b.height / 2;
     const height = panel.offsetHeight;
     const top = Math.max(GAP, Math.min(middle - 22, innerHeight - height - GAP));

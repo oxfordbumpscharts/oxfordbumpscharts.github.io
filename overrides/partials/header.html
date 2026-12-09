@@ -3,8 +3,10 @@
   repository widget, with its star and fork counts, by a plain GitHub icon
   link; and, on a page marked "workspace: true" (the chart maker), to put
   the footer's links in the header, which extra.css makes a bar along the
-  foot of the window. Everything else is identical to the theme's original
-  template.
+  foot of the window, and to make the header a popover: on a phone the bar
+  is out of sight until the chart's menu button (stage.ts) opens it. A wider
+  window shows it all the time (extra.css). Everything else is identical to
+  the theme's original template.
 -#}
 {% set class = "md-header" %}
 {% if "navigation.tabs.sticky" in features %}
@@ -12,7 +14,7 @@
 {% elif "navigation.tabs" not in features %}
   {% set class = class ~ " md-header--shadow" %}
 {% endif %}
-<header class="{{ class }}" data-md-component="header">
+<header class="{{ class }}" data-md-component="header"{% if page.meta and page.meta.workspace %} id="obc-bar" popover{% endif %}>
   <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
     <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}" class="md-header__button md-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
       {% include "partials/logo.html" %}
