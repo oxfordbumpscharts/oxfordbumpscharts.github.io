@@ -412,7 +412,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         lookControls();
       } }, "Reset");
     return h("div", { class: "obc-field" },
-      labelled(h("label", { for: id }, label), "sizes"),
+      labelled(h("label", { for: id }, label), key),
       h("div", { class: "obc-scale" }, slider, shown, reset));
   }
 

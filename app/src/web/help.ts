@@ -10,64 +10,64 @@ import { h, uid } from "./dom.ts";
 /** What each setting does: a title and its paragraphs. */
 export const HELP = {
   event: ["Event", [
-    "Summer Eights, raced in Trinity term, and Torpids, raced in Hilary term, " +
-    "Oxford's two bumps races between college boat clubs.",
+    "Summer Eights is raced in Trinity term, Torpids in Hilary. " +
+    "The results here go back to 1815 for Eights and 1838 for Torpids.",
   ]],
   crews: ["Crews", [
-    "The men's or the women's races: each is its own set of divisions, charted on its own.",
+    "Men's and women's crews race in their own divisions, so each gets its own chart. " +
+    "The women's charts start in the 1970s, when their races did.",
   ]],
   years: ["Years", [
-    "The first and last years on the chart. Years without racing, such as 2020 and 2021, " +
-    "keep their place, shaded, with each crew holding its place across them, dotted, " +
-    "so charts of the same event line up decade by decade.",
+    "Any run of years you like. Years with no racing, like 2020 and 2021, still get their column, " +
+    "so one decade's chart lines up with the next.",
   ]],
   divisions: ["Divisions", [
-    "Crews race in divisions of about a dozen boats. Chart them all, " +
-    "or a run of divisions: only the first, say, to see the race for Head of the River.",
+    "Untick All divisions to chart just some of them: Division I on its own, say, " +
+    "to follow the race for Head of the River.",
   ]],
   paper: ["Paper size", [
-    "How big the chart prints. It's the same chart on any paper, only bigger or smaller: " +
-    "A2 is twice the area of A3, A4 half.",
-    "The PDF is the size of the paper, ready to print.",
+    "The chart is the same on any paper, just bigger or smaller, and the PDF comes out at that size, ready to print. " +
+    "For a long run of years, go up a size or two.",
   ]],
   orientation: ["Orientation", [
-    "Landscape is wider than it is tall, and suits more years; portrait suits more crews.",
+    "Landscape gives each year more room; portrait gives each crew more.",
   ]],
-  sizes: ["Text size and line width", [
-    "How big the chart's text is, and how thick its lines, from half to twice normal. " +
-    "They're relative to the chart, so they look the same on any paper.",
-    "Larger text is easier to read from across a room; thicker lines are easier to follow, " +
-    "but crowd a busy chart. Reset puts either back to normal.",
+  textScale: ["Text size", [
+    "Makes all the chart's text bigger or smaller, from half to double. " +
+    "It's relative to the chart, so 120% looks the same on A4 as on A1.",
+  ]],
+  lineScale: ["Line width", [
+    "Makes all the chart's lines thicker or thinner, from half to double. " +
+    "Thinner lines help on a long run of years, where a chart gets crowded.",
   ]],
   font: ["Font", [
-    "The typeface for the chart's text: Noto Sans, or the more traditional Noto Serif. " +
-    "The chart is laid out to fit either, so changing it moves nothing.",
+    "The chart is laid out to fit both, so switching moves nothing.",
   ]],
   title: ["Title", [
-    "The title across the top of the chart. Left empty, it's the event, crews and years, as shown faintly in the box.",
-    "It can't contain # or %.",
+    "Leave it empty and the chart is titled with its event, crews and years. " +
+    "Anything you type replaces that, though it can't contain # or %.",
   ]],
   yearGaps: ["Gap between years", [
-    "A narrow shaded gap at each change of year, which every crew's line crosses to its new place.",
-    "Without it, a crew's line breaks where its place changes between years, " +
-    "such as when a crew above it drops out, or a crew is put in above it.",
-    "With it, a line only ends where its crew stops racing, marked with a dot.",
+    "Puts a narrow gap between years, and draws every crew's line across it to its new place.",
+    "Without it, lines break wherever the order changes between years: " +
+    "when a crew above drops out, say, or a new one is put in above. " +
+    "With it, a line only stops when its crew does, and ends in a dot.",
   ]],
   verticalGridlines: ["Vertical gridlines", [
-    "A faint line at the end of each day of racing, to see which day a bump happened.",
+    "A line at the end of each day's racing, so you can tell which day a bump happened.",
   ]],
   horizontalGridlines: ["Horizontal gridlines", [
-    "A faint line between each place, to read a crew's place across the chart. " +
-    "The lines between divisions are always drawn.",
+    "A line between every place, to help read a crew's position across the chart. " +
+    "Divisions are always marked.",
   ]],
   shadePlaces: ["Shade alternate places", [
-    "Every other place shaded, as an alternative to horizontal gridlines, to follow a place across the chart.",
+    "Shades every other place: a lighter way than gridlines to follow a row across the chart.",
   ]],
   clubs: ["Clubs to highlight", [
-    "Tick a club to pick its crews out in its colours. Its top crew is highlighted to start; tick any others.",
-    "Each crew's line is drawn in three stripes: Edge 1 above, the middle colour, and Edge 2 below. " +
-    "Change any of them with the colour boxes. Reset puts back the club's own colours; Undo takes that back.",
-    "Links and saved settings keep the colours you chose, even if the club's colours here change later.",
+    "Tick a club to draw its crews in its colours; its top crew is ticked for you.",
+    "Each line has three stripes: Edge 1 on top, then the middle, then Edge 2. " +
+    "Change them with the colour boxes, and Reset brings back the club's own.",
+    "A link or saved settings keep your colours, even if the club's colours here change later.",
   ]],
 } as const satisfies Record<string, readonly [string, readonly string[]]>;
 
