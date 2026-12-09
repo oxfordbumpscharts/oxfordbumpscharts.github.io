@@ -98,6 +98,11 @@ def context(browser, hosts, **kwargs):
 
 
 def axe(page, where):
+    # Let colour changes finish first: Material fades a button's colours as it
+    # takes focus, and axe would measure the contrast halfway through the fade.
+    page.evaluate("""() => Promise.all(document.getAnimations()
+      .filter(a => a.effect?.getComputedTiming().endTime !== Infinity)
+      .map(a => a.finished.catch(() => {})))""")
     page.add_script_tag(path=str(AXE))
     violations = page.evaluate(
         """tags => axe.run(document, { runOnly: { type: 'tag', values: tags }, iframes: false })
