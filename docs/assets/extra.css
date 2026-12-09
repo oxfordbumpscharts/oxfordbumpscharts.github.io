@@ -477,6 +477,95 @@ body:has(.obc-app) .md-footer {
   grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 23rem);
 }
 
+/* Narrow windows (tablets upright, phones): the chart on top, most of the
+   screen's height, then the buttons, then the settings, the page scrolling
+   as any page does. */
+@media screen and (max-width: 56em) {
+  body:has(.obc-app) .md-main__inner,
+  body:has(.obc-app) .md-content__inner {
+    margin: 0;
+    padding: 0;
+  }
+
+  body:has(.obc-app) .md-content__inner::before {
+    display: none;
+  }
+
+  body:has(.obc-app) .md-main__inner.md-grid {
+    max-width: none;
+  }
+
+  body:has(.obc-app) .md-container {
+    padding-bottom: var(--obc-bar-height);
+  }
+
+  .obc-workspace {
+    position: static;
+    display: block;
+  }
+
+  .obc-stage {
+    height: 60vh;
+    height: 60svh;
+  }
+
+  .obc-sidebar {
+    border-top: 0.05rem solid var(--obc-rule);
+    border-left: 0;
+  }
+
+  .obc-sections {
+    overflow: visible;
+  }
+
+  /* The buttons straight under the chart, then the settings. */
+  .obc-sidebar-foot {
+    order: -1;
+    border-top: 0;
+    border-bottom: 0.05rem solid var(--obc-rule);
+    box-shadow: none;
+  }
+
+  /* The bar: the logo (a link home) without the site's name beside it. */
+  body:has(.obc-app) .md-header__title {
+    display: none;
+  }
+
+  body:has(.obc-app) .md-header .md-copyright {
+    margin-left: auto;
+  }
+}
+
+/* A narrow sidebar (on a narrow window, or a phone): the settings in one
+   column, each label over its control; and the clubs in one column on the
+   narrowest. */
+.obc-sidebar {
+  container: obc-sidebar / inline-size;
+}
+
+/* (.obc-sidebar in each selector to outrank the two-column rules, later.) */
+@container obc-sidebar (max-width: 20rem) {
+  .md-typeset .obc-sidebar .obc-choice,
+  .obc-sidebar .obc-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .md-typeset .obc-sidebar .obc-choice > *,
+  .obc-sidebar .obc-field > * {
+    grid-column: 1;
+  }
+
+  .obc-sidebar .obc-section-body > div:has(> .obc-option) {
+    margin-left: 0;
+  }
+}
+
+@container obc-sidebar (max-width: 15rem) {
+  .md-typeset .obc-sidebar ul.obc-clubs:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The chart: the canvas, with its zoom buttons over its corner. */
 .obc-stage {
   position: relative;
@@ -650,10 +739,14 @@ body:has(.obc-app) .md-footer {
 }
 
 .md-typeset .obc-sidebar-foot .obc-actions-row {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+/* Sharing each row, and onto another row where they don't fit. */
+.md-typeset .obc-sidebar-foot .obc-actions-row > * {
+  flex: 1 1 auto;
 }
 
 .md-typeset .obc-sidebar-foot .obc-actions .md-button {

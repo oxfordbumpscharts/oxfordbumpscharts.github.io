@@ -245,6 +245,15 @@ def still_on(page, name, after):
         raise Stuck(f"focus lost from '{name}' after {after}")
 
 
+def open_section(page, name):
+    """Open a section of the settings, as a keyboard user does: Tab to its heading, and Enter if it's closed."""
+    tab_to(page, name)
+    if not page.evaluate("document.activeElement.closest('details').open"):
+        page.keyboard.press("Enter")
+    if not page.evaluate("document.activeElement.closest('details').open"):
+        raise Stuck(f"Enter doesn't open '{name}'")
+
+
 def settled(page):
     """Wait for the chart to be drawn and the change announced."""
     page.wait_for_function("document.querySelector('.obc-announce').textContent.startsWith('Chart updated')")
@@ -269,6 +278,25 @@ def check_chart_maker(browser, hosts):
     settled(page)
     expected = {"event": "torpids-men", "years": [2010, 2019], "divisions": [1, 3]}
     try:
+        # The chart zooms with the keyboard, and 0 shows the whole page again.
+        view = "document.querySelector('.obc-paper').getAttribute('transform')"
+        page.focus(".obc-canvas")
+        whole = page.evaluate(view)
+        page.keyboard.press("+")
+        zoomed = page.evaluate(view)
+        page.keyboard.press("0")
+        if zoomed == whole or page.evaluate(view) != whole:
+            fail(where, f"+ and 0 on the chart give {zoomed} and {page.evaluate(view)}, from {whole}")
+
+        # More about a setting opens on Enter, and Escape closes it, back on its button.
+        tab_to(page, "More about event")
+        page.keyboard.press("Enter")
+        shown_help = page.evaluate("[...document.querySelectorAll('.obc-help:popover-open')].map(p => p.querySelector('.obc-help-title').textContent)")
+        page.keyboard.press("Escape")
+        still_on(page, "More about event", "closing its panel")
+        if shown_help != ["Event"] or page.evaluate("document.querySelectorAll('.obc-help:popover-open').length"):
+            fail(where, f"more about the event shows {shown_help}, and doesn't close on Escape")
+
         tab_to(page, "Summer Eights")
         choose(page, "ArrowRight", "Torpids")
         tab_to(page, "Women")
@@ -285,6 +313,7 @@ def check_chart_maker(browser, hosts):
         tab_to(page, "To division")
         page.keyboard.type("III")
         still_on(page, "To division", "choosing a division")
+        open_section(page, "Clubs to highlight")
         tab_to(page, "Find a club")
         page.keyboard.type("L.M.H")
         tab_to(page, "L.M.H.")
@@ -297,6 +326,9 @@ def check_chart_maker(browser, hosts):
         settled(page)
 
         # A title with # is refused, saying why, and the chart keeps its title.
+        open_section(page, "How it looks")
+        if page.evaluate("document.querySelectorAll('.obc-section[open]').length") != 1:
+            fail(where, "opening a section doesn't close the one that was open")
         tab_to(page, "Title")
         page.keyboard.type("Ours #1")
         page.keyboard.press("Enter")
@@ -312,6 +344,7 @@ def check_chart_maker(browser, hosts):
         page.keyboard.press("Enter")
 
         # A club's colours changed, then changed to its current ones and back, with the keyboard.
+        open_section(page, "Clubs to highlight")
         tab_to(page, "Middle")
         page.evaluate("""() => {
           const i = document.activeElement;
@@ -372,7 +405,7 @@ def check_chart_maker(browser, hosts):
         shown = page.evaluate("""() => ({
           event: document.querySelector('input[name=obc-event]:checked').value,
           gender: document.querySelector('input[name=obc-gender]:checked').value,
-          clubs: [...document.querySelectorAll('.obc-clubs > li > .obc-option input:checked')].map(i => i.labels[0].innerText),
+          clubs: [...document.querySelectorAll('.obc-clubs > li > .obc-option input:checked')].map(i => i.labels[0].textContent),
         })""")
         if shown != {"event": "torpids", "gender": "men", "clubs": ["L.M.H."]}:
             fail(where, f"loading the settings shows {shown}")
@@ -441,6 +474,7 @@ def check_links(browser, hosts):
 
         # Changing a setting writes the address once, in place.
         replaced = page.evaluate("window.__replaced")
+        open_section(page, "How it looks")
         tab_to(page, "Show vertical gridlines")
         page.keyboard.press("Space")
         page.wait_for_function("location.hash.includes('verticalGridlines:!t')")
