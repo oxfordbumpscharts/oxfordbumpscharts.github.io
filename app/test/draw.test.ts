@@ -199,6 +199,55 @@ describe("pieces", () => {
     }
   });
 
+  it("reach over each seam with the next piece and the one before, within the line's own outline", () => {
+    // Round sharp corners across a gutter, then on into a day without racing.
+    const [chain] = chains([
+      { points: [[0, 5], [10, 10], [12, 0], [22, 0]], dotted: false },
+      { points: [[22, 0], [32, 5]], dotted: true },
+    ]);
+    const grid = [0, 10, 12, 22, 32];
+    const ps = pieces(chain, colours, 3, 10, grid, [[10, 12]]);
+    const outline = backing(chain, colours, 3, 10, grid);
+    const subpaths = (path: (string | number)[][]) => {
+      const out: Point[][] = [];
+      for (const [op, x, y] of path) {
+        if (op === "M") out.push([]);
+        if (op === "M" || op === "L") out[out.length - 1].push([x as number, y as number]);
+      }
+      return out;
+    };
+    // Inside a polygon, or on its edge.
+    const within = ([x, y]: Point, poly: Point[]) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [[xi, yi], [xj, yj]] = [poly[i], poly[j]];
+        const [dx, dy] = [xj - xi, yj - yi];
+        const t = Math.max(0, Math.min(1, ((x - xi) * dx + (y - yi) * dy) / (dx * dx + dy * dy || 1)));
+        if (Math.hypot(xi + dx * t - x, yi + dy * t - y) < 1e-9) return true;
+        if (yi > y !== yj > y && x < xi + ((y - yi) * dx) / dy) inside = !inside;
+      }
+      return inside;
+    };
+    // Bands in order: three stripes, then keylines on the two pale edges.
+    const lipsOf = (p: (typeof ps)[number]) => p.layers.map((l) => subpaths(l.paths[0]).slice(1));
+    // Solid pieces: a lip each way they meet another, in each band.
+    expect(lipsOf(ps[0]).map((l) => l.length)).toEqual([1, 1, 1, 1, 1]);
+    expect(lipsOf(ps[1]).map((l) => l.length)).toEqual([2, 2, 2, 2, 2]);
+    expect(lipsOf(ps[2]).map((l) => l.length)).toEqual([2, 2, 2, 2, 2]);
+    // The dashed day: only its first dash meets the piece before.
+    expect(lipsOf(ps[3]).map((l) => l.length)).toEqual(Array(5 * 3).fill(0).map((_, i) => (i % 3 === 0 ? 1 : 0)));
+    // Each band's lips within the same band's outline (a piece's layers are
+    // its parts, band by band, as the outline's are its bands).
+    for (const p of ps) {
+      p.layers.forEach((l, i) => {
+        const band = outline[Math.floor(i / (p.layers.length / outline.length))];
+        for (const lip of subpaths(l.paths[0]).slice(1)) {
+          for (const v of lip) expect(band.paths.some((b) => within(v, subpaths(b)[0])), `${v} in ${l.fill}`).toBe(true);
+        }
+      });
+    }
+  });
+
   it("are backed by one shape per band for each unbroken stretch, so no seam shows between days", () => {
     // Solid, then a day without racing (three dashes), then solid: the
     // first dash joins the solid day before it, the last the one after.

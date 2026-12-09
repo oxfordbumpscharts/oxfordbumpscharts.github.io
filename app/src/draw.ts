@@ -206,8 +206,13 @@ function shape(chain: Chain, stepW: number, grid: number[]) {
 /**
  * A highlighted line, as one piece per day (and one across each gutter
  * between years, from x0 to x1), each band a filled shape between its two
- * offset edges. Pieces meet along their mitres; see backing() for what
- * fills the seams between them.
+ * offset edges. Pieces meet along their mitres. Renderers that smooth
+ * edges can leave a hairline of whatever is beneath showing where two
+ * shapes meet: where the line is on paper, backing() fills it; where it
+ * crosses over another highlighted line, which is drawn over the backing,
+ * each band has a short lip reaching over the seam into the next piece and
+ * the one before, in the same path, so whichever of two pieces is drawn
+ * later covers the seam between them.
  */
 export function pieces(
   chain: Chain, c: Colours, width: number, stepW: number, grid: number[], gutters: [number, number][] = [],
@@ -220,11 +225,37 @@ export function pieces(
     return gutters.some(([g0, g1]) => x0 >= g0 - 1e-9 && x1 <= g1 + 1e-9);
   };
   const rises = parts.map((_, s) => rise(points[s], points[s + 1]));
+  const lipLength = width / 12;
+  /**
+   * The lip of band [a, b] of piece s over its seam with piece n, the next
+   * or the one before, if their drawn parts meet there: the seam moved
+   * along n by lipLength, but no further than the end of n's part there.
+   */
+  const lip = (s: number, n: number, a: number, b: number): Point[] => {
+    const next = n === s + 1;
+    const [mine, theirs] = next ? [parts[s][parts[s].length - 1], parts[n]?.[0]] : [parts[s][0], parts[n]?.[parts[n].length - 1]];
+    if (!theirs || (next ? mine.t1 !== 1 || theirs.t0 !== 0 : mine.t0 !== 0 || theirs.t1 !== 1)) return [];
+    const [p, q] = next ? [at(s, a, 1), at(s, b, 1)] : [at(s, a, 0), at(s, b, 0)];
+    const [A, B] = [points[n], points[n + 1]];
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+    const k = ((next ? 1 : -1) * lipLength) / len;
+    const u: Point = [(B[0] - A[0]) * k, (B[1] - A[1]) * k];
+    // The far end of n's part, and which side of it the seam is.
+    const far = next ? theirs.t1 : theirs.t0;
+    const [f, g] = [at(n, a, far), at(n, b, far)];
+    const side = ([x, y]: Point) => (g[0] - f[0]) * (y - f[1]) - (g[1] - f[1]) * (x - f[0]);
+    const seam = Math.sign(side([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]));
+    return clip([p, q, [q[0] + u[0], q[1] + u[1]], [p[0] + u[0], p[1] + u[1]]], (x) => -seam * side(x));
+  };
   return parts.map((ps, s) => {
     const layers: Layer[] = [];
     for (const [a, b, colour] of bs) {
       for (const { t0, t1 } of ps) {
-        layers.push({ fill: colour, paths: [polygon([at(s, a, t0), at(s, a, t1), at(s, b, t1), at(s, b, t0)])] });
+        const path = polygon([at(s, a, t0), at(s, a, t1), at(s, b, t1), at(s, b, t0)]);
+        for (const l of [t0 === 0 ? lip(s, s - 1, a, b) : [], t1 === 1 ? lip(s, s + 1, a, b) : []]) {
+          if (l.length) path.push(...polygon(l));
+        }
+        layers.push({ fill: colour, paths: [path] });
       }
     }
     let r = rises[s];
