@@ -102,8 +102,16 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   const clubName = (code: string) => res.clubs[code]?.name ?? code;
 
+  // The site's bar (overrides/partials/header.html): on a phone, out of sight
+  // until the chart's menu button opens it. Its menu button opens the site's
+  // navigation, which the open bar would cover: so it closes first.
+  const bar = document.getElementById("obc-bar");
+  document.getElementById("__drawer")?.addEventListener("change", (e) => {
+    if ((e.target as HTMLInputElement).checked && bar?.matches(":popover-open")) bar.hidePopover();
+  });
+
   // The chart, and the sidebar's three sections of settings, its buttons and messages.
-  const stage = makeStage();
+  const stage = makeStage(bar);
   const what = h("div", { class: "obc-section-body" });
   const look = h("div", { class: "obc-section-body" });
   const status = h("p", { class: "obc-status", role: "status" });
