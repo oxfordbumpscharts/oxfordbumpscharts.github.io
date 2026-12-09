@@ -1,8 +1,9 @@
-// The chart maker's page: the settings, then the buttons, then the chart.
-//
-// "What to chart" (event, crews, years, divisions, clubs and their crews to
-// highlight) is kept apart from "How it looks" (paper, sizes, font, title,
-// lines, colours). The settings (spec) are the only state. Every change is
+// The chart maker's page: a workspace, with the chart (stage.ts) on the left
+// and the settings in a sidebar on the right, in three sections: "What to
+// chart" (event, crews, years, divisions), "How it looks" (paper, sizes,
+// font, title, lines) and "Clubs to highlight" (each club ticked shows its
+// crews and colours under it); the buttons at the sidebar's foot. The
+// settings (spec) are the only state. Every change is
 // made to a copy, checked by readSpec(), the same check a settings file
 // gets, and only then drawn, so the app never holds settings it can't use.
 //
@@ -14,7 +15,7 @@
 // the browser: nothing about the charts people make is sent anywhere.
 
 import { isPale } from "../colour.ts";
-import { type Clubs, type Event, type Gender, type RacedYear, type Series, places, raced } from "../data.ts";
+import { type Clubs, type Event, type Gender, type RacedYear, type Series, raced } from "../data.ts";
 import { toPdf } from "../pdf.ts";
 import { chart } from "../render.ts";
 import type { Scene } from "../scene.ts";
@@ -25,7 +26,9 @@ import {
 import { toSvg } from "../svg.ts";
 import type { FontPair } from "../text.ts";
 import { h, keepingFocus, uid } from "./dom.ts";
+import { type HelpTopic, infoButton } from "./help.ts";
 import { icon } from "./icons.ts";
+import { makeStage } from "./stage.ts";
 
 export interface Resources {
   clubs: Clubs;
@@ -99,13 +102,13 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   const clubName = (code: string) => res.clubs[code]?.name ?? code;
 
-  // The two groups of settings, the buttons, and the preview.
-  const what = h("fieldset", { class: "obc-group" }, h("legend", {}, "What to chart"));
-  const look = h("fieldset", { class: "obc-group" }, h("legend", {}, "How it looks"));
+  // The chart, and the sidebar's three sections of settings, its buttons and messages.
+  const stage = makeStage();
+  const what = h("div", { class: "obc-section-body" });
+  const look = h("div", { class: "obc-section-body" });
   const status = h("p", { class: "obc-status", role: "status" });
+  const announcer = h("p", { class: "obc-announce", role: "status" });
   const error = h("p", { class: "obc-error", role: "alert" });
-  const paper = h("div", { class: "obc-paper" });
-  const summary = h("p", { class: "obc-preview-note" });
 
   // --- Changing the settings ---------------------------------------------
 
@@ -190,41 +193,58 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   // --- What to chart -----------------------------------------------------
 
-  const radios = <T extends string>(legend: string, name: string, options: Record<T, string>, get: () => T, set: (v: T) => void) => {
-    const group = h("fieldset", { class: "obc-choice" }, h("legend", {}, legend));
+  // A setting's "i" button, opening more about it beside the sidebar; and a
+  // label with its button (beside it: a button in a label would work the
+  // label's control).
+  const info = (topic: HelpTopic) => infoButton(topic, () => root.querySelector<HTMLElement>(".obc-sidebar")!);
+  const labelled = (label: HTMLElement, topic: HelpTopic) => h("span", { class: "obc-label" }, label, info(topic));
+
+  const radios = <T extends string>(legend: string, name: string, options: Record<T, string>, get: () => T, set: (v: T) => void, topic: HelpTopic) => {
+    const choices = h("div", { class: "obc-options" });
     for (const [value, label] of Object.entries(options) as [T, string][]) {
       const id = `obc-${name}-${value}`;
       const input = h("input", { type: "radio", id, name: `obc-${name}`, value, onchange: () => set(value) });
-      group.append(h("div", { class: "obc-option" }, input, h("label", { for: id }, label)));
+      choices.append(h("div", { class: "obc-option" }, input, h("label", { for: id }, label)));
       input.checked = get() === value;
     }
-    return group;
+    return h("fieldset", { class: "obc-choice" }, h("legend", {}, legend, info(topic)), choices);
   };
 
-  const select = <T extends string | number>(key: string, label: string, options: [T, string][], value: T, onChange: (v: T) => void, hint?: string) => {
+  // `name`, if given, is what screen readers hear, where the label shown is
+  // short (and starts it): "From" shown, "From division" heard.
+  const select = <T extends string | number>(key: string, label: string, options: [T, string][], value: T, onChange: (v: T) => void,
+    { topic, name }: { topic?: HelpTopic; name?: string } = {}) => {
     const id = `obc-${key}`;
-    const hintId = hint ? uid("hint") : null;
-    const el = h("select", { id, "aria-describedby": hintId, onchange: () => onChange(options[el.selectedIndex][0]) });
+    const el = h("select", { id, "aria-label": name, onchange: () => onChange(options[el.selectedIndex][0]) });
     for (const [v, text] of options) el.append(h("option", { value: String(v) }, text));
     el.selectedIndex = Math.max(0, options.findIndex(([v]) => v === value));
-    return { field: h("div", { class: "obc-field" }, h("label", { for: id }, label), hint ? h("p", { id: hintId!, class: "obc-hint" }, hint) : null, el), el };
+    const shown = h("label", { for: id }, label);
+    return { field: h("div", { class: "obc-field" }, topic ? labelled(shown, topic) : shown, el), el };
   };
 
   const eventChoice = radios("Event", "event", EVENT_NAMES, () => EVENTS[spec.event].event,
-    (v) => changeEvent(chartEvent(v, EVENTS[spec.event].gender)));
+    (v) => changeEvent(chartEvent(v, EVENTS[spec.event].gender)), "event");
   const genderChoice = radios("Crews", "gender", GENDER_NAMES, () => EVENTS[spec.event].gender,
-    (v) => changeEvent(chartEvent(EVENTS[spec.event].event, v)));
+    (v) => changeEvent(chartEvent(EVENTS[spec.event].event, v)), "crews");
   const yearsBox = h("div", { class: "obc-pair" });
   const divisionsBox = h("div", { class: "obc-divisions" });
   const filterId = uid("filter");
   const filter = h("input", { type: "search", id: filterId, autocomplete: "off", oninput: () => applyFilter() });
   const clubList = h("ul", { class: "obc-clubs" });
-  const clubsGroup = h("fieldset", { class: "obc-group" },
-    h("legend", {}, "Clubs to highlight"),
-    h("div", { class: "obc-box" },
-      h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
-      clubList,
-    ),
+  // How many clubs are highlighted, and a button to highlight none.
+  const highlighted = h("p", { class: "obc-hint", role: "status" });
+  const clearClubs = h("button", { type: "button", id: "obc-clear-clubs", class: "md-button obc-small-button",
+    "aria-label": "Clear the highlighted clubs", onclick: () => {
+      if (!change((s) => { s.highlight = {}; s.colours = {}; })) return;
+      undo.clear();
+      clubsControls();
+      // The button is now disabled: carry on from the search.
+      filter.focus();
+    } }, "Clear");
+  const clubs = h("div", { class: "obc-section-body" },
+    h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
+    h("div", { class: "obc-clubs-head" }, h("span", { class: "obc-label" }, highlighted, info("clubs")), clearClubs),
+    clubList,
   );
   what.append(eventChoice, genderChoice, yearsBox, divisionsBox);
 
@@ -241,7 +261,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     };
     const from = select("from", "From", opts, spec.years[0], changed);
     const to = select("to", "To", opts, spec.years[1], changed);
-    keepingFocus(() => yearsBox.replaceChildren(h("fieldset", { class: "obc-choice" }, h("legend", {}, "Years"), h("div", { class: "obc-row" }, from.field, to.field))));
+    keepingFocus(() => yearsBox.replaceChildren(h("fieldset", { class: "obc-choice" }, h("legend", {}, "Years", info("years")), h("div", { class: "obc-row" }, from.field, to.field))));
   }
 
   function divisionsControls() {
@@ -259,11 +279,11 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     } });
     all.checked = spec.divisions === "all";
     const changed = () => change((s) => { s.divisions = ordered(first.el.selectedIndex + 1, last.el.selectedIndex + 1); });
-    const first = select("from-division", "From division", opts, range[0], changed);
-    const last = select("to-division", "To division", opts, Math.min(range[1], most), changed);
+    const first = select("from-division", "From", opts, range[0], changed, { name: "From division" });
+    const last = select("to-division", "To", opts, Math.min(range[1], most), changed, { name: "To division" });
     first.el.disabled = last.el.disabled = all.checked;
     divisionsBox.replaceChildren(h("fieldset", { class: "obc-choice" },
-      h("legend", {}, "Divisions"),
+      h("legend", {}, "Divisions", info("divisions")),
       h("div", { class: "obc-option" }, all, h("label", { for: allId }, "All divisions")),
       h("div", { class: "obc-row" }, first.field, last.field),
     ));
@@ -276,6 +296,9 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   function buildClubs() {
     const available = clubsIn(series, spec.years);
     const codes = [...available.keys()].sort((a, b) => clubName(a).localeCompare(clubName(b)));
+    const count = Object.keys(spec.highlight).length;
+    highlighted.textContent = count === 0 ? "No clubs highlighted." : count === 1 ? "1 club highlighted." : `${count} clubs highlighted.`;
+    clearClubs.disabled = count === 0;
     clubList.replaceChildren();
     for (const code of codes) {
       const numbers = available.get(code)!;
@@ -289,7 +312,6 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         });
         undo.delete(code);
         clubsControls();
-        coloursControls();
       } });
       box.checked = chosen !== undefined;
       const item = h("li", { "data-name": clubName(code).toLowerCase() }, h("div", { class: "obc-option" }, box, h("label", { for: id }, clubName(code))));
@@ -308,14 +330,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
             if (!spec.highlight[code]) {
               undo.delete(code);
               clubsControls();
-              coloursControls();
               document.getElementById(id)?.focus();
             }
           } });
           c.checked = chosen.includes(n);
           crews.append(h("div", { class: "obc-option" }, c, h("label", { for: cid }, ordinal(n))));
         }
-        item.append(crews);
+        // A club highlighted: its crews, then its colours, joined to it by a line.
+        item.append(h("div", { class: "obc-club-detail" }, crews, coloursFor(code)));
       }
       clubList.append(item);
     }
@@ -332,61 +354,48 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   // --- How it looks ------------------------------------------------------
 
-  const paperBox = h("div", { class: "obc-row" });
+  const paperBox = h("div");
   const sizesBox = h("div");
   const fontBox = h("div");
   const titleId = uid("title");
-  const titleHint = uid("hint");
   const titleError = h("p", { id: uid("error"), class: "obc-error", role: "alert" });
   const setTitle = (s: Spec) => { s.title = title.value; };
   const title = h("input", {
-    type: "text", id: titleId, "aria-describedby": `${titleHint} ${titleError.id}`,
+    type: "text", id: titleId, "aria-describedby": titleError.id,
     oninput: () => preview(setTitle, titleError),
     // On leaving the field or pressing Enter: tidied (trimmed), or refused.
     onchange: () => {
       if (change(setTitle, titleError)) title.value = spec.title ?? "";
     },
   });
-  const option = (key: "yearGaps" | "verticalGridlines" | "horizontalGridlines" | "shadePlaces", label: string, hint?: string) => {
+  const option = (key: "yearGaps" | "verticalGridlines" | "horizontalGridlines" | "shadePlaces", label: string) => {
     const id = uid(key);
-    const hintId = hint ? uid("hint") : null;
-    const box = h("input", { type: "checkbox", id, "aria-describedby": hintId, onchange: () => change((s) => { s[key] = box.checked; }) });
-    const field = h("div", {}, h("div", { class: "obc-option" }, box, h("label", { for: id }, label)),
-      hint ? h("p", { id: hintId!, class: "obc-hint obc-option-hint" }, hint) : null);
+    const box = h("input", { type: "checkbox", id, onchange: () => change((s) => { s[key] = box.checked; }) });
+    const field = h("div", {}, h("div", { class: "obc-option" }, box, h("label", { for: id }, label), info(key)));
     return { key, box, field };
   };
   const options = [
-    option("yearGaps", "Gap between years",
-      "Each crew's line crosses the gap to its new place, so it doesn't break where its place changes between years, " +
-      "such as when a crew above it drops out, or a crew is put in above it."),
+    option("yearGaps", "Gap between years"),
     option("verticalGridlines", "Show vertical gridlines"),
     option("horizontalGridlines", "Show horizontal gridlines"),
     option("shadePlaces", "Shade alternate places"),
   ];
-  const coloursBox = h("div", { class: "obc-box" });
-  const coloursGroup = h("fieldset", { class: "obc-group" }, h("legend", {}, "Colours"), coloursBox);
   look.append(
-    h("fieldset", { class: "obc-choice" },
-      h("legend", {}, "Page"),
-      paperBox,
-      sizesBox,
-      fontBox,
-      h("div", { class: "obc-field" }, h("label", { for: titleId }, "Title"),
-        h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown. It can't contain # or %."), title, titleError),
-      ...options.map((o) => o.field),
-    ),
+    paperBox,
+    sizesBox,
+    fontBox,
+    h("div", { class: "obc-field" }, labelled(h("label", { for: titleId }, "Title"), "title"), title, titleError),
+    ...options.map((o) => o.field),
   );
 
   /** A slider for one of the two sizes, showing its value, with a button back to normal. */
-  function scaleControl(key: "textScale" | "lineScale", label: string, hint: string) {
+  function scaleControl(key: "textScale" | "lineScale", label: string) {
     const id = `obc-${key}`;
-    const hintId = uid("hint");
     const shown = h("output", { for: id, class: "obc-scale-value" });
     const percent = (v: number) => `${Math.round(v * 100)}%`;
     const set = (s: Spec) => { s[key] = Number(slider.value); };
     const slider = h("input", {
       type: "range", id, min: SCALE.min, max: SCALE.max, step: SCALE.step, value: spec[key],
-      "aria-describedby": hintId,
       oninput: () => {
         shown.textContent = percent(Number(slider.value));
         slider.setAttribute("aria-valuetext", shown.textContent);
@@ -403,7 +412,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         lookControls();
       } }, "Reset");
     return h("div", { class: "obc-field" },
-      h("label", { for: id }, label), h("p", { id: hintId, class: "obc-hint" }, hint),
+      labelled(h("label", { for: id }, label), key),
       h("div", { class: "obc-scale" }, slider, shown, reset));
   }
 
@@ -413,16 +422,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   function buildLook() {
     const size = select("paper", "Paper size", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.paper,
-      (v) => change((s) => { s.paper = v; }), "How big it prints: the chart scales to fit.");
+      (v) => change((s) => { s.paper = v; }), { topic: "paper" });
     const orientation = radios("Orientation", "orientation",
       Object.fromEntries(ORIENTATIONS.map((o) => [o, o[0].toUpperCase() + o.slice(1)])) as Record<Spec["orientation"], string>,
-      () => spec.orientation, (v) => change((s) => { s.orientation = v; }));
+      () => spec.orientation, (v) => change((s) => { s.orientation = v; }), "orientation");
     paperBox.replaceChildren(size.field, orientation);
-    sizesBox.replaceChildren(
-      scaleControl("textScale", "Text size", "Relative to normal, on any paper."),
-      scaleControl("lineScale", "Line width", "Relative to normal, on any paper."),
-    );
-    const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.font, (v) => change((s) => { s.font = v; }));
+    sizesBox.replaceChildren(scaleControl("textScale", "Text size"), scaleControl("lineScale", "Line width"));
+    const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.font, (v) => change((s) => { s.font = v; }),
+      { topic: "font" });
     fontBox.replaceChildren(font.field);
     title.value = spec.title ?? "";
     title.placeholder = defaultTitle(spec);
@@ -430,20 +437,11 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     for (const o of options) o.box.checked = spec[o.key];
   }
 
-  function coloursControls() {
-    keepingFocus(buildColours);
-  }
-
-  function buildColours() {
-    const codes = Object.keys(spec.highlight).sort((a, b) => clubName(a).localeCompare(clubName(b)));
-    if (codes.length === 0) {
-      coloursBox.replaceChildren(h("p", { class: "obc-hint" }, "Choose clubs to highlight, and you can change their colours here."));
-      return;
-    }
-    const group = h("div");
-    for (const code of codes) {
+  /** A highlighted club's colours, under its crews in the list of clubs. */
+  function coloursFor(code: string): HTMLElement {
+    {
       const c = fullColours(spec.colours[code]);
-      const set = h("fieldset", { class: "obc-club-colours" }, h("legend", {}, clubName(code)));
+      const set = h("fieldset", { class: "obc-club-colours" }, h("legend", {}, `${clubName(code)}'s colours`));
       const row = h("div", { class: "obc-row" });
       const note = h("p", { class: "obc-hint" });
       const paleNote = () => {
@@ -460,7 +458,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
           onchange: () => {
             change(setPart);
             undo.delete(code);
-            coloursControls();
+            clubsControls();
           },
         });
         row.append(h("div", { class: "obc-colour" }, h("label", { for: id }, label), input));
@@ -477,7 +475,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         button(`obc-undo-${code}`, "Undo", `Undo resetting ${clubName(code)}'s colours`, () => {
           change((s) => { s.colours[code] = before; });
           undo.delete(code);
-          coloursControls();
+          clubsControls();
           document.getElementById(`obc-current-${code}`)?.focus();
           status.textContent = `${clubName(code)}'s colours are back as they were.`;
         });
@@ -486,14 +484,13 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
           const was = spec.colours[code];
           if (!change((s) => { s.colours[code] = current; })) return;
           undo.set(code, was);
-          coloursControls();
+          clubsControls();
           document.getElementById(`obc-undo-${code}`)?.focus();
           status.textContent = `${clubName(code)}'s colours reset to its current colours.`;
         });
       }
-      group.append(set);
+      return set;
     }
-    coloursBox.replaceChildren(group);
   }
 
   // --- Files -------------------------------------------------------------
@@ -533,11 +530,11 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     } catch (e) {
       error.textContent = `The PDF couldn't be made (${e instanceof Error ? e.message : e}). Please try again, or download the SVG.`;
     }
-  } }, icon("pdf"), "Download the chart (PDF)");
+  } }, icon("pdf"), "Download PDF");
   const downloadSvg = h("button", { type: "button", class: "md-button", onclick: () => {
     const made = drawn();
     if (made) download(`${name()}.svg`, "image/svg+xml", toSvg(made));
-  } }, icon("image"), "Download the chart (SVG)");
+  } }, icon("image"), "Download SVG");
   // A link to the chart, made from the settings (not read from the address
   // bar, so always right). Where the clipboard can't be written to, the link
   // is shown, selected, to copy by hand.
@@ -565,7 +562,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       copyLink,
       h("button", { type: "button", class: "md-button", onclick: () => {
         download(`${name()}.json`, "application/json", specFile(spec));
-      } }, icon("download"), "Save the settings"),
+      } }, icon("download"), "Save settings"),
       h("label", { for: fileId, class: "md-button obc-file-label" }, icon("upload"), "Load settings"), fileInput,
     ),
     linkBox,
@@ -587,21 +584,25 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     const chartName = shown.title ?? defaultTitle(shown);
     let drew = false;
     try {
-      paper.innerHTML = toSvg(chart(series, res.clubs, shown, res.fonts[shown.font], Object.values(res.fonts)));
+      const made = chart(series, res.clubs, shown, res.fonts[shown.font], Object.values(res.fonts));
+      const holder = document.createElement("div");
+      holder.innerHTML = toSvg(made);
+      // Shown in the units it was laid out in, whatever the paper: the stage scales it.
+      stage.show(holder.firstElementChild as SVGSVGElement, made.width, made.height);
       drew = true;
       downloadPdf.disabled = downloadSvg.disabled = false;
-      const years = racedIn(series, shown.years);
-      const crews = new Set(years.flatMap((y) => y.crews.length ? [places(y)] : []));
-      summary.textContent = `${chartName}: ${shown.paper} ${shown.orientation}, ${years.length} years with results` +
-        (crews.size ? `, up to ${Math.max(...crews)} crews.` : ".");
     } catch {
-      paper.replaceChildren(h("p", { class: "obc-empty" }, `There are no results between ${shown.years[0]} and ${shown.years[1]}: choose other years.`));
+      stage.empty(`There are no results between ${shown.years[0]} and ${shown.years[1]}: choose other years.`);
       downloadPdf.disabled = downloadSvg.disabled = true;
-      summary.textContent = "";
     }
     // Announce the result once the changes stop, not on every keystroke.
     clearTimeout(announce);
-    announce = window.setTimeout(() => { status.textContent = drew ? `Chart updated: ${chartName}.` : "No chart: no results in those years."; }, 800);
+    // Heard, not shown (the chart shows it); a message about the last thing
+    // done (such as "Link copied.") goes once the chart changes.
+    announce = window.setTimeout(() => {
+      status.textContent = "";
+      announcer.textContent = drew ? `Chart updated: ${chartName}.` : "No chart: no results in those years.";
+    }, 800);
   }
 
   // --- Putting it together -----------------------------------------------
@@ -651,7 +652,6 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   function rangeChanged() {
     divisionsControls();
     clubsControls();
-    coloursControls();
   }
 
   function rebuild() {
@@ -663,13 +663,24 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     update();
   }
 
+  // The workspace: the chart, and beside it the settings, in sections that
+  // open and close, over the buttons. One section is open at a time
+  // (opening one closes the other: details elements sharing a name), and
+  // "What to chart" to start.
+  const section = (heading: string, open: boolean, body: HTMLElement) =>
+    h("details", { class: "obc-section", name: "obc-section", open }, h("summary", {}, heading), body);
   root.replaceChildren(
-    // In this order: two rows of two side by side where there's room (so a
-    // club's colours sit beside the clubs), otherwise one after another.
-    h("div", { class: "obc-settings" }, what, look, clubsGroup, coloursGroup),
-    actions,
-    status,
-    h("figure", { class: "obc-preview" }, paper, h("figcaption", {}, summary)),
+    h("div", { class: "obc-workspace" },
+      stage.element,
+      h("aside", { class: "obc-sidebar", "aria-label": "Settings" },
+        h("div", { class: "obc-sections" },
+          section("What to chart", true, what),
+          section("How it looks", false, look),
+          section("Clubs to highlight", false, clubs),
+        ),
+        h("div", { class: "obc-sidebar-foot" }, actions, status, announcer),
+      ),
+    ),
   );
   rebuild();
   // A link opened: the address in its one form. A broken one: why, over the
