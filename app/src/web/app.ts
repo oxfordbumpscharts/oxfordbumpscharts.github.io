@@ -26,6 +26,7 @@ import {
 import { toSvg } from "../svg.ts";
 import type { FontPair } from "../text.ts";
 import { h, keepingFocus, uid } from "./dom.ts";
+import { type HelpTopic, infoButton } from "./help.ts";
 import { icon } from "./icons.ts";
 import { makeStage } from "./stage.ts";
 
@@ -192,7 +193,13 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   // --- What to chart -----------------------------------------------------
 
-  const radios = <T extends string>(legend: string, name: string, options: Record<T, string>, get: () => T, set: (v: T) => void) => {
+  // A setting's "i" button, opening more about it beside the sidebar; and a
+  // label with its button (beside it: a button in a label would work the
+  // label's control).
+  const info = (topic: HelpTopic) => infoButton(topic, () => root.querySelector<HTMLElement>(".obc-sidebar")!);
+  const labelled = (label: HTMLElement, topic: HelpTopic) => h("span", { class: "obc-label" }, label, info(topic));
+
+  const radios = <T extends string>(legend: string, name: string, options: Record<T, string>, get: () => T, set: (v: T) => void, topic: HelpTopic) => {
     const choices = h("div", { class: "obc-options" });
     for (const [value, label] of Object.entries(options) as [T, string][]) {
       const id = `obc-${name}-${value}`;
@@ -200,24 +207,25 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
       choices.append(h("div", { class: "obc-option" }, input, h("label", { for: id }, label)));
       input.checked = get() === value;
     }
-    return h("fieldset", { class: "obc-choice" }, h("legend", {}, legend), choices);
+    return h("fieldset", { class: "obc-choice" }, h("legend", {}, legend, info(topic)), choices);
   };
 
   // `name`, if given, is what screen readers hear, where the label shown is
   // short (and starts it): "From" shown, "From division" heard.
-  const select = <T extends string | number>(key: string, label: string, options: [T, string][], value: T, onChange: (v: T) => void, hint?: string, name?: string) => {
+  const select = <T extends string | number>(key: string, label: string, options: [T, string][], value: T, onChange: (v: T) => void,
+    { topic, name }: { topic?: HelpTopic; name?: string } = {}) => {
     const id = `obc-${key}`;
-    const hintId = hint ? uid("hint") : null;
-    const el = h("select", { id, "aria-describedby": hintId, "aria-label": name, onchange: () => onChange(options[el.selectedIndex][0]) });
+    const el = h("select", { id, "aria-label": name, onchange: () => onChange(options[el.selectedIndex][0]) });
     for (const [v, text] of options) el.append(h("option", { value: String(v) }, text));
     el.selectedIndex = Math.max(0, options.findIndex(([v]) => v === value));
-    return { field: h("div", { class: "obc-field" }, h("label", { for: id }, label), hint ? h("p", { id: hintId!, class: "obc-hint" }, hint) : null, el), el };
+    const shown = h("label", { for: id }, label);
+    return { field: h("div", { class: "obc-field" }, topic ? labelled(shown, topic) : shown, el), el };
   };
 
   const eventChoice = radios("Event", "event", EVENT_NAMES, () => EVENTS[spec.event].event,
-    (v) => changeEvent(chartEvent(v, EVENTS[spec.event].gender)));
+    (v) => changeEvent(chartEvent(v, EVENTS[spec.event].gender)), "event");
   const genderChoice = radios("Crews", "gender", GENDER_NAMES, () => EVENTS[spec.event].gender,
-    (v) => changeEvent(chartEvent(EVENTS[spec.event].event, v)));
+    (v) => changeEvent(chartEvent(EVENTS[spec.event].event, v)), "crews");
   const yearsBox = h("div", { class: "obc-pair" });
   const divisionsBox = h("div", { class: "obc-divisions" });
   const filterId = uid("filter");
@@ -235,7 +243,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     } }, "Clear");
   const clubs = h("div", { class: "obc-section-body" },
     h("div", { class: "obc-field" }, h("label", { for: filterId }, "Find a club"), filter),
-    h("div", { class: "obc-clubs-head" }, highlighted, clearClubs),
+    h("div", { class: "obc-clubs-head" }, h("span", { class: "obc-label" }, highlighted, info("clubs")), clearClubs),
     clubList,
   );
   what.append(eventChoice, genderChoice, yearsBox, divisionsBox);
@@ -253,7 +261,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     };
     const from = select("from", "From", opts, spec.years[0], changed);
     const to = select("to", "To", opts, spec.years[1], changed);
-    keepingFocus(() => yearsBox.replaceChildren(h("fieldset", { class: "obc-choice" }, h("legend", {}, "Years"), h("div", { class: "obc-row" }, from.field, to.field))));
+    keepingFocus(() => yearsBox.replaceChildren(h("fieldset", { class: "obc-choice" }, h("legend", {}, "Years", info("years")), h("div", { class: "obc-row" }, from.field, to.field))));
   }
 
   function divisionsControls() {
@@ -271,11 +279,11 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     } });
     all.checked = spec.divisions === "all";
     const changed = () => change((s) => { s.divisions = ordered(first.el.selectedIndex + 1, last.el.selectedIndex + 1); });
-    const first = select("from-division", "From", opts, range[0], changed, undefined, "From division");
-    const last = select("to-division", "To", opts, Math.min(range[1], most), changed, undefined, "To division");
+    const first = select("from-division", "From", opts, range[0], changed, { name: "From division" });
+    const last = select("to-division", "To", opts, Math.min(range[1], most), changed, { name: "To division" });
     first.el.disabled = last.el.disabled = all.checked;
     divisionsBox.replaceChildren(h("fieldset", { class: "obc-choice" },
-      h("legend", {}, "Divisions"),
+      h("legend", {}, "Divisions", info("divisions")),
       h("div", { class: "obc-option" }, all, h("label", { for: allId }, "All divisions")),
       h("div", { class: "obc-row" }, first.field, last.field),
     ));
@@ -350,29 +358,24 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
   const sizesBox = h("div");
   const fontBox = h("div");
   const titleId = uid("title");
-  const titleHint = uid("hint");
   const titleError = h("p", { id: uid("error"), class: "obc-error", role: "alert" });
   const setTitle = (s: Spec) => { s.title = title.value; };
   const title = h("input", {
-    type: "text", id: titleId, "aria-describedby": `${titleHint} ${titleError.id}`,
+    type: "text", id: titleId, "aria-describedby": titleError.id,
     oninput: () => preview(setTitle, titleError),
     // On leaving the field or pressing Enter: tidied (trimmed), or refused.
     onchange: () => {
       if (change(setTitle, titleError)) title.value = spec.title ?? "";
     },
   });
-  const option = (key: "yearGaps" | "verticalGridlines" | "horizontalGridlines" | "shadePlaces", label: string, hint?: string) => {
+  const option = (key: "yearGaps" | "verticalGridlines" | "horizontalGridlines" | "shadePlaces", label: string) => {
     const id = uid(key);
-    const hintId = hint ? uid("hint") : null;
-    const box = h("input", { type: "checkbox", id, "aria-describedby": hintId, onchange: () => change((s) => { s[key] = box.checked; }) });
-    const field = h("div", {}, h("div", { class: "obc-option" }, box, h("label", { for: id }, label)),
-      hint ? h("p", { id: hintId!, class: "obc-hint obc-option-hint" }, hint) : null);
+    const box = h("input", { type: "checkbox", id, onchange: () => change((s) => { s[key] = box.checked; }) });
+    const field = h("div", {}, h("div", { class: "obc-option" }, box, h("label", { for: id }, label), info(key)));
     return { key, box, field };
   };
   const options = [
-    option("yearGaps", "Gap between years",
-      "Each crew's line crosses the gap to its new place, so it doesn't break where its place changes between years, " +
-      "such as when a crew above it drops out, or a crew is put in above it."),
+    option("yearGaps", "Gap between years"),
     option("verticalGridlines", "Show vertical gridlines"),
     option("horizontalGridlines", "Show horizontal gridlines"),
     option("shadePlaces", "Shade alternate places"),
@@ -381,20 +384,18 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
     paperBox,
     sizesBox,
     fontBox,
-    h("div", { class: "obc-field" }, h("label", { for: titleId }, "Title"),
-      h("p", { id: titleHint, class: "obc-hint" }, "Leave empty for the title shown. It can't contain # or %."), title, titleError),
+    h("div", { class: "obc-field" }, labelled(h("label", { for: titleId }, "Title"), "title"), title, titleError),
     ...options.map((o) => o.field),
   );
 
   /** A slider for one of the two sizes, showing its value, with a button back to normal. */
-  function scaleControl(key: "textScale" | "lineScale", label: string, hintId: string) {
+  function scaleControl(key: "textScale" | "lineScale", label: string) {
     const id = `obc-${key}`;
     const shown = h("output", { for: id, class: "obc-scale-value" });
     const percent = (v: number) => `${Math.round(v * 100)}%`;
     const set = (s: Spec) => { s[key] = Number(slider.value); };
     const slider = h("input", {
       type: "range", id, min: SCALE.min, max: SCALE.max, step: SCALE.step, value: spec[key],
-      "aria-describedby": hintId,
       oninput: () => {
         shown.textContent = percent(Number(slider.value));
         slider.setAttribute("aria-valuetext", shown.textContent);
@@ -411,7 +412,7 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
         lookControls();
       } }, "Reset");
     return h("div", { class: "obc-field" },
-      h("label", { for: id }, label),
+      labelled(h("label", { for: id }, label), "sizes"),
       h("div", { class: "obc-scale" }, slider, shown, reset));
   }
 
@@ -421,19 +422,14 @@ export function startApp(root: HTMLElement, res: Resources, initial: Spec, first
 
   function buildLook() {
     const size = select("paper", "Paper size", PAPER_SIZES.map((s): [PaperSize, string] => [s, s]), spec.paper,
-      (v) => change((s) => { s.paper = v; }), "How big it prints: the chart scales to fit.");
+      (v) => change((s) => { s.paper = v; }), { topic: "paper" });
     const orientation = radios("Orientation", "orientation",
       Object.fromEntries(ORIENTATIONS.map((o) => [o, o[0].toUpperCase() + o.slice(1)])) as Record<Spec["orientation"], string>,
-      () => spec.orientation, (v) => change((s) => { s.orientation = v; }));
+      () => spec.orientation, (v) => change((s) => { s.orientation = v; }), "orientation");
     paperBox.replaceChildren(size.field, orientation);
-    // One hint for both sliders, under them (each slider is described by it).
-    const scaleHint = uid("hint");
-    sizesBox.replaceChildren(
-      scaleControl("textScale", "Text size", scaleHint),
-      scaleControl("lineScale", "Line width", scaleHint),
-      h("p", { id: scaleHint, class: "obc-hint obc-field-hint" }, "Both relative to normal, on any paper."),
-    );
-    const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.font, (v) => change((s) => { s.font = v; }));
+    sizesBox.replaceChildren(scaleControl("textScale", "Text size"), scaleControl("lineScale", "Line width"));
+    const font = select("font", "Font", Object.entries(FONT_NAMES) as [FontName, string][], spec.font, (v) => change((s) => { s.font = v; }),
+      { topic: "font" });
     fontBox.replaceChildren(font.field);
     title.value = spec.title ?? "";
     title.placeholder = defaultTitle(spec);

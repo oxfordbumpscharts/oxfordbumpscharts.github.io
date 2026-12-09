@@ -686,7 +686,7 @@ body:has(.obc-app) .md-footer {
    legend is laid out like the fieldset's other children, so it can go in
    the grid, and still names the group for screen readers. */
 .obc-sidebar {
-  --obc-label: 5.4rem;
+  --obc-label: 6.3rem;
   --obc-gap: 0.6rem;
 }
 
@@ -702,7 +702,8 @@ body:has(.obc-app) .md-footer {
 }
 
 .md-typeset .obc-choice > legend,
-.obc-field > label {
+.obc-field > label,
+.obc-field > .obc-label {
   float: left;
   grid-column: 1;
   padding: 0;
@@ -710,18 +711,89 @@ body:has(.obc-app) .md-footer {
 }
 
 .md-typeset .obc-choice > :not(legend),
-.obc-field > :not(label) {
+.obc-field > :not(label):not(.obc-label) {
   grid-column: 2;
 }
 
-/* A field's hint goes under its control. */
-.obc-field > .obc-hint {
-  order: 1;
+/* A label and its "i" button (help.ts), side by side. */
+.md-typeset .obc-choice > legend,
+.obc-label {
+  display: flex;
+  gap: 0.2rem;
+  align-items: center;
 }
 
-/* A hint for the fields above it (the sizes' sliders), in the right column. */
-.md-typeset .obc-hint.obc-field-hint {
-  margin: -0.3rem 0 0.6rem calc(var(--obc-label) + var(--obc-gap));
+.obc-info {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  color: var(--md-default-fg-color--light);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.obc-info:hover,
+.obc-info:focus-visible {
+  color: var(--md-typeset-a-color);
+}
+
+.obc-info svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: currentcolor;
+}
+
+/* The panel it opens: beside the sidebar, over the chart, its arrow
+   pointing at the button (placed by help.ts). It's outside the page's
+   typeset text, so it sets its own. */
+.obc-help {
+  position: fixed;
+  inset: auto;
+  width: 17rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem 0.75rem;
+  /* Not scrolling (each is a few lines), so its arrow isn't cut off. */
+  overflow: visible;
+  font-family: var(--md-text-font-family);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--md-default-fg-color);
+  background: var(--obc-sidebar);
+  border: 0.05rem solid var(--obc-rule);
+  border-radius: 0.2rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 20, 50, 0.3);
+}
+
+.obc-help::after {
+  position: absolute;
+  top: calc(var(--obc-arrow, 1.1rem) - 0.3rem);
+  right: -0.33rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  content: "";
+  background: var(--obc-sidebar);
+  border-top: 0.05rem solid var(--obc-rule);
+  border-right: 0.05rem solid var(--obc-rule);
+  transform: rotate(45deg);
+}
+
+.obc-help p {
+  margin: 0 0 0.5em;
+}
+
+.obc-help p:last-child {
+  margin-bottom: 0;
+}
+
+.obc-help .obc-help-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--obc-title);
 }
 
 /* Fields in a row (From and To): each label beside its list. */
@@ -765,11 +837,6 @@ body:has(.obc-app) .md-footer {
   font-size: 0.8em;
   line-height: 1.4;
   color: var(--md-default-fg-color--light);
-}
-
-/* A checkbox's hint, lined up with its label (the box is 1.1rem, the gap 0.45rem). */
-.md-typeset .obc-option-hint {
-  margin: 0 0 0.3rem 1.55rem;
 }
 
 /* Form controls follow the scheme (native pickers and lists included). */
