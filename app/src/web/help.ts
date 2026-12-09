@@ -11,7 +11,7 @@ import { h, uid } from "./dom.ts";
 export const HELP = {
   event: ["Event", [
     "Summer Eights, raced in Trinity term, and Torpids, raced in Hilary term, " +
-    "Oxford's two bumping races between college boat clubs.",
+    "Oxford's two bumps races between college boat clubs.",
   ]],
   crews: ["Crews", [
     "The men's or the women's races: each is its own set of divisions, charted on its own.",
