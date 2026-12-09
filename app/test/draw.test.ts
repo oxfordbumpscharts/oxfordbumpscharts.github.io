@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backing, chains, crossedGrey, dashParts, offset, pieces, subtract } from "../src/draw.ts";
+import { backing, chains, crossedGrey, dashParts, drawingOrder, offset, pieces, subtract } from "../src/draw.ts";
 import type { Point } from "../src/layout.ts";
 import { render } from "../src/render.ts";
 import type { Spec } from "../src/spec.ts";
@@ -165,6 +165,87 @@ describe("pieces", () => {
     const rises = pieces(chain, colours, 3, 10, [...grid, 40, 50]).map((p) => p.rise);
     for (let i = 1; i < rises.length; i++) expect(rises[i]).toBeGreaterThan(rises[i - 1]);
     expect(rises[2]).toBe(0);
+  });
+
+  // Two crews one place (5) apart both move up a place across a gutter from
+  // x = 10 to 12, so steeply that their lines (3 wide) overlap there. The
+  // order the pieces are drawn in, each named by its line and day: b
+  // before the gutter, g across it, a after it. The lower line is listed
+  // first, so list order would put the upper one on top wherever they tie.
+  const gutter: [number, number] = [10, 12];
+  const drawn = (upper: Point[], lower: Point[]) => {
+    const named = (name: string, points: Point[]) => {
+      const [chain] = chains([{ points, dotted: false }]);
+      return pieces(chain, colours, 3, 10, [0, 10, 12, 22], [gutter]).map((p, i) => ({ ...p, name: name + "bga"[i] }));
+    };
+    return [...named("L", lower), ...named("U", upper)].sort(drawingOrder).map((p) => p.name);
+  };
+
+  it("keep, across a gutter, the order the lines have on the days either side", () => {
+    // The lower crew bumps on the last day before the gutter and the first
+    // after it, the second time bumping the upper crew: it is on top
+    // throughout, so which is on top doesn't change at the corners.
+    const order = drawn([[0, 5], [10, 5], [12, 0], [22, 5]], [[0, 15], [10, 10], [12, 5], [22, 0]]);
+    expect(Math.max(...["Ub", "Ug", "Ua"].map((n) => order.indexOf(n))))
+      .toBeLessThan(Math.min(...["Lb", "Lg", "La"].map((n) => order.indexOf(n))));
+  });
+
+  it("put the crew ahead on top across a gutter where the lines rise equally either side", () => {
+    // Both row over either side of the gutter.
+    const order = drawn([[0, 5], [10, 5], [12, 0], [22, 0]], [[0, 10], [10, 10], [12, 5], [22, 5]]);
+    // Each piece of the lower line under every piece of the upper it touches.
+    for (const [under, over] of [["Lb", "Ub"], ["Lb", "Ug"], ["Lg", "Ub"], ["Lg", "Ug"], ["Lg", "Ua"], ["La", "Ug"], ["La", "Ua"]]) {
+      expect(order.indexOf(under), `${under} under ${over}`).toBeLessThan(order.indexOf(over));
+    }
+  });
+
+  it("reach over each seam with the next piece and the one before, within the line's own outline", () => {
+    // Round sharp corners across a gutter, then on into a day without racing.
+    const [chain] = chains([
+      { points: [[0, 5], [10, 10], [12, 0], [22, 0]], dotted: false },
+      { points: [[22, 0], [32, 5]], dotted: true },
+    ]);
+    const grid = [0, 10, 12, 22, 32];
+    const ps = pieces(chain, colours, 3, 10, grid, [[10, 12]]);
+    const outline = backing(chain, colours, 3, 10, grid);
+    const subpaths = (path: (string | number)[][]) => {
+      const out: Point[][] = [];
+      for (const [op, x, y] of path) {
+        if (op === "M") out.push([]);
+        if (op === "M" || op === "L") out[out.length - 1].push([x as number, y as number]);
+      }
+      return out;
+    };
+    // Inside a polygon, or on its edge.
+    const within = ([x, y]: Point, poly: Point[]) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [[xi, yi], [xj, yj]] = [poly[i], poly[j]];
+        const [dx, dy] = [xj - xi, yj - yi];
+        const t = Math.max(0, Math.min(1, ((x - xi) * dx + (y - yi) * dy) / (dx * dx + dy * dy || 1)));
+        if (Math.hypot(xi + dx * t - x, yi + dy * t - y) < 1e-9) return true;
+        if (yi > y !== yj > y && x < xi + ((y - yi) * dx) / dy) inside = !inside;
+      }
+      return inside;
+    };
+    // Bands in order: three stripes, then keylines on the two pale edges.
+    const lipsOf = (p: (typeof ps)[number]) => p.layers.map((l) => subpaths(l.paths[0]).slice(1));
+    // Solid pieces: a lip each way they meet another, in each band.
+    expect(lipsOf(ps[0]).map((l) => l.length)).toEqual([1, 1, 1, 1, 1]);
+    expect(lipsOf(ps[1]).map((l) => l.length)).toEqual([2, 2, 2, 2, 2]);
+    expect(lipsOf(ps[2]).map((l) => l.length)).toEqual([2, 2, 2, 2, 2]);
+    // The dashed day: only its first dash meets the piece before.
+    expect(lipsOf(ps[3]).map((l) => l.length)).toEqual(Array(5 * 3).fill(0).map((_, i) => (i % 3 === 0 ? 1 : 0)));
+    // Each band's lips within the same band's outline (a piece's layers are
+    // its parts, band by band, as the outline's are its bands).
+    for (const p of ps) {
+      p.layers.forEach((l, i) => {
+        const band = outline[Math.floor(i / (p.layers.length / outline.length))];
+        for (const lip of subpaths(l.paths[0]).slice(1)) {
+          for (const v of lip) expect(band.paths.some((b) => within(v, subpaths(b)[0])), `${v} in ${l.fill}`).toBe(true);
+        }
+      });
+    }
   });
 
   it("are backed by one shape per band for each unbroken stretch, so no seam shows between days", () => {

@@ -98,12 +98,28 @@ function bands(c: Colours, width: number): [number, number, string][] {
  */
 export const rise = (a: Point, b: Point) => Math.atan2(a[1] - b[1], b[0] - a[0]);
 
-/** One day's piece of a highlighted line: its shapes, and how steeply it climbs. */
+/**
+ * One day's piece of a highlighted line (or its move across a gutter): its
+ * shapes, and where it comes in the drawing order (see drawingOrder()).
+ */
 export interface Piece {
   layers: Layer[];
-  /** See rise(): drawn in rising order, so the steepest climb is on top. */
+  /**
+   * See rise(): drawn in rising order, so the steepest climb is on top. In
+   * a gutter, where crews never cross, a piece's own slope says nothing
+   * about who is overtaking whom; and neighbours moving together there run
+   * parallel and so close that they overlap. A piece in a gutter takes
+   * instead the mean rise of its line's pieces either side, so two lines
+   * overlapping there keep the order they have on the days either side,
+   * and which is on top doesn't change at the corners where they bend.
+   */
   rise: number;
+  /** How far down the page its middle is: of two pieces that rise equally, the one higher up (the crew ahead) is on top. */
+  y: number;
 }
+
+/** The order to draw pieces in, of lines that may overlap: see Piece. */
+export const drawingOrder = (a: Piece, b: Piece) => (Math.abs(a.rise - b.rise) > 1e-9 ? a.rise - b.rise : b.y - a.y);
 
 /** A line made of runs that meet end to end, with which of its segments are dashed. */
 export interface Chain {
@@ -188,22 +204,66 @@ function shape(chain: Chain, stepW: number, grid: number[]) {
 }
 
 /**
- * A highlighted line, as one piece per day, each band a filled shape
- * between its two offset edges. Pieces meet along their mitres; see
- * backing() for what fills the seams between them.
+ * A highlighted line, as one piece per day (and one across each gutter
+ * between years, from x0 to x1), each band a filled shape between its two
+ * offset edges. Pieces meet along their mitres. Renderers that smooth
+ * edges can leave a hairline of whatever is beneath showing where two
+ * shapes meet: where the line is on paper, backing() fills it; where it
+ * crosses over another highlighted line, which is drawn over the backing,
+ * each band has a short lip reaching over the seam into the next piece and
+ * the one before, in the same path, so whichever of two pieces is drawn
+ * later covers the seam between them.
  */
-export function pieces(chain: Chain, c: Colours, width: number, stepW: number, grid: number[]): Piece[] {
+export function pieces(
+  chain: Chain, c: Colours, width: number, stepW: number, grid: number[], gutters: [number, number][] = [],
+): Piece[] {
   const { points } = chain;
   const bs = bands(c, width);
   const { at, parts } = shape(chain, stepW, grid);
+  const inGutter = (s: number) => {
+    const [x0, x1] = [Math.min(points[s][0], points[s + 1][0]), Math.max(points[s][0], points[s + 1][0])];
+    return gutters.some(([g0, g1]) => x0 >= g0 - 1e-9 && x1 <= g1 + 1e-9);
+  };
+  const rises = parts.map((_, s) => rise(points[s], points[s + 1]));
+  const lipLength = width / 12;
+  /**
+   * The lip of band [a, b] of piece s over its seam with piece n, the next
+   * or the one before, if their drawn parts meet there: the seam moved
+   * along n by lipLength, but no further than the end of n's part there.
+   */
+  const lip = (s: number, n: number, a: number, b: number): Point[] => {
+    const next = n === s + 1;
+    const [mine, theirs] = next ? [parts[s][parts[s].length - 1], parts[n]?.[0]] : [parts[s][0], parts[n]?.[parts[n].length - 1]];
+    if (!theirs || (next ? mine.t1 !== 1 || theirs.t0 !== 0 : mine.t0 !== 0 || theirs.t1 !== 1)) return [];
+    const [p, q] = next ? [at(s, a, 1), at(s, b, 1)] : [at(s, a, 0), at(s, b, 0)];
+    const [A, B] = [points[n], points[n + 1]];
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+    const k = ((next ? 1 : -1) * lipLength) / len;
+    const u: Point = [(B[0] - A[0]) * k, (B[1] - A[1]) * k];
+    // The far end of n's part, and which side of it the seam is.
+    const far = next ? theirs.t1 : theirs.t0;
+    const [f, g] = [at(n, a, far), at(n, b, far)];
+    const side = ([x, y]: Point) => (g[0] - f[0]) * (y - f[1]) - (g[1] - f[1]) * (x - f[0]);
+    const seam = Math.sign(side([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]));
+    return clip([p, q, [q[0] + u[0], q[1] + u[1]], [p[0] + u[0], p[1] + u[1]]], (x) => -seam * side(x));
+  };
   return parts.map((ps, s) => {
     const layers: Layer[] = [];
     for (const [a, b, colour] of bs) {
       for (const { t0, t1 } of ps) {
-        layers.push({ fill: colour, paths: [polygon([at(s, a, t0), at(s, a, t1), at(s, b, t1), at(s, b, t0)])] });
+        const path = polygon([at(s, a, t0), at(s, a, t1), at(s, b, t1), at(s, b, t0)]);
+        for (const l of [t0 === 0 ? lip(s, s - 1, a, b) : [], t1 === 1 ? lip(s, s + 1, a, b) : []]) {
+          if (l.length) path.push(...polygon(l));
+        }
+        layers.push({ fill: colour, paths: [path] });
       }
     }
-    return { layers, rise: rise(points[s], points[s + 1]) };
+    let r = rises[s];
+    if (inGutter(s)) {
+      const either = [s - 1, s + 1].filter((k) => k >= 0 && k < parts.length && !inGutter(k)).map((k) => rises[k]);
+      r = either.length ? either.reduce((sum, x) => sum + x, 0) / either.length : 0;
+    }
+    return { layers, rise: r, y: (points[s][1] + points[s + 1][1]) / 2 };
   });
 }
 
@@ -652,16 +712,18 @@ export function scene(g: Geometry, font: FontPair): Scene {
 
   // Highlighted crews, on top: each day's pieces in rising order (see
   // rise()), so where two highlighted crews cross, the one climbing more
-  // steeply is drawn over, as with the grey lines. Stretches without racing
-  // are dashed, among the level pieces.
+  // steeply is drawn over, as with the grey lines; in the gutters, where
+  // neighbours moving together overlap, each line keeps the order it has
+  // either side (see Piece). Stretches without racing are dashed, among
+  // the level pieces.
   const all: Piece[] = [];
   for (const l of g.lines.filter((l) => l.colours)) {
     for (const chain of chains(l.runs)) {
       layers.push(...backing(chain, l.colours!, g.lineWidth, stepW, g.grid));
-      all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid));
+      all.push(...pieces(chain, l.colours!, g.lineWidth, stepW, g.grid, g.gutters));
     }
   }
-  all.sort((a, b) => a.rise - b.rise);
+  all.sort(drawingOrder);
   for (const p of all) layers.push(...p.layers);
 
   for (const l of [g.title, ...g.years, ...g.divisionLabels, ...g.crewLabels]) layers.push(text(font, l));
