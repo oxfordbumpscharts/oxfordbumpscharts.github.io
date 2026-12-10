@@ -234,11 +234,14 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   const yearRules: number[] = [];
   let x = plotLeft;
   let ri = 0;
+  /** The foot of a year's places shown; a year without results is shaded all the way down. */
+  const footOf = (k: number) => (raced(years[k]) ? bottomOf(years.slice(0, k).filter(raced).length) : plotBottom);
   years.forEach((y, k) => {
     const before = x;
     if (k > 0 && gutterW > 0) {
-      // The gutter, shaded in place of the rule: nobody races there.
-      gaps.push({ x0: x, x1: x + gutterW, y0: plotTop, y1: plotBottom });
+      // The gutter, shaded in place of the rule: nobody races there. It
+      // reaches as far down as the places of the year either side.
+      gaps.push({ x0: x, x1: x + gutterW, y0: plotTop, y1: Math.max(footOf(k - 1), footOf(k)) });
       gutters.push([x, x + gutterW]);
       x += gutterW;
     } else if (k > 0) {
@@ -268,12 +271,12 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   });
 
   // A day on which none of the crews shown raced is shaded like a year
-  // without results.
+  // without results, as far down as that year's places.
   racedYears.forEach((y, i) => {
     for (let d = 1; d <= y.days; d++) {
       const shownCrews = y.crews.filter((c) => inView(i, c.positions[d - 1]) || inView(i, c.positions[d]));
       if (shownCrews.length && shownCrews.every((c) => c.flags?.[d - 1] === -1)) {
-        gaps.push({ x0: xs[i][d - 1], x1: xs[i][d], y0: plotTop, y1: plotBottom });
+        gaps.push({ x0: xs[i][d - 1], x1: xs[i][d], y0: plotTop, y1: bottomOf(i) });
       }
     }
   });
