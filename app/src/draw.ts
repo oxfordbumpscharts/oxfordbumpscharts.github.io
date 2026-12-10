@@ -693,7 +693,7 @@ export function scene(g: Geometry, font: FontPair): Scene {
     width: Math.max(g.greyWidth * 0.5, MIN_RULE),
     paths: [
       ...g.divisionLines.map((points) => polyline(points)),
-      ...g.yearRules.map((x) => vertical(x, g.plotTop, g.plotBottom)),
+      ...g.yearRules.map((r) => vertical(r.x, g.plotTop, r.y1)),
     ],
   });
 

@@ -70,8 +70,12 @@ export interface Geometry {
   gaps: Rect[];
   /** The gutters between years, from left to right edge (with spec.yearGaps), where crews' lines move to their new places. */
   gutters: [number, number][];
-  /** The change of year, at each shared x-position (none where years have a gutter between them). */
-  yearRules: number[];
+  /**
+   * The change of year, at each shared x-position (none where years have a
+   * gutter between them), from the top of the plot down to y1: as far as
+   * the places of the years either side.
+   */
+  yearRules: { x: number; y1: number }[];
   /** Every x-position: the start, then after each day (and each day of a year without results). */
   grid: number[];
   /** Vertical gridlines, at every x-position but a gutter's edges; empty unless asked for. */
@@ -231,21 +235,23 @@ export function layout(series: Series, clubs: Clubs, spec: Spec, all: FontPair[]
   const gaps: Rect[] = [];
   const gutters: [number, number][] = [];
   const yearLabels: Label[] = [];
-  const yearRules: number[] = [];
+  const yearRules: { x: number; y1: number }[] = [];
   let x = plotLeft;
   let ri = 0;
   /** The foot of a year's places shown; a year without results is shaded all the way down. */
   const footOf = (k: number) => (raced(years[k]) ? bottomOf(years.slice(0, k).filter(raced).length) : plotBottom);
   years.forEach((y, k) => {
     const before = x;
+    // The gutter, or the rule, reaches as far down as the places of the
+    // year either side.
+    const foot = k > 0 ? Math.max(footOf(k - 1), footOf(k)) : plotBottom;
     if (k > 0 && gutterW > 0) {
-      // The gutter, shaded in place of the rule: nobody races there. It
-      // reaches as far down as the places of the year either side.
-      gaps.push({ x0: x, x1: x + gutterW, y0: plotTop, y1: Math.max(footOf(k - 1), footOf(k)) });
+      // The gutter, shaded in place of the rule: nobody races there.
+      gaps.push({ x0: x, x1: x + gutterW, y0: plotTop, y1: foot });
       gutters.push([x, x + gutterW]);
       x += gutterW;
     } else if (k > 0) {
-      yearRules.push(x);
+      yearRules.push({ x, y1: foot });
     }
     const head = { y: plotTop - yearCap * 0.9, cap: yearCap, anchor: "middle" as const };
     const n = raced(y) ? y.days : usual;
