@@ -15,7 +15,7 @@ describe("x-positions", () => {
   });
 
   it("gives every year the same width, cancelled ones included", () => {
-    const edges = [g.grid[0], ...g.yearRules, g.grid[g.grid.length - 1]];
+    const edges = [g.grid[0], ...g.yearRules.map((r) => r.x), g.grid[g.grid.length - 1]];
     for (let i = 1; i < edges.length; i++) expect(edges[i] - edges[i - 1]).toBeCloseTo(4 * stepW, 6);
   });
 
@@ -32,7 +32,7 @@ describe("lines", () => {
 
   it("break where a crew's place changes between years", () => {
     // Linacre finished 2000 in 37th and started 2001 in 36th.
-    const boundary = g.yearRules[0];
+    const boundary = g.yearRules[0].x;
     const runs = linacre.flatMap((l) => l.runs);
     const ending = runs.filter((r) => close(r.points[r.points.length - 1][0], boundary));
     const starting = runs.filter((r) => close(r.points[0][0], boundary));
@@ -58,6 +58,32 @@ describe("lines", () => {
       }
     }
   });
+});
+
+describe("the change of year", () => {
+  // Women's Eights 2010 to 2019, Divisions I to IV: the divisions grew, so
+  // the first years have fewer places than the chart has room for.
+  for (const yearGaps of [true, false]) {
+    it(`reaches only as far down as the places of the years either side (${yearGaps ? "a gutter" : "a rule"})`, () => {
+      const spec = decade("eights", "women", 2010, []);
+      spec.yearGaps = yearGaps;
+      const g = layout(series("eights", "women"), clubs, spec, ALL_FONTS);
+      const points = g.lines.flatMap((l) => l.runs.flatMap((r) => r.points));
+      const ys = [...new Set(points.filter(([x]) => close(x, g.grid[0])).map(([, y]) => y))].sort((a, b) => a - b);
+      const rowH = Math.min(...ys.slice(1).map((y, i) => y - ys[i]));
+      // Each change of year: its left and right edges (the same, for a rule), and its foot.
+      const changes: [number, number, number][] = yearGaps
+        ? g.gutters.map(([x0, x1]) => [x0, x1, g.gaps.find((r) => close(r.x0, x0) && close(r.x1, x1))!.y1])
+        : g.yearRules.map((r) => [r.x, r.x, r.y1]);
+      expect(changes).toHaveLength(9);
+      for (const [x0, x1, foot] of changes) {
+        // The lowest crew either side, in the middle of the last place shown.
+        const lowest = Math.max(...points.filter(([x]) => close(x, x0) || close(x, x1)).map(([, y]) => y));
+        expect(foot).toBeCloseTo(lowest + rowH / 2, 6);
+      }
+      expect(changes[0][2]).toBeLessThan(g.plotBottom - rowH);
+    });
+  }
 });
 
 describe("years joined across a gutter", () => {
