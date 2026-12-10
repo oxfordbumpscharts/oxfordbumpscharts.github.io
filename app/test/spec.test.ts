@@ -68,7 +68,7 @@ describe("files and links", () => {
     const file = JSON.parse(specFile(chosen));
     expect(Object.keys(file)).toEqual(KEYS);
     expect(file.colours).toEqual({
-      lady: { middle: "002147", edge1: "FEF200", edge2: "FEF200" },
+      lady: { middle: "004899", edge1: "FFD243", edge2: "FFD243" },
       lady2: { middle: "FFFFFF", edge1: "FFFFFF", edge2: "FFFFFF" },
       lina: { middle: "F2BF05", edge1: "000000", edge2: "000000" },
     });
@@ -78,7 +78,7 @@ describe("files and links", () => {
   it("leaves defaults out of a link, but never the event, years or version, and shortens colours", () => {
     const link = writeSpec(chosen, "link");
     expect(Object.keys(link)).toEqual(["event", "years", "highlight", "colours", "paper", "title", "textScale", "version"]);
-    expect(link.colours).toEqual({ lady: { middle: "002147", edge1: "FEF200" }, lady2: { middle: "FFFFFF" }, lina: { middle: "F2BF05", edge1: "000000" } });
+    expect(link.colours).toEqual({ lady: { middle: "004899", edge1: "FFD243" }, lady2: { middle: "FFFFFF" }, lina: { middle: "F2BF05", edge1: "000000" } });
     expect(Object.keys(writeSpec(read(), "link"))).toEqual(["event", "years", "version"]);
   });
 
@@ -95,7 +95,7 @@ describe("links", () => {
   it("read as the plan's example, and end with the version", () => {
     expect(specLink(typical)).toBe(
       "event:eights-women,years:!(2017,2026),divisions:!(1,4),highlight:(lady:!(1),lina:!(1),trin:!(1))," +
-      "colours:(lady:(middle:'002147',edge1:FEF200),lina:(middle:F2BF05,edge1:'000000'),trin:(middle:'002147',edge1:FFFFFF)),version:1");
+      "colours:(lady:(middle:'004899',edge1:FFD243),lina:(middle:F2BF05,edge1:'000000'),trin:(middle:'002147',edge1:FFFFFF)),version:1");
     expect(specLink(read())).toBe("event:eights-women,years:!(2017,2026),version:1");
   });
 
