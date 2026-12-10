@@ -12,7 +12,8 @@ Sources, all in curated/:
       crew's position at the start and after each day;
   calendar.yml  the years with no results (cancelled, or missing), and the
       last year each series covers;
-  clubs.yml     the clubs' codes, names and colours.
+  clubs.yml     the clubs' codes, names and colours (the chart maker's
+      defaults, which may differ from the blades).
 
 The results were imported once from Anu Dudhia's data files (see
 import_anu.py), and are corrected by hand; each file's notes say what was
@@ -49,6 +50,20 @@ class Report:
             lines.append(f"\n## {category}{mark}: {len(items)}\n")
             lines.extend(f"- {i}" for i in items)
         return "\n".join(lines)
+
+
+def check_clubs(clubs, report):
+    """Each club's entry has only the fields clubs.yml describes, and where
+    its colours differ from the blades on purpose, they do differ, and why
+    is said."""
+    for code, c in clubs.items():
+        unknown = set(c) - {"name", "colours", "blades", "why"}
+        if unknown:
+            report.add("Clubs with fields clubs.yml doesn't describe", f"{code}: {', '.join(sorted(unknown))}", fatal=True)
+        if ("blades" in c) != ("why" in c):
+            report.add("Clubs with blades but no why, or why but no blades", code, fatal=True)
+        if "blades" in c and c["blades"] == c.get("colours"):
+            report.add("Clubs whose colours are their blades, with blades given anyway", code, fatal=True)
 
 
 def check_year(label, entry, clubs, report):
@@ -172,6 +187,7 @@ def check_continuity(event, gender, entries, report):
 def build():
     report = Report()
     clubs = yaml.safe_load((CURATED / "clubs.yml").read_text())["clubs"]
+    check_clubs(clubs, report)
     calendar = yaml.safe_load((CURATED / "calendar.yml").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     names_used = defaultdict(lambda: defaultdict(set))

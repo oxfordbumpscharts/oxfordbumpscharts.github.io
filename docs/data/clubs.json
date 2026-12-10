@@ -17,7 +17,7 @@
 "jesu+scat": {"name": "Jesus & St Cath's", "names": {"Jesus & St Cath's": "1941-1942"}, "colours": null},
 "kebl": {"name": "Keble", "names": {"Keble": "1871-2026"}, "colours": {"middle": "#FFFFFF", "edge1": "#EB1C24", "edge2": "#EB1C24"}},
 "kebl+wadh": {"name": "Keble & Wadham", "names": {"Keble & Wadham": "1940-1942"}, "colours": null},
-"lady": {"name": "L.M.H.", "names": {"L.M.H.": "1976-2026"}, "colours": {"middle": "#002147", "edge1": "#FEF200", "edge2": "#FEF200"}},
+"lady": {"name": "L.M.H.", "names": {"L.M.H.": "1976-2026"}, "colours": {"middle": "#004899", "edge1": "#FFD243", "edge2": "#FFD243"}},
 "lina": {"name": "Linacre", "names": {"Linacre": "1969-2026"}, "colours": {"middle": "#F2BF05", "edge1": "#000000", "edge2": "#000000"}},
 "linc": {"name": "Lincoln", "names": {"Lincoln": "1840-2026"}, "colours": {"middle": "#002147", "edge1": "#03A7F1", "edge2": "#03A7F1"}},
 "magd": {"name": "Magdalen", "names": {"Magdalen": "1846-2026"}, "colours": {"middle": "#000000", "edge1": "#FFFFFF", "edge2": "#F3EC26"}},

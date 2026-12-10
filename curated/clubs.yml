@@ -5,10 +5,16 @@
 # clubs: each club has
 #   name: its current (or last) name, as charts label it;
 #   colours: the middle and edge 1 of a highlighted crew's line, and edge 2
-#     where a club needs a third colour, from the Tamesis Regatta site's
-#     blade colours where it has them; null where not yet known. Where edge2
-#     isn't given, the build sets it to edge1. (Magdalen's blades have a
-#     fourth colour, green, which isn't used.)
+#     where a club needs a third colour; null where not yet known. Where
+#     edge2 isn't given, the build sets it to edge1. These are the chart
+#     maker's defaults, not a record of the blades: they started as the
+#     Tamesis Regatta site's blade colours, where it has them, but a chart's
+#     lines may need other shades to read clearly or to match what a club
+#     uses. (Magdalen's blades have a fourth colour, green, which isn't used.)
+#   blades (only where colours differ from them on purpose): the colours as
+#     the Tamesis Regatta site has them, in the same form, so a later look at
+#     its blade colours doesn't undo the difference;
+#   why (with blades): why they differ, and where the colours come from.
 # Crews combined from several clubs during the Second World War have codes
 # of their own, joining the clubs' codes with "+". The names each club's
 # crews have had, and when, are worked out from the results by the build.
@@ -35,7 +41,11 @@ clubs:
   jesu+scat: {name: Jesus & St Cath's, colours: null}
   kebl: {name: Keble, colours: {middle: '#FFFFFF', edge1: '#EB1C24'}}
   kebl+wadh: {name: Keble & Wadham, colours: null}
-  lady: {name: L.M.H., colours: {middle: '#002147', edge1: '#FEF200'}}
+  lady:
+    name: L.M.H.
+    colours: {middle: '#004899', edge1: '#FFD243'}
+    blades: {middle: '#002147', edge1: '#FEF200'}
+    why: The blue and yellow of the college's logo, until the boat club says otherwise (2026-12-10).
   lina: {name: Linacre, colours: {middle: '#F2BF05', edge1: '#000000'}}
   linc: {name: Lincoln, colours: {middle: '#002147', edge1: '#03A7F1'}}
   magd: {name: Magdalen, colours: {middle: '#000000', edge1: '#FFFFFF', edge2: '#F3EC26'}}

@@ -369,7 +369,7 @@ def check_chart_maker(browser, hosts):
         page.keyboard.press("Enter")
         still_on(page, "Undo resetting L.M.H.'s colours", "resetting the colours")
         middle = "document.getElementById('obc-colour-lady-middle').value"
-        if page.evaluate(middle) != "#002147":
+        if page.evaluate(middle) != "#004899":
             fail(where, f"resetting L.M.H.'s colours gives {page.evaluate(middle)}")
         page.keyboard.press("Enter")
         still_on(page, "Reset L.M.H.'s colours", "undoing")
@@ -399,7 +399,7 @@ def check_chart_maker(browser, hosts):
         saved = Path(d.value.path())
         spec = json.loads(saved.read_text())
         got = {k: spec.get(k) for k in expected}
-        colours = {"lady": {"middle": "123456", "edge1": "FEF200", "edge2": "FEF200"}}
+        colours = {"lady": {"middle": "123456", "edge1": "FFD243", "edge2": "FFD243"}}
         if (got != expected or spec.get("highlight") != {"lady": [1, 2]} or spec.get("colours") != colours
                 or list(spec)[-1] != "version" or len(spec) != 16):
             fail(where, f"the saved settings are not what was chosen, in full: {spec}")
